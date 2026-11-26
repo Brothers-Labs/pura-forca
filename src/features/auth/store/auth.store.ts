@@ -46,6 +46,17 @@ export const useAuthStore = create<AuthState>()(
   ),
 );
 
+/** Resolves once the persisted session has been read, so writes are not overwritten by it. */
+export function whenAuthStoreHydrated(): Promise<void> {
+  if (useAuthStore.persist.hasHydrated()) return Promise.resolve();
+  return new Promise((resolve) => {
+    const unsubscribe = useAuthStore.persist.onFinishHydration(() => {
+      unsubscribe();
+      resolve();
+    });
+  });
+}
+
 /** Synchronous accessor used by infrastructure (mock "server" identity, HTTP auth header). */
 export function getCurrentUser(): Customer | null {
   const session = useAuthStore.getState().session;
