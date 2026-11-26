@@ -7,6 +7,7 @@ import {
   productSourceSchema,
   type Banner,
   type HomeSection,
+  type ProductSource,
 } from '@/features/home/models/home.schema';
 import {
   faqItemSchema,
@@ -18,14 +19,30 @@ import {
 import type { Json, Tables } from '@/shared/types/database.types';
 
 /**
- * Contract for the key/value `store_settings` table (rows with is_public = true).
- * Documented in docs/SUPABASE_INTEGRATION.md; missing keys surface as configuration errors.
+ * Contract for the key/value `store_settings` table (rows with is_public = true), using the
+ * snake_case keys already present in the database. Documented in docs/SUPABASE_INTEGRATION.md.
+ * Required keys fail loudly; optional keys default to neutral values (null or empty) so the UI
+ * omits the block instead of showing invented commercial or legal data.
  */
 export const storeSettingKeys = {
-  storefront: 'storefront',
+  storeName: 'store_name',
+  slogan: 'slogan',
+  domain: 'domain',
+  legal: 'legal',
+  contact: 'contact',
+  socialLinks: 'social_links',
+  topBarMessages: 'top_bar_messages',
+  maximumInstallments: 'maximum_installments',
+  minimumInstallmentCents: 'minimum_installment_cents',
+  pixDiscountPercentage: 'pix_discount_percentage',
+  freeShippingEnabled: 'free_shipping_enabled',
+  freeShippingMinimumCents: 'free_shipping_minimum_cents',
+  paymentBadges: 'payment_badges',
+  demoNotice: 'demo_notice',
+  newsletterEnabled: 'newsletter_enabled',
   navigation: 'navigation',
   faq: 'faq',
-  benefits: 'home.benefits',
+  benefits: 'home_benefits',
 } as const;
 
 export class MissingStoreSettingError extends Error {
@@ -41,23 +58,105 @@ export function toSettingsMap(rows: readonly Tables<'store_settings'>[]): Settin
   return new Map(rows.filter((row) => row.is_public).map((row) => [row.key, row.value]));
 }
 
-function readSetting<TSchema extends z.ZodType>(settings: SettingsMap, key: string, schema: TSchema): z.infer<TSchema> {
+function readSetting<TSchema extends z.ZodType>(
+  settings: SettingsMap,
+  key: string,
+  schema: TSchema,
+): z.infer<TSchema> {
   const parsed = schema.safeParse(settings.get(key));
   if (!parsed.success) throw new MissingStoreSettingError(key);
   return parsed.data;
 }
 
-export const toStoreSettings = (settings: SettingsMap): StoreSettings =>
-  readSetting(settings, storeSettingKeys.storefront, storeSettingsSchema);
+/** An absent optional key takes the fallback; a present but malformed one is still an error. */
+function readOptionalSetting<TSchema extends z.ZodType>(
+  settings: SettingsMap,
+  key: string,
+  schema: TSchema,
+  fallback: z.infer<TSchema>,
+): z.infer<TSchema> {
+  return settings.has(key) ? readSetting(settings, key, schema) : fallback;
+}
+
+const storeFields = storeSettingsSchema.shape;
+
+export function toStoreSettings(settings: SettingsMap): StoreSettings {
+  const keys = storeSettingKeys;
+  return {
+    name: readSetting(settings, keys.storeName, storeFields.name),
+    slogan: readSetting(settings, keys.slogan, storeFields.slogan),
+    domain: readSetting(settings, keys.domain, storeFields.domain),
+    legal: readOptionalSetting(settings, keys.legal, storeFields.legal, {
+      companyName: null,
+      cnpj: null,
+      address: null,
+    }),
+    contact: readOptionalSetting(settings, keys.contact, storeFields.contact, {
+      email: null,
+      phone: null,
+      whatsapp: null,
+      businessHours: null,
+    }),
+    socialLinks: readOptionalSetting(settings, keys.socialLinks, storeFields.socialLinks, []),
+    topBarMessages: readOptionalSetting(
+      settings,
+      keys.topBarMessages,
+      storeFields.topBarMessages,
+      [],
+    ),
+    installments: {
+      maxInstallments: readOptionalSetting(
+        settings,
+        keys.maximumInstallments,
+        storeFields.installments.shape.maxInstallments,
+        1,
+      ),
+      minInstallmentInCents: readOptionalSetting(
+        settings,
+        keys.minimumInstallmentCents,
+        storeFields.installments.shape.minInstallmentInCents,
+        0,
+      ),
+    },
+    pixDiscountPercentage: readOptionalSetting(
+      settings,
+      keys.pixDiscountPercentage,
+      storeFields.pixDiscountPercentage,
+      0,
+    ),
+    freeShipping: {
+      enabled: readOptionalSetting(
+        settings,
+        keys.freeShippingEnabled,
+        storeFields.freeShipping.shape.enabled,
+        false,
+      ),
+      minimumOrderInCents: readOptionalSetting(
+        settings,
+        keys.freeShippingMinimumCents,
+        storeFields.freeShipping.shape.minimumOrderInCents,
+        0,
+      ),
+    },
+    paymentBadges: readOptionalSetting(settings, keys.paymentBadges, storeFields.paymentBadges, []),
+    demoNotice: readOptionalSetting(settings, keys.demoNotice, storeFields.demoNotice, null),
+    newsletterEnabled: readOptionalSetting(
+      settings,
+      keys.newsletterEnabled,
+      storeFields.newsletterEnabled,
+      false,
+    ),
+  };
+}
 
 export const toNavigation = (settings: SettingsMap) =>
   readSetting(settings, storeSettingKeys.navigation, navigationSchema);
 
 export const toFaq = (settings: SettingsMap) =>
-  settings.has(storeSettingKeys.faq) ? readSetting(settings, storeSettingKeys.faq, z.array(faqItemSchema)) : [];
+  readOptionalSetting(settings, storeSettingKeys.faq, z.array(faqItemSchema), []);
 
 export const toBenefits = (settings: SettingsMap) =>
-  settings.has(storeSettingKeys.benefits) ? readSetting(settings, storeSettingKeys.benefits, z.array(benefitSchema)) : [];
+  readOptionalSetting(settings, storeSettingKeys.benefits, z.array(benefitSchema), []);
 
 const bannerSettingsSchema = z
   .object({ productImage: z.string().nullable().optional(), imageAlt: z.string().optional() })
@@ -88,25 +187,61 @@ export function toBanner(row: Tables<'banners'>): Banner | null {
 
 const sectionSettingsSchema = z
   .object({
-    productSource: productSourceSchema.optional(),
-    limit: z.number().int().optional(),
-    viewAllHref: z.string().nullable().optional(),
-    description: z.string().optional(),
-    buttonLabel: z.string().optional(),
-    href: z.string().optional(),
+    productSource: productSourceSchema.optional().catch(undefined),
+    filter: z.enum(['featured', 'new_release', 'best_seller', 'on_sale']).optional().catch(undefined),
+    limit: z.number().int().optional().catch(undefined),
+    viewAllHref: z.string().nullable().optional().catch(undefined),
+    description: z.string().optional().catch(undefined),
+    buttonLabel: z.string().optional().catch(undefined),
+    href: z.string().optional().catch(undefined),
   })
   .catch({});
 
-/** Builds the discriminated union from columns + settings jsonb; invalid rows are skipped. */
+type SectionSettings = z.infer<typeof sectionSettingsSchema>;
+
+/** Database section types (as stored by the admin) mapped to the domain union. */
+const sectionTypeAliases: Readonly<Record<string, HomeSection['type']>> = {
+  hero: 'hero',
+  benefits: 'benefits',
+  banners: 'secondary_banners',
+  secondary_banners: 'secondary_banners',
+  product_carousel: 'product_shelf',
+  product_shelf: 'product_shelf',
+  brands: 'brands',
+  partners_cta: 'partners_cta',
+};
+
+function toProductSource(settings: SectionSettings): ProductSource | undefined {
+  if (settings.productSource) return settings.productSource;
+  switch (settings.filter) {
+    case 'featured':
+      return { type: 'flag', flag: 'featured' };
+    case 'new_release':
+      return { type: 'flag', flag: 'newRelease' };
+    case 'best_seller':
+      return { type: 'flag', flag: 'bestSeller' };
+    case 'on_sale':
+      return { type: 'on_sale' };
+    default:
+      return undefined;
+  }
+}
+
+/**
+ * Builds the discriminated union from columns + settings jsonb. Rows with a type the storefront
+ * does not render (e.g. "newsletter", which lives in the footer) or invalid settings are skipped.
+ */
 export function toHomeSection(row: Tables<'home_sections'>): HomeSection | null {
+  const type = sectionTypeAliases[row.section_type];
+  if (!type) return null;
   const settings = sectionSettingsSchema.parse(row.settings);
   const parsed = homeSectionSchema.safeParse({
     id: row.id,
-    type: row.section_type,
+    type,
     position: Math.max(1, row.position),
     enabled: row.active,
     title: row.title ?? undefined,
-    productSource: settings.productSource,
+    productSource: toProductSource(settings),
     limit: settings.limit ?? 10,
     viewAllHref: settings.viewAllHref ?? null,
     description: settings.description ?? row.subtitle ?? undefined,
