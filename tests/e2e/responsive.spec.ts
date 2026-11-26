@@ -98,6 +98,39 @@ async function expectHealthyScreen(page: Page, errors: readonly string[]) {
   expect(errors, 'uncaught page errors').toEqual([]);
 }
 
+/** Visible inputs whose boxes intersect: the symptom of a form field collapsing to its label. */
+async function findOverlappingInputs(page: Page): Promise<string[]> {
+  return page.$$eval('input, textarea', (elements) => {
+    const boxes = elements
+      .map((element) => ({
+        name: element.getAttribute('aria-label') ?? element.tagName.toLowerCase(),
+        box: element.getBoundingClientRect(),
+      }))
+      .filter(({ box }) => box.width > 0 && box.height > 0);
+    const overlaps: string[] = [];
+    boxes.forEach((current, index) => {
+      for (const other of boxes.slice(index + 1)) {
+        const intersects =
+          current.box.left < other.box.right &&
+          other.box.left < current.box.right &&
+          current.box.top < other.box.bottom &&
+          other.box.top < current.box.bottom;
+        if (intersects) overlaps.push(`${current.name} × ${other.name}`);
+      }
+    });
+    return overlaps;
+  });
+}
+
+test.describe('formulários', () => {
+  for (const path of ['/cadastro', '/entrar', '/recuperar-senha', '/pedidos/rastrear']) {
+    test(`${path} não sobrepõe campos`, async ({ page }) => {
+      await gotoApp(page, path);
+      expect(await findOverlappingInputs(page)).toEqual([]);
+    });
+  }
+});
+
 test.describe('rotas responsivas', () => {
   for (const route of publicRoutes) {
     test(`pública ${route.path}`, async ({ page }) => {
