@@ -1,0 +1,56 @@
+[
+  {
+    "id": "transaction_001",
+    "partnerId": "partner_001",
+    "type": "commission_release",
+    "amountInCents": 2078,
+    "description": "Comissão liberada do pedido PF-100231",
+    "status": "completed",
+    "createdAt": "2026-09-01T10:00:00Z"
+  },
+  {
+    "id": "transaction_002",
+    "partnerId": "partner_001",
+    "type": "withdrawal",
+    "amountInCents": -2078,
+    "description": "Resgate via transferência",
+    "status": "completed",
+    "createdAt": "2026-09-05T10:00:00Z"
+  },
+  {
+    "id": "transaction_003",
+    "partnerId": "partner_001",
+    "type": "commission_release",
+    "amountInCents": 1199,
+    "description": "Comissão liberada do pedido PF-100318",
+    "status": "completed",
+    "createdAt": "2026-10-21T10:00:00Z"
+  },
+  {
+    "id": "transaction_004",
+    "partnerId": "partner_001",
+    "type": "commission_release",
+    "amountInCents": 2638,
+    "description": "Comissão liberada do pedido PF-100402",
+    "status": "completed",
+    "createdAt": "2026-11-10T10:00:00Z"
+  },
+  {
+    "id": "transaction_005",
+    "partnerId": "partner_001",
+    "type": "reversal",
+    "amountInCents": -1039,
+    "description": "Estorno de comissão do pedido PF-100288 (pedido cancelado)",
+    "status": "completed",
+    "createdAt": "2026-09-09T10:00:00Z"
+  },
+  {
+    "id": "transaction_006",
+    "partnerId": "partner_001",
+    "type": "commission_release",
+    "amountInCents": 1039,
+    "description": "Comissão liberada do pedido PF-100288",
+    "status": "completed",
+    "createdAt": "2026-09-02T10:00:00Z"
+  }
+]

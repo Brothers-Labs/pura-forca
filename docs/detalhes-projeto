@@ -1,0 +1,624 @@
+Analisei o comando completo que você está executando no Claude Code. A estratégia está bem estruturada: primeiro finalizar o frontend com dados mockados, depois integrar o Supabase e, por último, implementar as operações reais de pagamentos, logística e parceiros.
+
+**Minha avaliação da arquitetura proposta para a Pura Força: 9/10.** Para um projeto negociado por R$ 5 mil, o escopo é bastante abrangente e tem potencial para se transformar em uma plataforma de e-commerce reutilizável em outros projetos da Brothers Labs.
+
+O documento reúne 35 seções de especificação do frontend, seguidas de 30 tarefas de integração com o backend, incluindo arquitetura, segurança, testes, documentação e publicação.&#x20;
+
+Texto colado.txt
+
+
+
+A principal melhoria que faria agora é estabelecer pontos de validação entre as entregas do Claude, evitando que ele avance sobre uma implementação com problemas ainda não identificados.
+
+Registrei essas definições como base do projeto **Pura Força**, para utilizarmos nas próximas etapas do desenvolvimento.
+
+## **1. Base oficial do projeto**
+
+# **PURA FORÇA**
+
+SUPLEMENTOS
+
+Produtos originais direto de fábrica
+
+puraforca.com.br
+
+Investimento inicial
+
+# **R$ 5.000**
+
+Tabelas criadas
+
+# **49**
+
+Storage buckets
+
+# **5**
+
+Backend mensal atual
+
+# **R$ 0**
+
+Frontend
+
+React Native + Expo + TypeScript
+
+Backend
+
+Supabase + Edge Functions
+
+Banco
+
+PostgreSQL
+
+Hospedagem web
+
+Vercel
+
+Pagamentos previstos
+
+Asaas
+
+Logística prevista
+
+Melhor Envio
+
+E-mails previstos
+
+Resend
+
+Versionamento
+
+GitHub
+
+Desenvolvimento
+
+Claude Code
+
+## **2. Arquitetura definitiva planejada**
+
+Loja Virtual
+
+Admin
+
+Academias
+
+**React Native + Expo + TypeScript**
+
+Web • Android • iOS
+
+**Hooks + Services + Repositories**
+
+TanStack Query • Zustand • Zod
+
+**Mock Mode**
+
+JSON e testes locais
+
+**API Mode**
+
+Supabase real
+
+## **Supabase**
+
+**PostgreSQL**
+
+49 tabelas
+
+**Authentication**
+
+Clientes e permissões
+
+**Storage**
+
+5 buckets
+
+**Edge Functions**
+
+Regras de negócio
+
+**Asaas**
+
+Pagamentos
+
+**Melhor Envio**
+
+Logística
+
+**Resend**
+
+E-mails
+
+## **3. O que faria diferente no comando do Claude**
+
+Existem cinco pontos que considero importantes acrescentar ao comando atual.
+
+| Ponto                | Recomendação                                                      |
+| -------------------- | ----------------------------------------------------------------- |
+| Commits na main      | Utilizar branches por funcionalidade e merge após validação da CI |
+| Banco de produção    | Não permitir alterações automáticas sem revisão                   |
+| Escopo muito grande  | Dividir em entregas funcionais e testáveis                        |
+| Contexto do Claude   | Manter documentação de progresso para retomar sessões             |
+| Integrações externas | Não bloquear o desenvolvimento por falta de credenciais           |
+
+O seu comando autoriza commits e merges por etapas na `main`. Eu manteria a autonomia do Claude para desenvolver, mas exigiria que cada merge passasse por testes, typecheck e build.
+
+Também recomendo que ele mantenha um arquivo `PROJECT_STATUS.md`, para que uma nova sessão do Claude consiga continuar exatamente de onde a anterior parou.
+
+## **4. Roadmap completo — Próximas entregas**
+
+**Roadmap interativo**
+
+# **9%**
+
+**1. Infraestrutura inicial**
+
+4/6
+
+Projeto Supabase criado
+
+49 tabelas PostgreSQL
+
+5 buckets de Storage
+
+Supabase CLI conectado
+
+Validar types TypeScript
+
+Finalizar importação das migrations
+
+**2. Frontend V1**
+
+0/8
+
+Home fiel ao mockup
+
+Catálogo e busca
+
+Detalhes do produto
+
+Carrinho e checkout mockado
+
+Conta do cliente
+
+Painel administrativo
+
+Portal de academias
+
+Testes e build web
+
+**3. Backend V1**
+
+0/8
+
+Organizar diretórios do projeto
+
+Supabase Client
+
+Repositories reais
+
+Importação do catálogo
+
+Autenticação real
+
+CRUD administrativo
+
+Upload de imagens
+
+Home conectada ao banco
+
+**4. E-commerce operacional**
+
+0/8
+
+Estoque transacional
+
+Carrinho persistente
+
+Cupons dinâmicos
+
+Cálculo real de frete
+
+Checkout transacional
+
+Asaas Sandbox
+
+Webhooks e conciliação
+
+Pedidos e rastreamento
+
+**5. Programa de parceiros**
+
+0/6
+
+Cadastro de academias
+
+Cupons exclusivos
+
+QR Codes
+
+Dashboard de parceiros
+
+Comissões e créditos
+
+Extrato e resgates
+
+**6. Homologação e lançamento**
+
+0/9
+
+Auditoria RLS
+
+Testes de segurança
+
+Testes end-to-end
+
+SEO e performance
+
+Políticas legais e LGPD
+
+Catálogo real do cliente
+
+Deploy Vercel
+
+Homologação de pagamentos
+
+Publicação do domínio
+
+Progresso baseado nas entregas confirmadas até agora, não na quantidade de código produzido.
+
+## **5. Próximos serviços que você já pode configurar**
+
+Enquanto o Claude desenvolve, você pode adiantar a configuração dos serviços externos.
+
+[Pix PJ: cobre sem taxa e receba o pagamento na hora | Asaas | Asaas](https://images.openai.com/static-rsc-4/kFagHkp4VfjnZPBJN08Qm-qO3_QDLdMiuYsGrMUCg1h4eSLkf0yLQAMs3ZT6eIRPu31-hrG7SaG-9Pid2kQ7Xh3heSYhHkf8sTjH653V42CSskTB3FkNsJIcP3E5UMRDbjqOtJO9kgAAYTfHp-CBGJYn9RvKxZji8ilUJdD_U78?purpose=inline)
+
+**1. Asaas — Pagamentos**
+
+Criar conta de testes, configurar o ambiente Sandbox e preparar as credenciais para Pix, cartão e boleto.
+
+[Sandbox Asaas](https://sandbox.asaas.com/?utm_source=chatgpt.com) · [Documentação](https://docs.asaas.com/?utm_source=chatgpt.com)
+
+[Aceleradora de E-commerce | Ecom360 - Infraestrutura de Growth](https://images.openai.com/static-rsc-4/GRtiWeosYpyuprWItyky00sZHjCUZ7dJufXp1b27nTa5_leCtFnVDQ1OiumRPuW7-U9HVmvA4_4spA3zGzUCB2ZnyurylIUpSF8ccCFfM0coyHVUZk_Hpx50Tvax1YGoLawfIp7MES8Kbe6ZTBYRriah98xeHjKiP3uC8M97XsE?purpose=inline)
+
+**2. Melhor Envio — Logística**
+
+Preparar conta, endereço de origem, integração de fretes e geração de etiquetas.
+
+[Criar conta](https://melhorenvio.com.br/?utm_source=chatgpt.com)
+
+[Resend Logo & Brand Assets (SVG, PNG and vector) - Brandfetch](https://images.openai.com/static-rsc-4/juaM_2E5TB3nY8zpVRN3BfFEOkPK4-oxKBj-J5QUuJmEAbAqTYY2FzGoQu7hrelQTLBk2qkiqaxkfMcyjQltheaPf7FKwOJFmMmWbyge9JbypK704biKfe3eSdD2Ubz1u0J8n43AbHeu7EBsOU8RJx3kjhE7BA7G_6V8jtL0Ibg?purpose=inline)
+
+**3. Resend — E-mails transacionais**
+
+Preparar envio de confirmação de compra, recuperação de senha, atualização de pedido e rastreamento.
+
+[Resend](https://resend.com/?utm_source=chatgpt.com)
+
+[Experiences That Transform](https://images.openai.com/static-rsc-4/myo2axiZe0g04rcSMf3GdG1Z8uL6aw_7N_kzREIK6tShr9VVn0f2JiKA_patBt37bl8TYHcU70aoLTbWJ2MRUv2c8H82sWCVSZC2P3_pwUQUg_W5n3wZsWWC1awdU9IaSy3vF2rE9-PJj4_SBExITJEmUzGEh955lDyOGEomdE8?purpose=inline)
+
+**4. Vercel — Publicação**
+
+Importar o repositório GitHub, configurar a raiz correta da aplicação Expo e preparar um ambiente de demonstração protegido para o cliente.
+
+[Vercel Dashboard](https://vercel.com/dashboard?utm_source=chatgpt.com)
+
+[Logo NIC BR – Logos PNG](https://images.openai.com/static-rsc-4/BkKRGQN7MCH_gKN_LpF2jA8P2jUhbpSiUK6ZPaGzY5PIVd6uy28aH5FfcnD3CAqC7uw5Bvm1fEEjslXjHpXEwwGQMrPkFXEYgg_K4i9Twlta1ah8_pM7fYf6vg4nqdvskXv7R7y9hCiL3oD8_b5lagTSh2GIW_EdZYtA_pjVkyM?purpose=inline)
+
+**5. Registro.br — Domínio**
+
+Confirmar o registro de `puraforca.com.br` e posteriormente configurar os registros DNS da Vercel.
+
+[Registro.br](https://registro.br/?utm_source=chatgpt.com)
+
+## **6. Informações que já solicitaria ao cliente**
+
+Você pode adiantar a parte comercial enquanto desenvolve a tecnologia.
+
+| Informação                  | Finalidade                             |
+| --------------------------- | -------------------------------------- |
+| CNPJ e razão social         | Identificação da loja e emissão fiscal |
+| Endereço de expedição       | Cálculo de frete                       |
+| WhatsApp comercial          | Atendimento                            |
+| Instagram                   | Divulgação                             |
+| Fotos oficiais dos produtos | Catálogo                               |
+| Lista de fabricantes        | Procedência                            |
+| Preços de custo             | Margem e rentabilidade                 |
+| Preços de venda             | Catálogo comercial                     |
+| Estoque inicial             | Disponibilidade                        |
+| Peso e dimensões            | Logística                              |
+| Percentuais das academias   | Cupons e comissões                     |
+| Política de frete grátis    | Checkout                               |
+| Condições de parcelamento   | Pagamentos                             |
+| Política de trocas          | Atendimento e conformidade             |
+
+Solicitaria também as informações nutricionais, advertências e links oficiais dos fabricantes, para não depender de descrições inventadas.
+
+## **7. Próximo prompt para colocar na fila do Claude**
+
+Não interrompa a execução atual. Coloque este comando para ser executado depois que ele terminar as duas grandes etapas.
+
+# PURA FORÇA — QUALITY GATE, AUDITORIA E HOMOLOGAÇÃO MASTER
+
+Atue como Principal Software Architect, Staff Software Engineer, Senior QA Engineer, DevSecOps Engineer e especialista em e-commerce, React Native, Expo, TypeScript, Supabase e PostgreSQL.
+
+Após concluir os comandos anteriores, execute uma auditoria completa de tudo que foi desenvolvido.
+
+Não considere uma funcionalidade concluída apenas porque existem arquivos, componentes ou interfaces relacionados a ela.
+
+Valide seu funcionamento efetivo.
+
+## 1. Organização do projeto
+
+- Identificar a raiz Git e a raiz Expo.
+- Verificar possíveis diretórios duplicados.
+- Consolidar a estrutura sem perder código.
+- Validar package.json, lockfile e dependências.
+- Validar variáveis de ambiente.
+- Garantir que secrets não estejam versionados.
+- Revisar arquitetura feature-first.
+- Remover código morto e duplicações.
+
+## 2. Auditoria do frontend
+
+Comparar todas as telas com o mockup aprovado pelo cliente.
+
+Preservar:
+
+- Logo original.
+- Slogan oficial.
+- Identidade visual.
+- Fundo branco e cinza-claro.
+- Botões escuros.
+- Vermelho pontual.
+- Aparência comercial, natural e sem estética artificial.
+
+Validar desktop, notebook, tablet e smartphone.
+
+Testar todas as rotas, botões, formulários, filtros, modais, carrosséis e fluxos de navegação.
+
+Corrigir componentes quebrados, imagens ausentes, erros de alinhamento e problemas de responsividade.
+
+## 3. Auditoria do Supabase
+
+Validar:
+
+- Conexão remota.
+- 49 tabelas existentes.
+- 5 buckets de Storage.
+- Tipagens TypeScript.
+- Migrations.
+- Foreign keys.
+- Constraints.
+- Índices.
+- RLS.
+- Grants.
+- Funções SECURITY DEFINER.
+- Triggers.
+- View financeira.
+- Isolamento entre usuários.
+- Isolamento entre parceiros.
+
+Garantir que a baseline de migrations contemple também funções do schema private, triggers do Auth, políticas de Storage e configurações necessárias para reproduzir o ambiente.
+
+Não assumir que o db pull exportou automaticamente todos esses recursos.
+
+Não recriar tabelas existentes.
+
+Não executar operações destrutivas.
+
+## 4. Auditoria de integrações
+
+Classificar cada integração como:
+
+- Implementada e testada.
+- Implementada, aguardando homologação.
+- Mockada.
+- Parcialmente implementada.
+- Não implementada.
+- Bloqueada por credenciais.
+
+Auditar:
+
+- Supabase Auth.
+- Supabase Storage.
+- Asaas.
+- Melhor Envio.
+- Resend.
+- ViaCEP.
+- Vercel.
+
+Não inventar credenciais ou resultados.
+
+## 5. Auditoria financeira
+
+Validar integralmente:
+
+- Preços.
+- Quantidades.
+- Descontos.
+- Cupons.
+- Fretes.
+- Estoque.
+- Reservas.
+- Pedidos.
+- Pagamentos.
+- Comissões.
+- Créditos.
+- Estornos.
+- Resgates.
+- Idempotência.
+- Concorrência.
+
+O backend deverá ser a única fonte de verdade financeira.
+
+Testar tentativas de manipulação de preços, saldos, cupons e permissões pelo frontend.
+
+## 6. Testes automatizados
+
+Executar todos os scripts disponíveis de:
+
+- Lint.
+- Typecheck.
+- Testes unitários.
+- Testes de integração.
+- Testes de banco.
+- Testes RLS.
+- Testes end-to-end.
+- Build web.
+
+Corrigir os problemas encontrados.
+
+Não desabilitar testes ou regras de lint apenas para aprovar o pipeline.
+
+## 7. Versionamento
+
+Trabalhar em branches por funcionalidade.
+
+Realizar commits pequenos, organizados e descritivos.
+
+Utilizar Conventional Commits.
+
+Realizar merge na main somente após os quality gates aplicáveis estarem aprovados.
+
+Não realizar force push.
+
+Não versionar credenciais.
+
+Não publicar automaticamente em produção.
+
+## 8. Documentação permanente
+
+Criar ou atualizar:
+
+- PROJECT_STATUS.md
+- CLAUDE.md
+- README.md
+- docs/ARCHITECTURE.md
+- docs/DATABASE_SCHEMA.md
+- docs/BACKEND_IMPLEMENTATION_STATUS.md
+- docs/SECURITY_AUDIT.md
+- docs/TEST_REPORT.md
+- docs/PRODUCTION_READINESS.md
+- docs/DEPLOYMENT.md
+- docs/NEXT_STEPS.md
+- CHANGELOG.md
+
+O PROJECT_STATUS.md deverá conter:
+
+- Objetivo do projeto.
+- Stack tecnológica.
+- Arquitetura atual.
+- Fases concluídas.
+- Fases em andamento.
+- Funcionalidades reais.
+- Funcionalidades mockadas.
+- Bloqueios.
+- Débitos técnicos.
+- Último commit relevante.
+- Próxima tarefa recomendada.
+
+Atualizar esse arquivo a cada entrega para permitir continuidade em novas sessões do Claude Code.
+
+## 9. Preparação para produção
+
+Preparar uma versão de demonstração na Vercel.
+
+Manter checkout real desativado.
+
+Não expor dados fictícios como ofertas reais.
+
+Preparar checklist de homologação comercial, financeira, logística, fiscal e de segurança.
+
+A publicação definitiva deverá depender de autorização.
+
+## 10. Relatório final
+
+Apresentar um relatório executivo e técnico contendo:
+
+- Percentual estimado de conclusão por módulo.
+- Quantidade de telas implementadas.
+- Rotas disponíveis.
+- Repositories implementados.
+- Edge Functions implementadas.
+- Tabelas utilizadas.
+- Testes executados.
+- Testes aprovados e reprovados.
+- Status do build.
+- Status das integrações.
+- Problemas encontrados.
+- Correções realizadas.
+- Pendências.
+- Riscos para produção.
+- Próximas cinco tarefas prioritárias.
+
+Execute a auditoria efetivamente, corrija os problemas e prepare o projeto para homologação.
+
+Não entregue apenas um relatório teórico.
+
+## **8. Cronograma recomendado**
+
+Estimativa em dias úteis, sujeita à qualidade do código produzido e à disponibilidade das integrações.
+
+Finalização do frontend
+
+3 dias
+
+Auditoria e organização
+
+2 dias
+
+Catálogo e Supabase Auth
+
+4 dias
+
+Painel administrativo real
+
+4 dias
+
+Checkout e estoque
+
+4 dias
+
+Asaas e logística
+
+4 dias
+
+Academias e comissões
+
+4 dias
+
+Homologação e segurança
+
+4 dias
+
+Publicação
+
+2 dias
+
+Dia 1Dia 6Dia 12Dia 18Dia 24
+
+## **9. Potencial comercial futuro**
+
+Eu desenvolveria a Pura Força pensando também na possibilidade de transformar essa arquitetura em uma base de e-commerce da Brothers Labs.
+
+No futuro, você poderia reutilizar os módulos de catálogo, estoque, checkout, pagamentos, logística, cupons, parceiros e administração para atender outros segmentos, como lojas de roupas, cosméticos, acessórios e produtos naturais.
+
+Não implementaria multi-tenancy agora, pois aumentaria a complexidade desnecessariamente. Apenas manteria as regras específicas da Pura Força separadas dos componentes genéricos.
+
+## **10. Prioridade imediata**
+
+Minha ordem de execução seria:
+
+1. Deixar o Claude finalizar os dois comandos atuais.
+2. Executar o prompt de auditoria acima.
+3. Publicar uma versão de demonstração na Vercel.
+4. Apresentar a loja ao cliente e validar o visual.
+5. Cadastrar os primeiros produtos reais.
+6. Homologar Asaas e Melhor Envio.
+7. Validar o programa de academias.
+8. Realizar uma compra completa de teste.
+9. Autorizar a publicação definitiva.
+
+**Não adicionaria novas funcionalidades agora.** O escopo existente já é suficiente para uma plataforma de e-commerce bastante completa. O foco deve ser transformar tudo o que foi especificado em funcionalidades realmente operacionais.
+
+Ainda não tive acesso ao código produzido pelo Claude, aos resultados dos testes ou à migration final importada. Portanto, minha avaliação de 9/10 refere-se ao planejamento arquitetural, e não à qualidade da implementação já realizada.

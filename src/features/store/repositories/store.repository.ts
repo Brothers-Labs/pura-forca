@@ -1,0 +1,14 @@
+import type {
+  FaqItem,
+  InstitutionalPage,
+  Navigation,
+  StoreSettings,
+} from '../models/store-settings.schema';
+
+export interface StoreRepository {
+  getSettings(): Promise<StoreSettings>;
+  getNavigation(): Promise<Navigation>;
+  listFaq(): Promise<readonly FaqItem[]>;
+  getInstitutionalPage(slug: string): Promise<InstitutionalPage>;
+  subscribeNewsletter(email: string): Promise<void>;
+}

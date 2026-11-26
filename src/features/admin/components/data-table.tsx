@@ -1,0 +1,57 @@
+import type { ReactNode } from 'react';
+import { ScrollView, StyleSheet, View } from 'react-native';
+
+import { AppText } from '@/shared/components/app-text';
+import { colors, radius, spacing } from '@/shared/theme';
+
+export interface DataTableColumn<TRow> {
+  readonly label: string;
+  readonly render: (row: TRow) => ReactNode;
+  readonly width?: number;
+}
+
+const DEFAULT_COLUMN_WIDTH = 160;
+
+/** Horizontally scrollable table so wide admin data never breaks small viewports. */
+export function DataTable<TRow>({
+  rows,
+  columns,
+  getKey,
+}: {
+  rows: readonly TRow[];
+  columns: readonly DataTableColumn<TRow>[];
+  getKey: (row: TRow) => string;
+}) {
+  return (
+    <ScrollView horizontal style={styles.wrapper}>
+      <View role="table">
+        <View style={[styles.row, styles.header]} role="row">
+          {columns.map((column) => (
+            <View key={column.label} style={[styles.cell, { width: column.width ?? DEFAULT_COLUMN_WIDTH }]} role="columnheader">
+              <AppText variant="label">{column.label}</AppText>
+            </View>
+          ))}
+        </View>
+        {rows.map((row) => (
+          <View key={getKey(row)} style={styles.row} role="row">
+            {columns.map((column) => {
+              const content = column.render(row);
+              return (
+                <View key={column.label} style={[styles.cell, { width: column.width ?? DEFAULT_COLUMN_WIDTH }]} role="cell">
+                  {typeof content === 'string' ? <AppText variant="small">{content}</AppText> : content}
+                </View>
+              );
+            })}
+          </View>
+        ))}
+      </View>
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  wrapper: { backgroundColor: colors.background, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border },
+  row: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, alignItems: 'center' },
+  header: { backgroundColor: colors.backgroundSecondary },
+  cell: { paddingHorizontal: spacing.md, paddingVertical: spacing.sm, minHeight: 48, justifyContent: 'center' },
+});

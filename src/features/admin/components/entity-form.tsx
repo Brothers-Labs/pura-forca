@@ -1,0 +1,172 @@
+import { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+
+import { AppError, getErrorMessage } from '@/core/errors/app-error';
+import { AppText } from '@/shared/components/app-text';
+import { Button } from '@/shared/components/button';
+import { Checkbox, Chip } from '@/shared/components/selection-controls';
+import { TextField } from '@/shared/components/text-field';
+import { colors, radius, spacing } from '@/shared/theme';
+import { formatCentsForInput, parseCurrencyInputToCents } from '@/shared/utils/money';
+
+import { getAtPath, setAtPath } from '../utils/object-path';
+
+export type FieldDescriptor =
+  | { readonly kind: 'text' | 'multiline' | 'nullableText'; readonly path: string; readonly label: string }
+  | { readonly kind: 'integer' | 'nullableInteger'; readonly path: string; readonly label: string }
+  | { readonly kind: 'money' | 'nullableMoney'; readonly path: string; readonly label: string }
+  | { readonly kind: 'boolean'; readonly path: string; readonly label: string }
+  | { readonly kind: 'list'; readonly path: string; readonly label: string; readonly helper?: string }
+  | {
+      readonly kind: 'select';
+      readonly path: string;
+      readonly label: string;
+      readonly options: readonly { readonly value: string; readonly label: string }[];
+    };
+
+export interface FieldSection {
+  readonly title: string;
+  readonly fields: readonly FieldDescriptor[];
+}
+
+function isMoneyField(field: FieldDescriptor): boolean {
+  return field.kind === 'money' || field.kind === 'nullableMoney';
+}
+
+function isIntegerField(field: FieldDescriptor): boolean {
+  return field.kind === 'integer' || field.kind === 'nullableInteger';
+}
+
+/** Text representation used while editing; converted back on change. */
+function toInputText(field: FieldDescriptor, value: unknown): string {
+  if (value === null || value === undefined) return '';
+  if (isMoneyField(field)) {
+    return typeof value === 'number' ? formatCentsForInput(value) : '';
+  }
+  if (field.kind === 'list') return Array.isArray(value) ? value.join(', ') : '';
+  return String(value);
+}
+
+function fromInputText(field: FieldDescriptor, text: string): unknown {
+  const trimmed = text.trim();
+  switch (field.kind) {
+    case 'nullableText':
+      return trimmed.length > 0 ? text : null;
+    case 'integer':
+      return trimmed === '' ? 0 : Number.parseInt(trimmed, 10);
+    case 'nullableInteger':
+      return trimmed === '' ? null : Number.parseInt(trimmed, 10);
+    case 'money':
+      return parseCurrencyInputToCents(text) ?? -1;
+    case 'nullableMoney':
+      return trimmed === '' ? null : (parseCurrencyInputToCents(text) ?? -1);
+    case 'list':
+      return text
+        .split(',')
+        .map((item) => item.trim())
+        .filter(Boolean);
+    default:
+      return text;
+  }
+}
+
+function issuesByPath(error: unknown): Record<string, string> {
+  if (!(error instanceof AppError) || error.code !== 'VALIDATION_FAILED') return {};
+  const details = error.details as { path?: string | null } | null;
+  return details?.path ? { [details.path]: error.message } : {};
+}
+
+interface EntityFormProps<TEntity> {
+  readonly initialValue: TEntity;
+  readonly sections: readonly FieldSection[];
+  readonly onSave: (entity: TEntity) => void;
+  readonly onCancel: () => void;
+  readonly isSaving: boolean;
+  readonly error: unknown;
+}
+
+/**
+ * Descriptor-driven editor shared by every admin resource. Validation happens in the
+ * service with the same Zod schemas used by the repositories.
+ */
+export function EntityForm<TEntity>({
+  initialValue,
+  sections,
+  onSave,
+  onCancel,
+  isSaving,
+  error,
+}: EntityFormProps<TEntity>) {
+  const [draft, setDraft] = useState(initialValue);
+  const [texts, setTexts] = useState<Record<string, string>>({});
+  const fieldErrors = issuesByPath(error);
+
+  const update = (field: FieldDescriptor, value: unknown) => setDraft((current) => setAtPath(current, field.path, value));
+
+  const renderField = (field: FieldDescriptor) => {
+    const value = getAtPath(draft, field.path);
+    const errorMessage = fieldErrors[field.path] ?? null;
+    if (field.kind === 'boolean') {
+      return <Checkbox key={field.path} label={field.label} isSelected={value === true} onToggle={() => update(field, value !== true)} />;
+    }
+    if (field.kind === 'select') {
+      return (
+        <View key={field.path} style={styles.select}>
+          <AppText variant="label">{field.label}</AppText>
+          <View style={styles.chips}>
+            {field.options.map((option) => (
+              <Chip key={option.value} label={option.label} isSelected={value === option.value} onToggle={() => update(field, option.value)} />
+            ))}
+          </View>
+          {errorMessage ? <AppText variant="caption" color="danger">{errorMessage}</AppText> : null}
+        </View>
+      );
+    }
+    return (
+      <TextField
+        key={field.path}
+        label={field.label}
+        value={texts[field.path] ?? toInputText(field, value)}
+        multiline={field.kind === 'multiline'}
+        keyboardType={isIntegerField(field) ? 'number-pad' : isMoneyField(field) ? 'decimal-pad' : 'default'}
+        helperText={field.kind === 'list' ? (field.helper ?? 'Separe os valores por vírgula.') : isMoneyField(field) ? 'Valor em reais (ex.: 149,90).' : undefined}
+        error={errorMessage}
+        testID={`field-${field.path}`}
+        onChangeText={(text) => {
+          setTexts((current) => ({ ...current, [field.path]: text }));
+          update(field, fromInputText(field, text));
+        }}
+      />
+    );
+  };
+
+  return (
+    <View style={styles.form}>
+      {sections.map((section) => (
+        <View key={section.title} style={styles.section}>
+          <AppText variant="heading3">{section.title}</AppText>
+          <View style={styles.grid}>{section.fields.map(renderField)}</View>
+        </View>
+      ))}
+      {error ? (
+        <View style={styles.error} role="alert">
+          <AppText color="danger">{getErrorMessage(error)}</AppText>
+        </View>
+      ) : null}
+      <View style={styles.actions}>
+        <Button label="Cancelar" variant="ghost" onPress={onCancel} />
+        <Button label="Salvar" isLoading={isSaving} onPress={() => onSave(draft)} testID="entity-save" />
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  form: { gap: spacing.xl },
+  section: { gap: spacing.md },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
+  select: { gap: spacing.xs, flexBasis: '100%' },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
+  error: { padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.dangerSurface },
+  actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: spacing.sm },
+});

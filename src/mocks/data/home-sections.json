@@ -1,0 +1,57 @@
+[
+  { "id": "section_hero", "type": "hero", "position": 1, "enabled": true },
+  { "id": "section_benefits", "type": "benefits", "position": 2, "enabled": true },
+  {
+    "id": "section_secondary_banners",
+    "type": "secondary_banners",
+    "position": 3,
+    "enabled": true
+  },
+  {
+    "id": "section_new_releases",
+    "type": "product_shelf",
+    "position": 4,
+    "enabled": true,
+    "title": "Lançamentos",
+    "productSource": { "type": "flag", "flag": "newRelease" },
+    "limit": 10,
+    "viewAllHref": "/produtos?ordem=newest"
+  },
+  {
+    "id": "section_best_sellers",
+    "type": "product_shelf",
+    "position": 5,
+    "enabled": true,
+    "title": "Mais Vendidos",
+    "productSource": { "type": "flag", "flag": "bestSeller" },
+    "limit": 10,
+    "viewAllHref": "/produtos?ordem=best_sellers"
+  },
+  {
+    "id": "section_offers",
+    "type": "product_shelf",
+    "position": 6,
+    "enabled": false,
+    "title": "Ofertas",
+    "productSource": { "type": "on_sale" },
+    "limit": 10,
+    "viewAllHref": "/ofertas"
+  },
+  {
+    "id": "section_brands",
+    "type": "brands",
+    "position": 7,
+    "enabled": true,
+    "title": "Principais Marcas"
+  },
+  {
+    "id": "section_partners",
+    "type": "partners_cta",
+    "position": 8,
+    "enabled": false,
+    "title": "Sua academia pode fazer parte da Pura Força.",
+    "description": "Conheça o programa de parcerias para academias, personal trainers e influenciadores.",
+    "buttonLabel": "Seja um parceiro",
+    "href": "/parceiros"
+  }
+]

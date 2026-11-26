@@ -1,0 +1,178 @@
+[
+  {
+    "id": "var_prd_001_1",
+    "productId": "prd_001",
+    "sku": "PF-DUX-WPC-900-CHO",
+    "name": "Chocolate",
+    "attributes": {
+      "flavor": "Chocolate",
+      "size": "900g"
+    },
+    "priceInCents": null,
+    "inventory": {
+      "availableQuantity": 42,
+      "status": "in_stock"
+    },
+    "active": true
+  },
+  {
+    "id": "var_prd_001_2",
+    "productId": "prd_001",
+    "sku": "PF-DUX-WPC-900-BAU",
+    "name": "Baunilha",
+    "attributes": {
+      "flavor": "Baunilha",
+      "size": "900g"
+    },
+    "priceInCents": null,
+    "inventory": {
+      "availableQuantity": 20,
+      "status": "in_stock"
+    },
+    "active": true
+  },
+  {
+    "id": "var_prd_001_3",
+    "productId": "prd_001",
+    "sku": "PF-DUX-WPC-900-MOR",
+    "name": "Morango",
+    "attributes": {
+      "flavor": "Morango",
+      "size": "900g"
+    },
+    "priceInCents": null,
+    "inventory": {
+      "availableQuantity": 0,
+      "status": "out_of_stock"
+    },
+    "active": true
+  },
+  {
+    "id": "var_prd_004_1",
+    "productId": "prd_004",
+    "sku": "PF-MAX-TW3-900-CHO",
+    "name": "Chocolate",
+    "attributes": {
+      "flavor": "Chocolate",
+      "size": "900g"
+    },
+    "priceInCents": null,
+    "inventory": {
+      "availableQuantity": 18,
+      "status": "in_stock"
+    },
+    "active": true
+  },
+  {
+    "id": "var_prd_004_2",
+    "productId": "prd_004",
+    "sku": "PF-MAX-TW3-900-COO",
+    "name": "Cookies",
+    "attributes": {
+      "flavor": "Cookies",
+      "size": "900g"
+    },
+    "priceInCents": null,
+    "inventory": {
+      "availableQuantity": 9,
+      "status": "low_stock"
+    },
+    "active": true
+  },
+  {
+    "id": "var_prd_005_1",
+    "productId": "prd_005",
+    "sku": "PF-DRK-EVR-300-FRU",
+    "name": "Frutas vermelhas",
+    "attributes": {
+      "flavor": "Frutas vermelhas",
+      "size": "300g"
+    },
+    "priceInCents": null,
+    "inventory": {
+      "availableQuantity": 30,
+      "status": "in_stock"
+    },
+    "active": true
+  },
+  {
+    "id": "var_prd_005_2",
+    "productId": "prd_005",
+    "sku": "PF-DRK-EVR-300-LIM",
+    "name": "Limão",
+    "attributes": {
+      "flavor": "Limão",
+      "size": "300g"
+    },
+    "priceInCents": null,
+    "inventory": {
+      "availableQuantity": 12,
+      "status": "in_stock"
+    },
+    "active": true
+  },
+  {
+    "id": "var_prd_006_1",
+    "productId": "prd_006",
+    "sku": "PF-OPN-GSW-907-DOU",
+    "name": "Double Rich Chocolate",
+    "attributes": {
+      "flavor": "Double Rich Chocolate",
+      "size": "907g"
+    },
+    "priceInCents": null,
+    "inventory": {
+      "availableQuantity": 15,
+      "status": "in_stock"
+    },
+    "active": true
+  },
+  {
+    "id": "var_prd_006_2",
+    "productId": "prd_006",
+    "sku": "PF-OPN-GSW-907-BAU",
+    "name": "Baunilha",
+    "attributes": {
+      "flavor": "Baunilha",
+      "size": "907g"
+    },
+    "priceInCents": null,
+    "inventory": {
+      "availableQuantity": 7,
+      "status": "low_stock"
+    },
+    "active": true
+  },
+  {
+    "id": "var_prd_011_1",
+    "productId": "prd_011",
+    "sku": "PF-GRW-WPC-1KG-BAU",
+    "name": "Baunilha",
+    "attributes": {
+      "flavor": "Baunilha",
+      "size": "1kg"
+    },
+    "priceInCents": null,
+    "inventory": {
+      "availableQuantity": 55,
+      "status": "in_stock"
+    },
+    "active": true
+  },
+  {
+    "id": "var_prd_011_2",
+    "productId": "prd_011",
+    "sku": "PF-GRW-WPC-1KG-CHO",
+    "name": "Chocolate",
+    "attributes": {
+      "flavor": "Chocolate",
+      "size": "1kg"
+    },
+    "priceInCents": null,
+    "inventory": {
+      "availableQuantity": 31,
+      "status": "in_stock"
+    },
+    "active": true
+  }
+]
