@@ -5,7 +5,12 @@ import { createAdminService, type AdminService } from '@/features/admin/services
 import type { AdminRepository } from '@/features/admin/repositories/admin.repository';
 import type { AuthRepository } from '@/features/auth/repositories/auth.repository';
 import { createAuthService, type AuthService } from '@/features/auth/services/auth.service';
-import { getAccessToken, getCurrentUser, useAuthStore } from '@/features/auth/store/auth.store';
+import {
+  getAccessToken,
+  getCurrentUser,
+  useAuthStore,
+  whenAuthStoreHydrated,
+} from '@/features/auth/store/auth.store';
 import type { CatalogRepository } from '@/features/catalog/repositories/catalog.repository';
 import {
   createCatalogService,
@@ -91,6 +96,11 @@ import { MockProductRepository } from '@/infrastructure/repositories/mock/mock-p
 import { createMockRuntime } from '@/infrastructure/repositories/mock/mock-runtime';
 import { MockStoreRepository } from '@/infrastructure/repositories/mock/mock-store.repository';
 import {
+  SupabaseAccountReader,
+  SupabaseAuthRepository,
+  SupabaseCustomerRepository,
+} from '@/infrastructure/repositories/supabase/supabase-account.repositories';
+import {
   SupabaseCatalogRepository,
   SupabaseProductRepository,
 } from '@/infrastructure/repositories/supabase/supabase-catalog.repositories';
@@ -100,6 +110,7 @@ import {
 } from '@/infrastructure/repositories/supabase/supabase-content.repositories';
 import { createShippingProvider } from '@/infrastructure/shipping/shipping-provider.factory';
 import { createSupabaseClient } from '@/infrastructure/supabase/supabase-client';
+import { synchronizeSupabaseSession } from '@/infrastructure/supabase/supabase-session-sync';
 import { DemoTools } from '@/infrastructure/repositories/mock/demo-tools';
 
 export interface Dependencies {
@@ -169,18 +180,28 @@ export function createDependencies(env: AppEnvironment, storage: KeyValueStorage
   });
 
   /**
-   * Supabase serves the domains already migrated (read-only storefront). The remaining
+   * Supabase serves the domains already migrated (storefront, auth and account). The remaining
    * domains stay on the REST API contract explicitly — never on mock data.
    */
   const supabaseRepositories = (): RepositorySet => {
     const client = createSupabaseClient(env);
     const products = new SupabaseProductRepository(client);
+    const accounts = new SupabaseAccountReader(client);
+    const auth = new SupabaseAuthRepository(client, accounts, env.siteUrl);
+    synchronizeSupabaseSession(client, auth, {
+      whenHydrated: whenAuthStoreHydrated,
+      getSession: () => useAuthStore.getState().session,
+      setSession: (session) => useAuthStore.getState().setSession(session),
+      clearSession: () => useAuthStore.getState().clearSession(),
+    });
     return {
       ...httpRepositories(),
       home: new SupabaseHomeRepository(client, products),
       store: new SupabaseStoreRepository(client),
       catalog: new SupabaseCatalogRepository(client),
       products,
+      auth,
+      customers: new SupabaseCustomerRepository(client, accounts),
     };
   };
 

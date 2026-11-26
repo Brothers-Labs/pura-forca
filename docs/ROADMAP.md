@@ -6,7 +6,8 @@
    (baseline em `supabase/migrations`, ver [SUPABASE_INTEGRATION.md](SUPABASE_INTEGRATION.md)).
 2. Repositórios Supabase para catálogo, Home e configurações: implementados; dependem da migration
    de acesso público ao estoque e do seed estrutural, ambos aguardando autorização.
-3. Supabase Auth (cliente, parceiro, admin) e sessões seguras.
+3. Supabase Auth (cliente, parceiro, admin) e sessões seguras: implementado (login, cadastro,
+   recuperação, troca de senha, perfil e endereços); falta homologar e configurar o painel.
 4. Edge Functions transacionais: checkout, cotação de frete, cobrança e webhooks do Asaas (sandbox).
 5. Storage para imagens de produtos e banners, com upload pelo painel.
 6. Portal de parceiros e painel administrativo sobre as tabelas reais, com RLS revisada.

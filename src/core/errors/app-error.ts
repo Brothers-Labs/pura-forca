@@ -17,6 +17,7 @@ export const appErrorCodes = [
   'PAYMENT_FAILED',
   'INVALID_CREDENTIALS',
   'EMAIL_ALREADY_REGISTERED',
+  'EMAIL_CONFIRMATION_REQUIRED',
   'NOT_IMPLEMENTED',
   'UNKNOWN',
 ] as const;
@@ -48,6 +49,8 @@ const defaultMessages: Readonly<Record<AppErrorCode, string>> = {
   PAYMENT_FAILED: 'Não foi possível processar o pagamento.',
   INVALID_CREDENTIALS: 'E-mail ou senha incorretos.',
   EMAIL_ALREADY_REGISTERED: 'Este e-mail já está cadastrado.',
+  EMAIL_CONFIRMATION_REQUIRED:
+    'Enviamos um link de confirmação para o seu e-mail. Confirme o cadastro para entrar.',
   NOT_IMPLEMENTED: 'Funcionalidade ainda não disponível.',
   UNKNOWN: 'Algo deu errado. Tente novamente.',
 };
