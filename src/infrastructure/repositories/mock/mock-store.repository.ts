@@ -35,6 +35,12 @@ export class MockStoreRepository implements StoreRepository {
     return page;
   }
 
+  async listInstitutionalPageSlugs() {
+    await this.runtime.delay();
+    const pages = await this.database.read('institutionalPages');
+    return pages.map((page) => page.slug);
+  }
+
   async subscribeNewsletter(email: string) {
     await this.runtime.delay();
     const normalizedEmail = email.trim().toLowerCase();

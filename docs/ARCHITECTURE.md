@@ -85,21 +85,25 @@ APIs do navegador diretamente.
 ## SEO e renderização
 
 - `web.output: "static"`: cada rota é pré-renderizada em HTML no build (`expo export`).
-- `app/+html.tsx` usa `useServerDocumentContext()` para injetar bundle, estilos e `<Head>` por página.
-- `Seo` (title, description, canonical, Open Graph) e `JsonLd` (Organization, Product/Offer).
-- `public/robots.txt` e `public/sitemap.xml` (gerado de seeds por `scripts/generate-sitemap.mjs`).
+- Rotas indexáveis exportam `loader` (`createStaticLoader`) e, quando dinâmicas,
+  `generateStaticParams`: uma página por produto, categoria, marca e página institucional, com o
+  conteúdo e os dados estruturados no HTML. Detalhes em [SEO.md](SEO.md).
+- `Seo` (title, description, canonical, Open Graph, Twitter) e `JsonLd` (Organization, WebSite,
+  BreadcrumbList, Product/Offer), tipados em `src/shared/utils/structured-data.ts`.
+- `sitemap.xml` e `robots.txt` são gerados depois do export por `scripts/generate-seo-files.mjs`.
 
-### Limitação conhecida
+### Pré-renderização com dados
 
-Os dados do catálogo são buscados no cliente (TanStack Query). O HTML estático contém o layout e as
-metatags fixas, mas **não o conteúdo dinâmico dos produtos** nem o título específico de cada produto
-antes da hidratação. Opções, em ordem de recomendação:
+```text
+build: generateStaticParams → services → slugs
+       loader → services → queryClient.fetchQuery(mesmas queryOptions dos hooks) → dehydrate
+HTML:  PrerenderedQueries → hydrate(cache) → screen renderiza com dados + <script> com o snapshot
+cliente: lê o <script> só na hidratação → mesmo cache → revalida ao montar (snapshot invalidado)
+```
 
-1. **Data loaders do Expo Router** (`export async function loader()`), disponíveis no SDK 58, para
-   pré-carregar produto/categoria no build estático ou em `output: "server"`.
-2. `generateStaticParams` + loaders para gerar uma página por produto no build, com revalidação via
-   novo deploy quando o catálogo mudar.
-3. Storefront web especializado (ex.: Next.js) consumindo os mesmos packages de domínio
-   (`models`, `services`, `repositories`) — só se 1 e 2 não atenderem às metas de SEO.
-
-A stack não foi trocada; a decisão fica registrada no [ROADMAP](ROADMAP.md).
+- A composição de leitura usada no build é `createStorefrontServices` (`dependencies.ts`): sem
+  sessão, sem storage persistente e sem latência simulada.
+- `prerendered-queries.web.tsx` lê `useLoaderData` só no render estático; no navegador lê o snapshot
+  do HTML. No Android e no iOS (`prerendered-queries.tsx`) não faz nada e as telas buscam como antes.
+- Produto criado depois do build: a Vercel serve o template `[slug]` (só o shell) e a tela busca ao
+  vivo. Um novo deploy publica a página indexável.

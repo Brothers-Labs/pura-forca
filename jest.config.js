@@ -2,7 +2,11 @@
 module.exports = {
   preset: 'jest-expo/web',
   setupFiles: ['<rootDir>/tests/setup/jest.setup.ts'],
-  testMatch: ['<rootDir>/src/**/*.test.ts?(x)', '<rootDir>/tests/integration/**/*.test.ts?(x)'],
+  testMatch: [
+    '<rootDir>/src/**/*.test.ts?(x)',
+    '<rootDir>/scripts/**/*.test.ts',
+    '<rootDir>/tests/integration/**/*.test.ts?(x)',
+  ],
   moduleNameMapper: {
     '^@/(.*)$': '<rootDir>/src/$1',
     '^@assets/(.*)$': '<rootDir>/assets/$1',

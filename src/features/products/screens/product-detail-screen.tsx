@@ -1,12 +1,13 @@
 import { useLocalSearchParams } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
+import { env } from '@/core/config/env';
 import { isAppErrorWithCode } from '@/core/errors/app-error';
 import { ShippingCalculator } from '@/features/shipping/components/shipping-calculator';
 import { StoreScreen } from '@/features/store/components/store-screen';
-import { useFaq } from '@/features/store/hooks/use-store';
+import { useFaq, useStoreSettings } from '@/features/store/hooks/use-store';
 import { Breadcrumb } from '@/shared/components/navigation-elements';
-import { buildCanonicalUrl, JsonLd, Seo } from '@/shared/components/seo';
+import { JsonLd, Seo } from '@/shared/components/seo';
 import { EmptyState, ErrorState, Skeleton } from '@/shared/components/state-views';
 import { Surface } from '@/shared/components/surface';
 import { useBreakpoint } from '@/shared/hooks/use-breakpoint';
@@ -17,31 +18,13 @@ import { ProductGallery } from '../components/product-gallery';
 import { ProductPurchasePanel } from '../components/product-purchase-panel';
 import { ProductShelf } from '../components/product-shelf';
 import { useProduct, useProductReviews, useRelatedProducts } from '../hooks/use-products';
-import type { Product } from '../models/product.schema';
-import { isProductPurchasable } from '../utils/product-pricing';
+import {
+  buildProductPath,
+  buildProductStructuredData,
+  listProductImageUrls,
+} from '../utils/product-structured-data';
 
 const FAQ_LIMIT = 3;
-
-/** Product + Offer structured data. Reviews are deliberately omitted (no demo ratings). */
-function buildProductJsonLd(product: Product) {
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'Product',
-    name: product.name,
-    sku: product.sku,
-    description: product.shortDescription,
-    brand: { '@type': 'Brand', name: product.brandName },
-    offers: {
-      '@type': 'Offer',
-      url: buildCanonicalUrl(`/produto/${product.slug}`),
-      priceCurrency: product.pricing.currency,
-      price: (product.pricing.priceInCents / 100).toFixed(2),
-      availability: isProductPurchasable(product)
-        ? 'https://schema.org/InStock'
-        : 'https://schema.org/OutOfStock',
-    },
-  };
-}
 
 export function ProductDetailScreen() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
@@ -51,6 +34,7 @@ export function ProductDetailScreen() {
   const reviewsQuery = useProductReviews(product?.id);
   const relatedQuery = useRelatedProducts(product?.id);
   const faqQuery = useFaq();
+  const { data: settings } = useStoreSettings();
 
   if (productQuery.isPending) {
     return (
@@ -89,10 +73,12 @@ export function ProductDetailScreen() {
       <Seo
         title={product.seo.title}
         description={product.seo.description}
-        path={`/produto/${product.slug}`}
+        path={buildProductPath(product)}
+        imageUrl={listProductImageUrls(product)[0] ?? null}
+        imageAlt={product.name}
         type="product"
       />
-      <JsonLd data={buildProductJsonLd(product)} />
+      <JsonLd data={buildProductStructuredData(product, settings?.name ?? env.appName)} />
       <Breadcrumb
         items={[
           { label: 'Início', href: '/' },

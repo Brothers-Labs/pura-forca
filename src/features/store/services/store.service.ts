@@ -14,6 +14,7 @@ export function createStoreService(repository: StoreRepository): StoreService {
     getNavigation: () => repository.getNavigation(),
     listFaq: () => repository.listFaq(),
     getInstitutionalPage: (slug) => repository.getInstitutionalPage(slug),
+    listInstitutionalPageSlugs: () => repository.listInstitutionalPageSlugs(),
     subscribeNewsletter: async (email) => {
       const parsed = newsletterEmailSchema.safeParse(email.trim());
       if (!parsed.success) throw new AppError('VALIDATION_FAILED', 'Informe um e-mail válido.');

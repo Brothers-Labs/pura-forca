@@ -6,6 +6,12 @@ import { Seo } from '@/shared/components/seo';
 import { EmptyState, ErrorState, LoadingIndicator } from '@/shared/components/state-views';
 import { useIsHydrated } from '@/shared/hooks/use-is-hydrated';
 
+import {
+  allProductsScope,
+  offersScope,
+  resolveCategoryPage,
+  toBrandScope,
+} from '../utils/catalog-scope';
 import { CatalogScreen } from './catalog-screen';
 
 const home = { label: 'Início', href: '/' as const };
@@ -18,7 +24,7 @@ export function AllProductsScreen() {
       seoDescription="Catálogo completo de suplementos e acessórios da Pura Força."
       path="/produtos"
       breadcrumb={[home, { label: 'Produtos' }]}
-      scope={{}}
+      scope={allProductsScope}
     />
   );
 }
@@ -31,7 +37,7 @@ export function OffersScreen() {
       seoDescription="Produtos com preço promocional na Pura Força."
       path="/ofertas"
       breadcrumb={[home, { label: 'Ofertas' }]}
-      scope={{ onSale: true }}
+      scope={offersScope}
       emptyMessage="Não há ofertas ativas no momento."
     />
   );
@@ -51,6 +57,7 @@ export function SearchScreen() {
       breadcrumb={[home, { label: 'Busca' }]}
       scope={term ? { search: term } : {}}
       emptyMessage="Tente outros termos ou navegue pelas categorias."
+      noIndex
     />
   );
 }
@@ -66,26 +73,25 @@ function MissingScope({ title }: { title: string }) {
 
 export function CategoryScreen() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
-  const { data: tree, isPending, isError, error, refetch } = useCategoryTree();
+  const { data: tree, isPending, isError, error, refetch, isStale } = useCategoryTree();
+  const page = tree ? resolveCategoryPage(tree, slug) : null;
 
-  if (isPending)
-    return (
-      <StoreScreen>
-        <LoadingIndicator />
-      </StoreScreen>
-    );
   if (isError)
     return (
       <StoreScreen>
         <ErrorState error={error} onRetry={() => void refetch()} />
       </StoreScreen>
     );
-
-  const category = tree.all.find((item) => item.slug === slug);
-  if (!category) return <MissingScope title="Categoria não encontrada" />;
-  const parent = category.parentId
-    ? tree.all.find((item) => item.id === category.parentId)
-    : undefined;
+  // A category created after the build is served by the template with the build-time tree; it
+  // only counts as missing once the live tree confirms it.
+  if (isPending || (!page && isStale))
+    return (
+      <StoreScreen>
+        <LoadingIndicator />
+      </StoreScreen>
+    );
+  if (!page) return <MissingScope title="Categoria não encontrada" />;
+  const { category, parent, scope } = page;
 
   return (
     <CatalogScreen
@@ -100,11 +106,7 @@ export function CategoryScreen() {
         ...(parent ? [{ label: parent.name, href: `/categorias/${parent.slug}` as const }] : []),
         { label: category.name },
       ]}
-      scope={
-        parent
-          ? { categorySlug: parent.slug, subcategorySlug: category.slug }
-          : { categorySlug: category.slug }
-      }
+      scope={scope}
     />
   );
 }
@@ -136,7 +138,7 @@ export function BrandScreen() {
       seoDescription={`Produtos ${brand.name} na Pura Força Suplementos.`}
       path={`/marcas/${brand.slug}`}
       breadcrumb={[home, { label: 'Marcas' }, { label: brand.name }]}
-      scope={{ brandSlugs: [brand.slug] }}
+      scope={toBrandScope(brand)}
     />
   );
 }

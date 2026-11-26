@@ -36,6 +36,8 @@ export interface CatalogScreenProps {
   /** Fixed constraints for this listing (category, brand, search term, offers). */
   readonly scope: Partial<ProductQuery>;
   readonly emptyMessage?: string;
+  /** Internal search results must stay out of the index (endless, thin URL variations). */
+  readonly noIndex?: boolean;
 }
 
 export function CatalogScreen({
@@ -47,6 +49,7 @@ export function CatalogScreen({
   breadcrumb,
   scope,
   emptyMessage = 'Nenhum produto encontrado com os filtros selecionados.',
+  noIndex = false,
 }: CatalogScreenProps) {
   const { isDesktop } = useBreakpoint();
   const { filters, setFilters, clearFilters } = useCatalogFilters();
@@ -68,7 +71,7 @@ export function CatalogScreen({
 
   return (
     <StoreScreen testID="catalog-screen">
-      <Seo title={seoTitle} description={seoDescription} path={path} />
+      <Seo title={seoTitle} description={seoDescription} path={path} noIndex={noIndex} />
       <Breadcrumb items={breadcrumb} />
       <View style={styles.heading}>
         <AppText variant="heading1" role="heading" aria-level={1}>

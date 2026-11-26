@@ -4,7 +4,7 @@
 
 ```bash
 npm ci
-npm run build:web     # gera public/sitemap.xml e exporta dist/
+npm run build:web     # exporta dist/ e gera dist/sitemap.xml e dist/robots.txt
 npx expo serve dist   # validação local
 ```
 
