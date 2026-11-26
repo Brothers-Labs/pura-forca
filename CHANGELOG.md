@@ -1,0 +1,51 @@
+# Changelog
+
+Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). O projeto ainda não
+tem versões publicadas; as entradas são agrupadas por entrega em `staging`.
+
+## [Não publicado]
+
+### Adicionado
+
+- Teste E2E responsivo de todas as rotas em desktop, notebook, tablet e celular, cobrindo 404,
+  erro de carregamento, rolagem horizontal, imagens quebradas e erros de hidratação.
+- Testes de manipulação financeira: preço injetado, estoque, cupom inválido e parcelamento.
+- Proteção que impede publicar `mock` em `production`.
+- `vercel.json` com rewrites das rotas dinâmicas e cabeçalhos de segurança.
+- Documentação: schema do banco, auditoria de segurança, relatório de testes, status de
+  implementação, prontidão para produção, próximos passos e este changelog.
+
+### Corrigido
+
+- Erro de hidratação do React (#418) ao abrir por link direto a busca (`/busca?q=`) e o catálogo com
+  filtros (`/produtos?marca=`), que descartava o HTML pré-renderizado.
+- Links da documentação para um arquivo de status inexistente.
+
+## Estágio B — Supabase Auth (2026-11-26)
+
+### Adicionado
+
+- Login, cadastro, recuperação e troca de senha pelo Supabase Auth.
+- Perfil e endereços do cliente no Supabase.
+- Sincronização da sessão do Supabase com a sessão do app, incluindo a renovação de tokens.
+
+## Estágio A — Integração Supabase (2026-11-26)
+
+### Adicionado
+
+- Baseline do schema remoto (`public`, `private`, trigger do Auth, buckets e políticas de Storage).
+- Fonte de dados `supabase` para Home, configurações, catálogo e produtos.
+- Migration proposta de acesso público à vitrine (`inventory` e newsletter), ainda não aplicada.
+- CI em pushes para `staging`.
+
+### Corrigido
+
+- Mappers alinhados ao formato real de `store_settings` e `home_sections`.
+- Leitura de avaliações restrita às colunas públicas.
+
+## Plataforma inicial (2026-11-26)
+
+### Adicionado
+
+- Loja completa em Mock Mode: catálogo, busca, produto, carrinho, checkout, conta do cliente,
+  portal de parceiros e painel administrativo, com contratos REST para o API Mode.
