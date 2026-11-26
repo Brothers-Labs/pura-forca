@@ -39,7 +39,8 @@ test.describe('fluxo de compra', () => {
     await byTestId(page, 'view-order').click();
     await byTestId(page, 'track-email').fill('cliente.e2e@example.com');
     await byTestId(page, 'track-submit').click();
-    await expect(page.getByText(`Pedido ${orderNumber}`)).toBeVisible();
+    // The confirmation screen stays mounted (hidden) in the stack and shows the same text.
+    await expect(page.getByText(`Pedido ${orderNumber}`).filter({ visible: true })).toBeVisible();
   });
 
   test('carrinho vazio', async ({ page }) => {
