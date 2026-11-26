@@ -10,28 +10,64 @@ npx expo serve dist   # validação local
 
 `dist/` contém uma página HTML por rota estática e templates para rotas dinâmicas
 (`/produto/[slug]`, `/categorias/[slug]`, `/marcas/[slug]`, `/pedidos/[id]`, `/institucional/[slug]`).
-O host precisa servir o template da rota dinâmica correspondente. Em hosts estáticos genéricos,
-configure rewrites, por exemplo (Vercel, `vercel.json`):
+O host precisa servir o template da rota dinâmica correspondente. O `vercel.json` da raiz já faz
+esses rewrites e define comando de build, pasta de saída e cabeçalhos de segurança.
 
-```json
-{
-  "cleanUrls": true,
-  "rewrites": [
-    { "source": "/produto/:slug", "destination": "/produto/[slug].html" },
-    { "source": "/categorias/:slug", "destination": "/categorias/[slug].html" },
-    { "source": "/marcas/:slug", "destination": "/marcas/[slug].html" },
-    { "source": "/institucional/:slug", "destination": "/institucional/[slug].html" },
-    { "source": "/pedidos/:id", "destination": "/pedidos/[id].html" }
-  ]
-}
+### Demonstração na Vercel (integração Git)
+
+O projeto `pura-forca` da Vercel está ligado ao repositório: cada push em `main` publica em produção
+(`pura-forca.vercel.app`) e as demais branches geram previews. Build, pasta de saída e rewrites vêm do
+`vercel.json`; em *Settings → Build and Deployment* nenhum campo deve ser sobrescrito (Framework Preset
+"Other"). Sem o `vercel.json` na branch publicada, a Vercel não executa o build e responde 404 em todas
+as rotas.
+
+Em *Settings → Environment Variables*, ambiente **Production** (que publica `main`), enquanto o site for
+demonstração:
+
+| Variável | Valor |
+| --- | --- |
+| `EXPO_PUBLIC_APP_ENV` | `staging` |
+| `EXPO_PUBLIC_DATA_SOURCE` | `mock` |
+| `EXPO_PUBLIC_SITE_URL` | `https://pura-forca.vercel.app` |
+
+Variáveis alteradas só valem no próximo deploy (*Deployments → Redeploy*).
+
+### Demonstração na Vercel (CLI)
+
+A Vercel compila o projeto na infraestrutura dela. Pela CLI, o deploy sai da máquina local:
+
+```powershell
+npm i -g vercel
+vercel login
+vercel link                      # cria o projeto na Vercel (uma vez)
+vercel env add EXPO_PUBLIC_APP_ENV preview        # valor: staging
+vercel env add EXPO_PUBLIC_DATA_SOURCE preview    # valor: mock
+vercel env add EXPO_PUBLIC_SITE_URL preview       # URL do preview
+vercel                           # publica um preview (não é produção)
 ```
 
-Variáveis de produção (somente públicas): `EXPO_PUBLIC_APP_ENV=production`,
-`EXPO_PUBLIC_DATA_SOURCE=api`, `EXPO_PUBLIC_API_URL`, `EXPO_PUBLIC_SITE_URL`.
-Não publicar em produção com `EXPO_PUBLIC_DATA_SOURCE=mock`.
+- `vercel --prod` publica em produção e **só deve ser usado com autorização**.
+- O plano Hobby da Vercel é para uso não comercial; a loja vendendo exige o plano Pro ou outro host.
+- A integração Git da Vercel com repositórios privados de organização pode exigir plano pago.
+- Depois do primeiro preview, confirmar que `/produto/<slug>` e `/pedidos/rastrear` abrem a tela certa.
+  Os rewrites dependem de a Vercel servir arquivos com colchetes no nome.
 
-Cabeçalhos recomendados: `Strict-Transport-Security`, `Content-Security-Policy`,
-`X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`.
+### Variáveis por ambiente
+
+| Ambiente | `EXPO_PUBLIC_APP_ENV` | `EXPO_PUBLIC_DATA_SOURCE` |
+| --- | --- | --- |
+| Demonstração | `staging` | `mock` |
+| Homologação | `staging` | `supabase` (+ URL e chave publicável) |
+| Produção | `production` | `supabase` ou `api` |
+
+O build **falha** com `mock` em `production` (`src/core/config/env.ts`).
+
+### Cabeçalhos
+
+`vercel.json` envia HSTS, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`,
+`Permissions-Policy` e `X-Robots-Tag: noindex, nofollow`. O `X-Robots-Tag` mantém a demonstração fora dos
+buscadores e deve ser removido no lançamento. A Content-Security-Policy fica pendente até os domínios
+de Supabase, Asaas e CDN estarem definidos.
 
 ## Android e iOS
 
@@ -52,3 +88,7 @@ em dispositivos reais.
 ## CI
 
 `.github/workflows/ci.yml` executa instalação com lockfile, lint, typecheck, testes, build web e E2E.
+
+O repositório é privado, então o CI consome a cota mensal gratuita de minutos do GitHub Actions da
+organização. Quando a cota acaba, o job não inicia ("spending limit"); nesse caso, validar localmente
+com `npm run check` e `npm run test:e2e` antes de cada merge.

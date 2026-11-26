@@ -4,6 +4,7 @@ import { useBrands, useCategoryTree } from '@/features/catalog/hooks/use-catalog
 import { StoreScreen } from '@/features/store/components/store-screen';
 import { Seo } from '@/shared/components/seo';
 import { EmptyState, ErrorState, LoadingIndicator } from '@/shared/components/state-views';
+import { useIsHydrated } from '@/shared/hooks/use-is-hydrated';
 
 import { CatalogScreen } from './catalog-screen';
 
@@ -38,7 +39,9 @@ export function OffersScreen() {
 
 export function SearchScreen() {
   const { q } = useLocalSearchParams<{ q?: string }>();
-  const term = typeof q === 'string' ? q.trim() : '';
+  const isHydrated = useIsHydrated();
+  // The static page is prerendered without a query, so the term is applied after hydration.
+  const term = isHydrated && typeof q === 'string' ? q.trim() : '';
   return (
     <CatalogScreen
       title={term ? `Resultados para “${term}”` : 'Buscar produtos'}

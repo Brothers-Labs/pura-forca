@@ -23,6 +23,14 @@ const envSchema = z
     supabasePublishableKey: z.string(),
   })
   .superRefine((value, context) => {
+    // Demonstration data must never be served as real offers.
+    if (value.appEnv === 'production' && value.dataSource === 'mock') {
+      context.addIssue({
+        code: 'custom',
+        path: ['dataSource'],
+        message: 'EXPO_PUBLIC_DATA_SOURCE=mock is not allowed when EXPO_PUBLIC_APP_ENV=production.',
+      });
+    }
     if (value.dataSource !== 'supabase') return;
     if (!z.url().safeParse(value.supabaseUrl).success) {
       context.addIssue({ code: 'custom', path: ['supabaseUrl'], message: 'EXPO_PUBLIC_SUPABASE_URL is required.' });
