@@ -23,6 +23,16 @@ Suplementos. Mock Mode (JSON + persistência local) e API Mode (REST) selecionad
 - Nada de segredos em `EXPO_PUBLIC_*`. Chaves de gateways/Supabase service role só no backend.
 - Não afirmar integrações concluídas nem parcerias com marcas sem comprovação.
 
+## Continuidade
+
+- Ler `PROJECT_STATUS.md` no início de cada sessão e atualizá-lo a cada entrega.
+- Status por módulo e integração: `docs/BACKEND_IMPLEMENTATION_STATUS.md`. Riscos e checklists:
+  `docs/PRODUCTION_READINESS.md`. Ordem de trabalho: `docs/NEXT_STEPS.md`.
+- O projeto Supabase remoto é produção: nada de `db push`, `migration repair`, seeds ou escrita sem
+  autorização explícita. Leitura e `db dump` são permitidos.
+- Valores lidos da URL (query string) só depois da hidratação (`useIsHydrated`); o HTML é
+  pré-renderizado sem eles.
+
 ## Comandos
 
 `npm run lint` · `npm run typecheck` · `npm test` · `npm run build:web` · `npm run test:e2e` · `npm run check`

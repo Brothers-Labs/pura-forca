@@ -7,7 +7,7 @@ Expo, React Native e TypeScript strict. A primeira entrega é web, com o catálo
 a conta do cliente, o portal de parceiros e o painel administrativo funcionando em **Mock Mode**, além
 de contratos prontos para **API Mode**.
 
-> Status atual e o que é real, mockado ou pendente: [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md).
+> Status atual e o que é real, mockado ou pendente: [PROJECT_STATUS.md](PROJECT_STATUS.md) e [docs/BACKEND_IMPLEMENTATION_STATUS.md](docs/BACKEND_IMPLEMENTATION_STATUS.md).
 
 ## Identidade visual
 
@@ -63,7 +63,8 @@ Todas as variáveis `EXPO_PUBLIC_*` vão para o bundle do cliente: **nunca coloq
 
 | Variável | Uso |
 | --- | --- |
-| `EXPO_PUBLIC_DATA_SOURCE` | `mock` (JSON + persistência local) ou `api` (REST) |
+| `EXPO_PUBLIC_DATA_SOURCE` | `mock` (JSON + persistência local), `api` (REST) ou `supabase` |
+| `EXPO_PUBLIC_SUPABASE_URL` / `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Projeto Supabase (somente a chave publicável) |
 | `EXPO_PUBLIC_API_URL` | URL base da API REST |
 | `EXPO_PUBLIC_PAYMENT_PROVIDER` | `mock`, `asaas`, `mercado-pago`, `pagarme` |
 | `EXPO_PUBLIC_SHIPPING_PROVIDER` | `mock`, `melhor-envio`, `frenet` |
@@ -101,7 +102,10 @@ Detalhes em [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 | [TESTING](docs/TESTING.md) | Estratégia e cenários simuláveis |
 | [DEPLOYMENT](docs/DEPLOYMENT.md) | Publicação web, Android e iOS |
 | [ROADMAP](docs/ROADMAP.md) | Próximas etapas |
-| [IMPLEMENTATION_STATUS](docs/IMPLEMENTATION_STATUS.md) | O que está pronto, mockado ou pendente |
+| [BACKEND_IMPLEMENTATION_STATUS](docs/BACKEND_IMPLEMENTATION_STATUS.md) | O que está pronto, mockado ou pendente |
+| [SUPABASE_INTEGRATION](docs/SUPABASE_INTEGRATION.md) e [DATABASE_SCHEMA](docs/DATABASE_SCHEMA.md) | Integração e schema do Supabase |
+| [SECURITY_AUDIT](docs/SECURITY_AUDIT.md) e [TEST_REPORT](docs/TEST_REPORT.md) | Auditoria e resultados dos testes |
+| [PRODUCTION_READINESS](docs/PRODUCTION_READINESS.md) e [NEXT_STEPS](docs/NEXT_STEPS.md) | Riscos, checklists e próximas tarefas |
 
 ## Avisos importantes
 
