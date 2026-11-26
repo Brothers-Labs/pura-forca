@@ -2,8 +2,10 @@
 
 ## Próximo: backend real (Supabase)
 
-1. Versionar o schema remoto (`supabase db pull`) e mapear as tabelas existentes para os modelos.
-2. Repositórios Supabase para catálogo, Home e configurações (leitura pública com RLS).
+1. ~~Versionar o schema remoto e mapear as tabelas existentes para os modelos.~~ Concluído
+   (baseline em `supabase/migrations`, ver [SUPABASE_INTEGRATION.md](SUPABASE_INTEGRATION.md)).
+2. Repositórios Supabase para catálogo, Home e configurações: implementados; dependem da migration
+   de acesso público ao estoque e do seed estrutural, ambos aguardando autorização.
 3. Supabase Auth (cliente, parceiro, admin) e sessões seguras.
 4. Edge Functions transacionais: checkout, cotação de frete, cobrança e webhooks do Asaas (sandbox).
 5. Storage para imagens de produtos e banners, com upload pelo painel.

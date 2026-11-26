@@ -90,7 +90,16 @@ import { MockPartnerRepository } from '@/infrastructure/repositories/mock/mock-p
 import { MockProductRepository } from '@/infrastructure/repositories/mock/mock-product.repository';
 import { createMockRuntime } from '@/infrastructure/repositories/mock/mock-runtime';
 import { MockStoreRepository } from '@/infrastructure/repositories/mock/mock-store.repository';
+import {
+  SupabaseCatalogRepository,
+  SupabaseProductRepository,
+} from '@/infrastructure/repositories/supabase/supabase-catalog.repositories';
+import {
+  SupabaseHomeRepository,
+  SupabaseStoreRepository,
+} from '@/infrastructure/repositories/supabase/supabase-content.repositories';
 import { createShippingProvider } from '@/infrastructure/shipping/shipping-provider.factory';
+import { createSupabaseClient } from '@/infrastructure/supabase/supabase-client';
 import { DemoTools } from '@/infrastructure/repositories/mock/demo-tools';
 
 export interface Dependencies {
@@ -145,6 +154,36 @@ export function createDependencies(env: AppEnvironment, storage: KeyValueStorage
   const paymentProvider = createPaymentProvider(env.paymentProvider, { http, mock });
   const shippingProvider = createShippingProvider(env.shippingProvider, { http, mock });
 
+  const httpRepositories = (): RepositorySet => ({
+    home: new HttpHomeRepository(http),
+    store: new HttpStoreRepository(http),
+    catalog: new HttpCatalogRepository(http),
+    products: new HttpProductRepository(http),
+    coupons: new HttpCouponRepository(http),
+    checkout: new HttpCheckoutRepository(http),
+    auth: new HttpAuthRepository(http),
+    customers: new HttpCustomerRepository(http),
+    orders: new HttpOrderRepository(http),
+    partners: new HttpPartnerRepository(http),
+    admin: new HttpAdminRepository(http),
+  });
+
+  /**
+   * Supabase serves the domains already migrated (read-only storefront). The remaining
+   * domains stay on the REST API contract explicitly — never on mock data.
+   */
+  const supabaseRepositories = (): RepositorySet => {
+    const client = createSupabaseClient(env);
+    const products = new SupabaseProductRepository(client);
+    return {
+      ...httpRepositories(),
+      home: new SupabaseHomeRepository(client, products),
+      store: new SupabaseStoreRepository(client),
+      catalog: new SupabaseCatalogRepository(client),
+      products,
+    };
+  };
+
   const repositories: RepositorySet = mock
     ? {
         home: new MockHomeRepository(mock.database, mock.runtime),
@@ -170,19 +209,9 @@ export function createDependencies(env: AppEnvironment, storage: KeyValueStorage
         ),
         admin: new MockAdminRepository(mock.database, mock.runtime, getCurrentUser),
       }
-    : {
-        home: new HttpHomeRepository(http),
-        store: new HttpStoreRepository(http),
-        catalog: new HttpCatalogRepository(http),
-        products: new HttpProductRepository(http),
-        coupons: new HttpCouponRepository(http),
-        checkout: new HttpCheckoutRepository(http),
-        auth: new HttpAuthRepository(http),
-        customers: new HttpCustomerRepository(http),
-        orders: new HttpOrderRepository(http),
-        partners: new HttpPartnerRepository(http),
-        admin: new HttpAdminRepository(http),
-      };
+    : env.dataSource === 'supabase'
+      ? supabaseRepositories()
+      : httpRepositories();
 
   const sessionSink = {
     setSession: useAuthStore.getState().setSession,

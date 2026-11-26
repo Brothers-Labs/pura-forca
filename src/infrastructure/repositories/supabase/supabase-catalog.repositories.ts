@@ -10,6 +10,13 @@ import { unwrap } from '@/infrastructure/supabase/supabase-errors';
 import { toBrand, toCategory, toManufacturer } from '@/infrastructure/supabase/mappers/catalog.mapper';
 import { PRODUCT_SELECT, toProducts, type ProductRow } from '@/infrastructure/supabase/mappers/product.mapper';
 
+/**
+ * Reviews are granted per column: customer_id and order_item_id stay private, so selecting
+ * "*" is rejected by PostgreSQL. Keep this list aligned with the grants in the baseline.
+ */
+const PUBLIC_REVIEW_COLUMNS =
+  'id, product_id, rating, title, comment, display_name, verified_purchase, status, created_at';
+
 export class SupabaseCatalogRepository implements CatalogRepository {
   constructor(private readonly client: PuraForcaSupabaseClient) {}
 
@@ -80,7 +87,7 @@ export class SupabaseProductRepository implements ProductRepository {
     const rows = unwrap(
       await this.client
         .from('reviews')
-        .select('*')
+        .select(PUBLIC_REVIEW_COLUMNS)
         .eq('product_id', productId)
         .eq('status', 'approved')
         .order('created_at', { ascending: false }),
