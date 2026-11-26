@@ -21,3 +21,13 @@ export function createSupabaseClient(env: AppEnvironment): PuraForcaSupabaseClie
     },
   });
 }
+
+/**
+ * Sessionless client for build-time reads of the public storefront. Token refresh timers would
+ * keep the static export process alive, and no visitor session exists there.
+ */
+export function createAnonymousSupabaseClient(env: AppEnvironment): PuraForcaSupabaseClient {
+  return createClient<Database>(env.supabaseUrl, env.supabasePublishableKey, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+  });
+}

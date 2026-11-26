@@ -6,7 +6,7 @@ import type { CheckoutRequestInput } from '@/features/checkout/models/checkout.s
 import type { Product } from '@/features/products/models/product.schema';
 import { mockScenarios } from '@/infrastructure/repositories/mock/mock-runtime';
 
-import { createMemoryStorage } from '../factories/memory-storage';
+import { createMemoryStorage } from '@/core/storage/memory-storage';
 
 const DEMO_PASSWORD = 'Demo@1234';
 

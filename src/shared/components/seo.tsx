@@ -1,33 +1,40 @@
-import Head from 'expo-router/head';
+import { Platform } from 'react-native';
 
 import { env } from '@/core/config/env';
+import { buildSiteUrl } from '@/shared/utils/site-url';
+import {
+  serializeStructuredData,
+  withSchemaContext,
+  type StructuredDataNode,
+} from '@/shared/utils/structured-data';
+
+import { DocumentHead } from './document-head';
 
 export interface SeoProps {
   readonly title: string;
   readonly description: string;
   /** Path relative to the site root, e.g. "/produto/creatina". */
   readonly path: string;
+  /** Absolute public URL; omitted when the page has no publishable image. */
   readonly imageUrl?: string | null;
+  readonly imageAlt?: string;
   readonly type?: 'website' | 'product';
   readonly noIndex?: boolean;
 }
 
-export function buildCanonicalUrl(path: string): string {
-  return `${env.siteUrl.replace(/\/+$/, '')}${path.startsWith('/') ? path : `/${path}`}`;
-}
-
-/** Title, description, canonical and Open Graph tags for indexable pages. */
+/** Title, description, canonical, Open Graph and Twitter tags. */
 export function Seo({
   title,
   description,
   path,
   imageUrl,
+  imageAlt,
   type = 'website',
   noIndex = false,
 }: SeoProps) {
-  const canonicalUrl = buildCanonicalUrl(path);
+  const canonicalUrl = buildSiteUrl(path);
   return (
-    <Head>
+    <DocumentHead>
       <title>{title}</title>
       <meta name="description" content={description} />
       <link rel="canonical" href={canonicalUrl} />
@@ -38,17 +45,25 @@ export function Seo({
       <meta property="og:locale" content="pt_BR" />
       <meta property="og:site_name" content={env.appName} />
       {imageUrl ? <meta property="og:image" content={imageUrl} /> : null}
+      {imageUrl && imageAlt ? <meta property="og:image:alt" content={imageAlt} /> : null}
+      <meta name="twitter:card" content={imageUrl ? 'summary_large_image' : 'summary'} />
+      <meta name="twitter:title" content={title} />
+      <meta name="twitter:description" content={description} />
+      {imageUrl ? <meta name="twitter:image" content={imageUrl} /> : null}
       {noIndex ? <meta name="robots" content="noindex, nofollow" /> : null}
-    </Head>
+    </DocumentHead>
   );
 }
 
-/** Serializes structured data safely: "<" is escaped so content cannot close the script tag. */
-export function JsonLd({ data }: { data: Readonly<Record<string, unknown>> }) {
-  const json = JSON.stringify(data).replace(/</g, '\\u003c');
+/** Structured data for search engines; it has no meaning in the native apps. */
+export function JsonLd({ data }: { data: StructuredDataNode }) {
+  if (Platform.OS !== 'web') return null;
   return (
-    <Head>
-      <script type="application/ld+json">{json}</script>
-    </Head>
+    <DocumentHead>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeStructuredData(withSchemaContext(data)) }}
+      />
+    </DocumentHead>
   );
 }

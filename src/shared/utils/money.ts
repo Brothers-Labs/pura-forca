@@ -70,6 +70,11 @@ export function parseCurrencyInputToCents(input: string): number | null {
   return Number.isSafeInteger(cents) && cents >= 0 ? cents : null;
 }
 
+/** Machine-readable amount with a dot separator, e.g. 8490 → "84.90" (schema.org, feeds). */
+export function toDecimalString(valueInCents: number): string {
+  return (valueInCents / 100).toFixed(2);
+}
+
 export function formatCentsForInput(valueInCents: number): string {
-  return (valueInCents / 100).toFixed(2).replace('.', ',');
+  return toDecimalString(valueInCents).replace('.', ',');
 }
