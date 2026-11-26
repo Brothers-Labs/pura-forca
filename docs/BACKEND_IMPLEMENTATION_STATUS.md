@@ -27,7 +27,7 @@ de dados (`EXPO_PUBLIC_DATA_SOURCE`).
 | Portal de parceiros | Completo | Contrato REST | 30% |
 | Painel administrativo | Completo | Contrato REST; sem upload no Storage | 30% |
 | Banco (schema, RLS, baseline) | n/a | Baseline versionado e auditado | 90% |
-| Deploy web (Vercel) | `vercel.json` pronto | Não publicado | 60% |
+| Deploy web (Vercel) | `vercel.json` pronto; integração Git ativa | Aguarda merge em `main` | 70% |
 
 \* Estimativa de engenharia sobre o escopo de `docs/subase-prompt.md`, considerando o modo Supabase
 como destino final. O Mock Mode está completo e testado ponta a ponta.

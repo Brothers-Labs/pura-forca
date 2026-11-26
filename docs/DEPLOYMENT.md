@@ -13,7 +13,26 @@ npx expo serve dist   # validação local
 O host precisa servir o template da rota dinâmica correspondente. O `vercel.json` da raiz já faz
 esses rewrites e define comando de build, pasta de saída e cabeçalhos de segurança.
 
-### Demonstração na Vercel (sem GitHub Actions)
+### Demonstração na Vercel (integração Git)
+
+O projeto `pura-forca` da Vercel está ligado ao repositório: cada push em `main` publica em produção
+(`pura-forca.vercel.app`) e as demais branches geram previews. Build, pasta de saída e rewrites vêm do
+`vercel.json`; em *Settings → Build and Deployment* nenhum campo deve ser sobrescrito (Framework Preset
+"Other"). Sem o `vercel.json` na branch publicada, a Vercel não executa o build e responde 404 em todas
+as rotas.
+
+Em *Settings → Environment Variables*, ambiente **Production** (que publica `main`), enquanto o site for
+demonstração:
+
+| Variável | Valor |
+| --- | --- |
+| `EXPO_PUBLIC_APP_ENV` | `staging` |
+| `EXPO_PUBLIC_DATA_SOURCE` | `mock` |
+| `EXPO_PUBLIC_SITE_URL` | `https://pura-forca.vercel.app` |
+
+Variáveis alteradas só valem no próximo deploy (*Deployments → Redeploy*).
+
+### Demonstração na Vercel (CLI)
 
 A Vercel compila o projeto na infraestrutura dela. Pela CLI, o deploy sai da máquina local:
 

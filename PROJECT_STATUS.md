@@ -30,7 +30,7 @@ Screen → Hook → Service → Repository (interface) → Mock, HTTP ou Supabas
 | Pedidos, carrinho, cupons e checkout transacional | Não iniciada (Edge Functions)                      |
 | Portal de parceiros e admin no Supabase           | Não iniciada                                       |
 | Asaas (sandbox), frete, Storage pelo painel       | Não iniciada                                       |
-| Demonstração na Vercel                            | Configurada (`vercel.json`); não publicada         |
+| Demonstração na Vercel                            | Integração Git ativa; aguarda merge em `main`      |
 
 ## Funcionalidades
 
@@ -52,7 +52,8 @@ Detalhe por módulo e integração: [docs/BACKEND_IMPLEMENTATION_STATUS.md](docs
 4. Configurar Site URL, Redirect URLs e template de recuperação no Supabase Auth.
 5. Decidir pedido de visitante: o banco exige `orders.customer_id`.
 6. Credenciais Asaas sandbox e de frete para as próximas etapas.
-7. Publicar a demonstração na Vercel (preview).
+7. Merge de `staging` em `main` e variáveis de ambiente na Vercel (ver
+   [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)); até lá `pura-forca.vercel.app` responde 404.
 
 ## Débitos técnicos
 
