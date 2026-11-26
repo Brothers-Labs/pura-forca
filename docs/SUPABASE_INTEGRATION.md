@@ -22,7 +22,9 @@ placeholder ou for uma chave secreta (`sb_secret_...`/`service_role`).
 | Catálogo (categorias, marcas, fabricantes)               | Supabase (`SupabaseCatalogRepository`) | Implementado; banco ainda sem dados   |
 | Produtos, busca, relacionados, avaliações                | Supabase (`SupabaseProductRepository`) | Bloqueado pela migration de estoque   |
 | Home e configurações da loja                             | Supabase (`SupabaseHomeRepository`, `SupabaseStoreRepository`) | Implementado; requer seed estrutural |
-| Auth, conta, pedidos, carrinho, cupons, checkout, parceiros, admin | REST (`EXPO_PUBLIC_API_URL`) | Próximas etapas                        |
+| Auth (login, cadastro, recuperação e troca de senha)     | Supabase Auth (`SupabaseAuthRepository`) | Implementado, aguardando homologação |
+| Conta do cliente (perfil, endereços)                     | Supabase (`SupabaseCustomerRepository`) | Implementado, aguardando homologação; CPF pendente |
+| Pedidos, carrinho, cupons, checkout, parceiros, admin    | REST (`EXPO_PUBLIC_API_URL`)      | Próximas etapas                           |
 
 Os domínios ainda não migrados usam explicitamente o contrato REST. Não existe fallback para dados
 mockados fora do Mock Mode.
@@ -106,9 +108,39 @@ Seções da Home (`home_sections.section_type`): `hero`, `benefits`, `banners`, 
 (com `settings.filter` = `featured` | `new_release` | `best_seller` | `on_sale`), `brands` e
 `partners_cta`. O tipo `newsletter` é ignorado na Home porque o formulário fica no rodapé.
 
+## Supabase Auth
+
+- Sessão: o cliente Supabase persiste a sessão no `keyValueStorage` e renova o token sozinho.
+  `synchronizeSupabaseSession` espelha login, renovação e logout no store de autenticação do app,
+  e restaura o perfil quando o app reabre com uma sessão Supabase válida.
+- Perfil: o trigger `pura_forca_new_user` cria o perfil vazio e o papel `customer`. Nome e telefone
+  do cadastro vão para `user_metadata` e são copiados para `profiles` no primeiro login (necessário
+  quando a confirmação de e-mail está ativa, pois o cadastro não devolve sessão).
+- Papéis: `admin` > `partner` (ou vínculo ativo em `partner_members`) > `customer`. `operator`
+  ainda não tem área própria e é tratado como cliente.
+- Preferências de comunicação ficam em `user_metadata` (não sensível). **CPF não é salvo**: a
+  tabela `profiles` não tem coluna de documento e o JWT não deve carregar dados pessoais; o
+  formulário recebe uma mensagem explícita até existir a coluna (com grant restrito) no banco.
+- Logout encerra só o dispositivo atual (`scope: 'local'`).
+
+Configuração necessária no painel (Authentication), escrita no projeto remoto e portanto pendente
+de autorização:
+
+1. **Site URL** e **Redirect URLs**: domínio de staging/produção, incluindo `/entrar` e
+   `/redefinir-senha`.
+2. Template **Reset Password**: o link deve levar o *token hash* para a tela existente:
+
+   ```html
+   <a href="{{ .SiteURL }}/redefinir-senha?token={{ .TokenHash }}">Redefinir senha</a>
+   ```
+
+3. SMTP próprio (ex.: Resend) antes da produção; o SMTP padrão do Supabase tem limite baixo de envio.
+
 ## Pendências que dependem de autorização
 
 - Aplicar a migration `20261126010000_storefront_public_access.sql`.
 - Aplicar o seed `supabase/seeds/store_settings_structure.sql`.
 - Cadastrar o catálogo real (ou importar os dados demonstrativos em um projeto de homologação, nunca
   em produção).
+- Configurar o Supabase Auth (URLs e template de recuperação) e homologar login, cadastro e
+  recuperação com uma conta de teste.
