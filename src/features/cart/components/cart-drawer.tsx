@@ -1,0 +1,69 @@
+import { router } from 'expo-router';
+import { ShoppingBag } from 'lucide-react-native';
+import { StyleSheet, View } from 'react-native';
+
+import { Button } from '@/shared/components/button';
+import { ModalDialog } from '@/shared/components/modal-dialog';
+import { EmptyState } from '@/shared/components/state-views';
+import { spacing } from '@/shared/theme';
+
+import { useCartSummary } from '../hooks/use-cart';
+import { useCartStore } from '../store/cart.store';
+import { CartItemRow } from './cart-item-row';
+import { CartSummary } from './cart-summary';
+
+/** Quick view opened after adding a product; full management lives on /carrinho. */
+export function CartDrawer() {
+  const isOpen = useCartStore((state) => state.isDrawerOpen);
+  const closeDrawer = useCartStore((state) => state.closeDrawer);
+  const { items, totals, shipping } = useCartSummary();
+
+  const navigate = (path: '/carrinho' | '/checkout') => {
+    closeDrawer();
+    router.push(path);
+  };
+
+  return (
+    <ModalDialog
+      isVisible={isOpen}
+      title="Seu carrinho"
+      onClose={closeDrawer}
+      placement="right"
+      footer={
+        items.length > 0 ? (
+          <View style={styles.footer}>
+            <CartSummary totals={totals} hasShipping={shipping !== null} />
+            <Button
+              label="Finalizar compra"
+              fullWidth
+              onPress={() => navigate('/checkout')}
+              testID="drawer-checkout"
+            />
+            <Button
+              label="Ver carrinho"
+              variant="secondary"
+              fullWidth
+              onPress={() => navigate('/carrinho')}
+              testID="drawer-view-cart"
+            />
+            <Button label="Continuar comprando" variant="ghost" fullWidth onPress={closeDrawer} />
+          </View>
+        ) : null
+      }
+    >
+      {items.length === 0 ? (
+        <EmptyState
+          icon={ShoppingBag}
+          title="Seu carrinho está vazio"
+          action={<Button label="Continuar comprando" variant="secondary" onPress={closeDrawer} />}
+        />
+      ) : (
+        items.map((item) => <CartItemRow key={item.id} item={item} isCompact />)
+      )}
+    </ModalDialog>
+  );
+}
+
+const styles = StyleSheet.create({
+  footer: { gap: spacing.sm },
+});

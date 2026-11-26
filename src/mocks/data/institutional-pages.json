@@ -1,0 +1,78 @@
+[
+  {
+    "slug": "sobre",
+    "title": "Sobre a Pura Força",
+    "summary": "Conheça a Pura Força Suplementos.",
+    "sections": [
+      {
+        "heading": null,
+        "paragraphs": [
+          "A Pura Força Suplementos trabalha com produtos originais adquiridos diretamente dos fabricantes.",
+          "Este texto é provisório e deverá ser substituído pelo conteúdo institucional fornecido pela empresa."
+        ]
+      }
+    ],
+    "requiresLegalReview": false,
+    "updatedAt": "2026-11-25T12:00:00Z"
+  },
+  {
+    "slug": "politica-de-privacidade",
+    "title": "Política de privacidade",
+    "summary": "Como tratamos os seus dados pessoais.",
+    "sections": [
+      {
+        "heading": "Conteúdo pendente",
+        "paragraphs": [
+          "A política de privacidade definitiva, em conformidade com a LGPD, deverá ser redigida e aprovada pelo responsável jurídico da Pura Força antes da publicação."
+        ]
+      }
+    ],
+    "requiresLegalReview": true,
+    "updatedAt": "2026-11-25T12:00:00Z"
+  },
+  {
+    "slug": "termos-de-uso",
+    "title": "Termos de uso",
+    "summary": "Condições de uso da loja.",
+    "sections": [
+      {
+        "heading": "Conteúdo pendente",
+        "paragraphs": [
+          "Os termos de uso definitivos deverão ser redigidos e aprovados pelo responsável jurídico da Pura Força antes da publicação."
+        ]
+      }
+    ],
+    "requiresLegalReview": true,
+    "updatedAt": "2026-11-25T12:00:00Z"
+  },
+  {
+    "slug": "trocas-e-devolucoes",
+    "title": "Trocas e devoluções",
+    "summary": "Como solicitar trocas e devoluções.",
+    "sections": [
+      {
+        "heading": "Conteúdo pendente",
+        "paragraphs": [
+          "A política de trocas e devoluções deverá seguir o Código de Defesa do Consumidor e ser aprovada pela Pura Força antes da publicação."
+        ]
+      }
+    ],
+    "requiresLegalReview": true,
+    "updatedAt": "2026-11-25T12:00:00Z"
+  },
+  {
+    "slug": "politica-de-entrega",
+    "title": "Política de entrega",
+    "summary": "Prazos, modalidades e condições de entrega.",
+    "sections": [
+      {
+        "heading": "Conteúdo pendente",
+        "paragraphs": [
+          "Prazos e condições de entrega dependem das transportadoras contratadas e deverão ser definidos pela Pura Força."
+        ]
+      }
+    ],
+    "requiresLegalReview": true,
+    "updatedAt": "2026-11-25T12:00:00Z"
+  }
+]

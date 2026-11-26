@@ -1,0 +1,72 @@
+[
+  {
+    "id": "brand_max_titanium",
+    "slug": "max-titanium",
+    "name": "Max Titanium",
+    "manufacturerId": "manufacturer_max_titanium",
+    "logoUrl": null,
+    "featured": true,
+    "position": 1,
+    "active": true
+  },
+  {
+    "id": "brand_integralmedica",
+    "slug": "integralmedica",
+    "name": "Integralmédica",
+    "manufacturerId": "manufacturer_integralmedica",
+    "logoUrl": null,
+    "featured": true,
+    "position": 2,
+    "active": true
+  },
+  {
+    "id": "brand_dux",
+    "slug": "dux-nutrition",
+    "name": "DUX Nutrition",
+    "manufacturerId": "manufacturer_dux",
+    "logoUrl": null,
+    "featured": true,
+    "position": 3,
+    "active": true
+  },
+  {
+    "id": "brand_optimum",
+    "slug": "optimum-nutrition",
+    "name": "Optimum Nutrition",
+    "manufacturerId": "manufacturer_optimum",
+    "logoUrl": null,
+    "featured": true,
+    "position": 4,
+    "active": true
+  },
+  {
+    "id": "brand_darkness",
+    "slug": "darkness",
+    "name": "Darkness",
+    "manufacturerId": "manufacturer_integralmedica",
+    "logoUrl": null,
+    "featured": true,
+    "position": 5,
+    "active": true
+  },
+  {
+    "id": "brand_soldiers",
+    "slug": "soldiers-nutrition",
+    "name": "Soldiers Nutrition",
+    "manufacturerId": "manufacturer_soldiers",
+    "logoUrl": null,
+    "featured": true,
+    "position": 6,
+    "active": true
+  },
+  {
+    "id": "brand_growth",
+    "slug": "growth-supplements",
+    "name": "Growth Supplements",
+    "manufacturerId": "manufacturer_growth",
+    "logoUrl": null,
+    "featured": true,
+    "position": 7,
+    "active": true
+  }
+]

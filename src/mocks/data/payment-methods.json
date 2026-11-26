@@ -1,0 +1,42 @@
+[
+  {
+    "id": "payment_pix",
+    "type": "pix",
+    "label": "Pix",
+    "description": "Aprovação em poucos minutos.",
+    "enabled": true,
+    "maxInstallments": 1,
+    "discountPercentage": 5,
+    "position": 1
+  },
+  {
+    "id": "payment_credit_card",
+    "type": "credit_card",
+    "label": "Cartão de crédito",
+    "description": "Parcele sem juros conforme as condições da loja.",
+    "enabled": true,
+    "maxInstallments": 12,
+    "discountPercentage": 0,
+    "position": 2
+  },
+  {
+    "id": "payment_boleto",
+    "type": "boleto",
+    "label": "Boleto bancário",
+    "description": "Compensação em até 3 dias úteis.",
+    "enabled": true,
+    "maxInstallments": 1,
+    "discountPercentage": 0,
+    "position": 3
+  },
+  {
+    "id": "payment_debit_card",
+    "type": "debit_card",
+    "label": "Cartão de débito",
+    "description": "Disponível conforme suporte do gateway contratado.",
+    "enabled": false,
+    "maxInstallments": 1,
+    "discountPercentage": 0,
+    "position": 4
+  }
+]

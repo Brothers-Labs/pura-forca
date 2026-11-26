@@ -1,0 +1,33 @@
+# CLAUDE.md — Pura Força
+
+Instruções para agentes de IA que trabalham neste repositório. Respostas em português do Brasil;
+código, identificadores e commits em inglês.
+
+## Contexto
+
+E-commerce universal (Expo SDK 58, Expo Router, React Native Web, TypeScript strict) da Pura Força
+Suplementos. Mock Mode (JSON + persistência local) e API Mode (REST) selecionados por
+`EXPO_PUBLIC_DATA_SOURCE`. Visão geral em `README.md`; detalhes em `docs/`.
+
+## Regras do projeto
+
+- Fluxo obrigatório: Screen → Hook → Service → Repository (interface) → Mock/HTTP. Componentes nunca
+  importam JSON nem repositórios diretamente.
+- Composição de dependências só em `src/core/providers/dependencies.ts`.
+- Dinheiro sempre em centavos inteiros (`src/shared/utils/money.ts`).
+- Todo dado externo validado com Zod (entrada nos services, saída nos repositórios HTTP).
+- Rotas em `app/` são uma linha: importam e exportam a screen da feature.
+- Textos de UI em português com acentuação correta; nenhum dado comercial hardcoded em componentes.
+- Logo: usar somente `assets/brand/pura-forca-logo.webp` (original recortado). Nunca redesenhar.
+- Visual fiel ao mockup: sem gradientes, sombras pesadas, glassmorphism, emojis ou animações decorativas.
+- Nada de segredos em `EXPO_PUBLIC_*`. Chaves de gateways/Supabase service role só no backend.
+- Não afirmar integrações concluídas nem parcerias com marcas sem comprovação.
+
+## Comandos
+
+`npm run lint` · `npm run typecheck` · `npm test` · `npm run build:web` · `npm run test:e2e` · `npm run check`
+
+## Ambiente
+
+Windows + PowerShell 5.1. O hook global de pre-commit (`~/.codex/git-hooks`) é lento em commits
+grandes; não pular hooks. `.env` e `.env.local` são ignorados pelo Git.

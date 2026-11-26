@@ -1,0 +1,44 @@
+[
+  {
+    "id": "partner_001",
+    "type": "gym",
+    "name": "Academia Demonstração",
+    "contactEmail": "parceiro@demo.puraforca.com.br",
+    "city": "São Paulo",
+    "state": "SP",
+    "status": "active",
+    "benefitModel": "commission",
+    "allowedBenefitModels": ["commission", "store_credit", "student_discount", "hybrid"],
+    "commissionPercentage": 8,
+    "referralSlug": "academia-demonstracao",
+    "createdAt": "2026-06-01T12:00:00Z"
+  },
+  {
+    "id": "partner_002",
+    "type": "influencer",
+    "name": "Influenciador Demonstração",
+    "contactEmail": "influenciador@demo.puraforca.com.br",
+    "city": "Belo Horizonte",
+    "state": "MG",
+    "status": "active",
+    "benefitModel": "hybrid",
+    "allowedBenefitModels": ["commission", "hybrid"],
+    "commissionPercentage": 6,
+    "referralSlug": "influenciador-demonstracao",
+    "createdAt": "2026-07-15T12:00:00Z"
+  },
+  {
+    "id": "partner_003",
+    "type": "personal_trainer",
+    "name": "Personal Trainer Demonstração",
+    "contactEmail": "personal@demo.puraforca.com.br",
+    "city": "Curitiba",
+    "state": "PR",
+    "status": "pending",
+    "benefitModel": "store_credit",
+    "allowedBenefitModels": ["store_credit"],
+    "commissionPercentage": 5,
+    "referralSlug": "personal-demonstracao",
+    "createdAt": "2026-11-18T12:00:00Z"
+  }
+]

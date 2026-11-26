@@ -1,0 +1,146 @@
+# Integração com Supabase
+
+Projeto remoto: `pura-forca-backend` (`jrrcflsfzyvqkaemujuj`), marcado pelo CLI como **produção**.
+Toda a auditoria desta etapa foi feita em modo somente leitura (`db dump`, consultas com a chave
+publicável). Nenhuma migration, seed ou alteração de dados foi aplicada no remoto.
+
+## Ativação
+
+```env
+EXPO_PUBLIC_DATA_SOURCE=supabase
+EXPO_PUBLIC_SUPABASE_URL=https://jrrcflsfzyvqkaemujuj.supabase.co
+EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+```
+
+`src/core/config/env.ts` recusa a inicialização se a chave estiver ausente, ainda for um
+placeholder ou for uma chave secreta (`sb_secret_...`/`service_role`).
+
+## Domínios por fonte de dados
+
+| Domínio                                                  | Modo `supabase`                   | Situação                                  |
+| -------------------------------------------------------- | --------------------------------- | ----------------------------------------- |
+| Catálogo (categorias, marcas, fabricantes)               | Supabase (`SupabaseCatalogRepository`) | Implementado; banco ainda sem dados   |
+| Produtos, busca, relacionados, avaliações                | Supabase (`SupabaseProductRepository`) | Bloqueado pela migration de estoque   |
+| Home e configurações da loja                             | Supabase (`SupabaseHomeRepository`, `SupabaseStoreRepository`) | Implementado; requer seed estrutural |
+| Auth (login, cadastro, recuperação e troca de senha)     | Supabase Auth (`SupabaseAuthRepository`) | Implementado, aguardando homologação |
+| Conta do cliente (perfil, endereços)                     | Supabase (`SupabaseCustomerRepository`) | Implementado, aguardando homologação; CPF pendente |
+| Pedidos, carrinho, cupons, checkout, parceiros, admin    | REST (`EXPO_PUBLIC_API_URL`)      | Próximas etapas                           |
+
+Os domínios ainda não migrados usam explicitamente o contrato REST. Não existe fallback para dados
+mockados fora do Mock Mode.
+
+## Versionamento do banco
+
+- `supabase/migrations/20261126000000_remote_baseline.sql`: dump dos schemas `public` e `private`,
+  acrescido do trigger `pura_forca_new_user` (schema `auth`), dos 5 buckets e das políticas de
+  Storage. Gerado com `supabase db dump` porque `db pull` grava na tabela de histórico remota.
+- O histórico remoto de migrations está **vazio**. Antes do primeiro `db push`, marcar o baseline
+  como aplicado (escrita no remoto, exige autorização):
+
+  ```bash
+  npx supabase migration repair --status applied 20261126000000
+  npx supabase db push --dry-run   # revisar
+  npx supabase db push             # somente com autorização
+  ```
+
+- `supabase/migrations/20261126010000_storefront_public_access.sql`: **proposta**, ver abaixo.
+- `supabase/seeds/store_settings_structure.sql`: **proposta** de seed de navegação e benefícios.
+
+## Auditoria do schema
+
+| Item                    | Resultado                                                                                   |
+| ----------------------- | ------------------------------------------------------------------------------------------- |
+| Tabelas                 | 49 em `public`, todas com RLS habilitado                                                    |
+| View financeira         | `partner_wallet_balances` com `security_invoker = true` (respeita a RLS das carteiras)      |
+| Funções                 | 5 em `private`, `SECURITY DEFINER` com `search_path = ''` e `EXECUTE` revogado de `PUBLIC`  |
+| Triggers                | 24; ledger de parceiros imutável (`prevent_ledger_change`); perfil e papel criados no cadastro |
+| Grants                  | Por tabela e por coluna (ex.: `reviews` oculta `customer_id`; `profiles` só permite atualizar `full_name` e `phone`) |
+| Storage                 | 4 buckets públicos de mídia e `private-documents` privado; escrita somente para administradores |
+| RPCs públicas           | Nenhuma                                                                                     |
+
+## Revisão de RLS
+
+Validado com a chave publicável (visitante):
+
+| Consulta                        | Resultado                                   |
+| ------------------------------- | ------------------------------------------- |
+| Categorias, marcas, fabricantes | Permitido (0 registros ativos)              |
+| Banners, seções da Home         | Permitido (7 seções)                        |
+| Configurações públicas          | Permitido (10 chaves)                       |
+| Produtos com estoque embutido   | **Negado**: `permission denied for table inventory` |
+| `reviews` com `select *`        | Negado por grant de coluna (corrigido no código) |
+| Pedidos                         | Negado (esperado)                           |
+
+Achados:
+
+1. **P0 (modo supabase)**: visitantes não leem `inventory` (sem grant e com política só de
+   administrador). A listagem de produtos inteira falha. Correção proposta: grant `SELECT` para
+   `anon` e política restrita a variantes ativas de produtos ativos.
+2. **P1**: `newsletter_subscriptions` não tem grant nem política de inserção; o formulário de
+   newsletter falha. Correção proposta: grant de inserção por coluna (`email`, `source`,
+   `consent_version`, `consent_at`) e política com validação de e-mail. Status e confirmação
+   continuam controlados pelo backend (double opt-in).
+3. **P1 (corrigido)**: o repositório de avaliações usava `select('*')`, rejeitado pelo grant por
+   coluna. Agora seleciona apenas as colunas públicas.
+4. **P3**: a política `pura_forca_public_media_read` permite listar objetos dos buckets públicos.
+   URLs públicas funcionam sem ela; avaliar remoção para evitar enumeração de arquivos.
+5. Carrinho, pedidos, pagamentos e cupons só têm políticas de leitura: toda escrita deverá passar
+   por Edge Functions com validação de preço, estoque e cupom no servidor (esperado).
+
+## Contrato de `store_settings`
+
+Chaves públicas (`is_public = true`), em snake_case como já existem no banco:
+
+| Chave                         | Obrigatória | Padrão quando ausente |
+| ----------------------------- | ----------- | --------------------- |
+| `store_name`, `slogan`, `domain` | Sim      | Erro de configuração  |
+| `navigation`                  | Sim         | Erro de configuração  |
+| `legal`, `contact`            | Não         | Campos nulos (bloco oculto) |
+| `social_links`, `top_bar_messages`, `payment_badges`, `faq`, `home_benefits` | Não | Lista vazia |
+| `maximum_installments`        | Não         | `1`                   |
+| `minimum_installment_cents`, `pix_discount_percentage`, `free_shipping_minimum_cents` | Não | `0` |
+| `free_shipping_enabled`, `newsletter_enabled` | Não | `false`        |
+| `demo_notice`                 | Não         | `null`                |
+
+Chave presente com valor inválido é sempre erro: nunca é substituída silenciosamente.
+
+Seções da Home (`home_sections.section_type`): `hero`, `benefits`, `banners`, `product_carousel`
+(com `settings.filter` = `featured` | `new_release` | `best_seller` | `on_sale`), `brands` e
+`partners_cta`. O tipo `newsletter` é ignorado na Home porque o formulário fica no rodapé.
+
+## Supabase Auth
+
+- Sessão: o cliente Supabase persiste a sessão no `keyValueStorage` e renova o token sozinho.
+  `synchronizeSupabaseSession` espelha login, renovação e logout no store de autenticação do app,
+  e restaura o perfil quando o app reabre com uma sessão Supabase válida.
+- Perfil: o trigger `pura_forca_new_user` cria o perfil vazio e o papel `customer`. Nome e telefone
+  do cadastro vão para `user_metadata` e são copiados para `profiles` no primeiro login (necessário
+  quando a confirmação de e-mail está ativa, pois o cadastro não devolve sessão).
+- Papéis: `admin` > `partner` (ou vínculo ativo em `partner_members`) > `customer`. `operator`
+  ainda não tem área própria e é tratado como cliente.
+- Preferências de comunicação ficam em `user_metadata` (não sensível). **CPF não é salvo**: a
+  tabela `profiles` não tem coluna de documento e o JWT não deve carregar dados pessoais; o
+  formulário recebe uma mensagem explícita até existir a coluna (com grant restrito) no banco.
+- Logout encerra só o dispositivo atual (`scope: 'local'`).
+
+Configuração necessária no painel (Authentication), escrita no projeto remoto e portanto pendente
+de autorização:
+
+1. **Site URL** e **Redirect URLs**: domínio de staging/produção, incluindo `/entrar` e
+   `/redefinir-senha`.
+2. Template **Reset Password**: o link deve levar o *token hash* para a tela existente:
+
+   ```html
+   <a href="{{ .SiteURL }}/redefinir-senha?token={{ .TokenHash }}">Redefinir senha</a>
+   ```
+
+3. SMTP próprio (ex.: Resend) antes da produção; o SMTP padrão do Supabase tem limite baixo de envio.
+
+## Pendências que dependem de autorização
+
+- Aplicar a migration `20261126010000_storefront_public_access.sql`.
+- Aplicar o seed `supabase/seeds/store_settings_structure.sql`.
+- Cadastrar o catálogo real (ou importar os dados demonstrativos em um projeto de homologação, nunca
+  em produção).
+- Configurar o Supabase Auth (URLs e template de recuperação) e homologar login, cadastro e
+  recuperação com uma conta de teste.

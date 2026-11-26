@@ -1,0 +1,265 @@
+import { createHttpClient } from '@/core/api/http-client';
+import type { AppEnvironment } from '@/core/config/env';
+import type { KeyValueStorage } from '@/core/storage/key-value-storage.types';
+import { createAdminService, type AdminService } from '@/features/admin/services/admin.service';
+import type { AdminRepository } from '@/features/admin/repositories/admin.repository';
+import type { AuthRepository } from '@/features/auth/repositories/auth.repository';
+import { createAuthService, type AuthService } from '@/features/auth/services/auth.service';
+import {
+  getAccessToken,
+  getCurrentUser,
+  useAuthStore,
+  whenAuthStoreHydrated,
+} from '@/features/auth/store/auth.store';
+import type { CatalogRepository } from '@/features/catalog/repositories/catalog.repository';
+import {
+  createCatalogService,
+  type CatalogService,
+} from '@/features/catalog/services/catalog.service';
+import type { CheckoutRepository } from '@/features/checkout/repositories/checkout.repository';
+import {
+  createCheckoutService,
+  type CheckoutService,
+} from '@/features/checkout/services/checkout.service';
+import type { CouponRepository } from '@/features/coupons/repositories/coupon.repository';
+import {
+  createCouponService,
+  type CouponService,
+} from '@/features/coupons/services/coupon.service';
+import type { CustomerRepository } from '@/features/customers/repositories/customer.repository';
+import {
+  createCustomerService,
+  type CustomerService,
+} from '@/features/customers/services/customer.service';
+import type { HomeRepository } from '@/features/home/repositories/home.repository';
+import { createHomeService, type HomeService } from '@/features/home/services/home.service';
+import type { OrderRepository } from '@/features/orders/repositories/order.repository';
+import { createOrderService, type OrderService } from '@/features/orders/services/order.service';
+import type { PartnerRepository } from '@/features/partners/repositories/partner.repository';
+import {
+  createPartnerService,
+  type PartnerService,
+} from '@/features/partners/services/partner.service';
+import {
+  createPaymentService,
+  type PaymentService,
+} from '@/features/payments/services/payment.service';
+import type { ProductRepository } from '@/features/products/repositories/product.repository';
+import {
+  createProductService,
+  type ProductService,
+} from '@/features/products/services/product.service';
+import {
+  createShippingService,
+  type ShippingService,
+} from '@/features/shipping/services/shipping.service';
+import type { StoreRepository } from '@/features/store/repositories/store.repository';
+import { createStoreService, type StoreService } from '@/features/store/services/store.service';
+import {
+  HttpAddressLookupAdapter,
+  MockAddressLookupAdapter,
+} from '@/infrastructure/adapters/address-lookup.adapter';
+import {
+  mockCardTokenizer,
+  unavailableCardTokenizer,
+  type CardTokenizer,
+} from '@/infrastructure/payments/card-tokenizer';
+import { createPaymentProvider } from '@/infrastructure/payments/payment-provider.factory';
+import { HttpAdminRepository } from '@/infrastructure/repositories/http/http-admin.repository';
+import {
+  HttpAuthRepository,
+  HttpCustomerRepository,
+  HttpPartnerRepository,
+} from '@/infrastructure/repositories/http/http-account.repositories';
+import {
+  HttpCheckoutRepository,
+  HttpCouponRepository,
+  HttpOrderRepository,
+} from '@/infrastructure/repositories/http/http-commerce.repositories';
+import {
+  HttpCatalogRepository,
+  HttpHomeRepository,
+  HttpProductRepository,
+  HttpStoreRepository,
+} from '@/infrastructure/repositories/http/http-storefront.repositories';
+import { MockAdminRepository } from '@/infrastructure/repositories/mock/mock-admin.repository';
+import { MockAuthRepository } from '@/infrastructure/repositories/mock/mock-auth.repository';
+import { MockCatalogRepository } from '@/infrastructure/repositories/mock/mock-catalog.repository';
+import { MockCheckoutRepository } from '@/infrastructure/repositories/mock/mock-checkout.repository';
+import { MockCouponRepository } from '@/infrastructure/repositories/mock/mock-coupon.repository';
+import { MockCustomerRepository } from '@/infrastructure/repositories/mock/mock-customer.repository';
+import { MockDatabase } from '@/infrastructure/repositories/mock/mock-database';
+import { MockHomeRepository } from '@/infrastructure/repositories/mock/mock-home.repository';
+import { MockOrderRepository } from '@/infrastructure/repositories/mock/mock-order.repository';
+import { MockPartnerRepository } from '@/infrastructure/repositories/mock/mock-partner.repository';
+import { MockProductRepository } from '@/infrastructure/repositories/mock/mock-product.repository';
+import { createMockRuntime } from '@/infrastructure/repositories/mock/mock-runtime';
+import { MockStoreRepository } from '@/infrastructure/repositories/mock/mock-store.repository';
+import {
+  SupabaseAccountReader,
+  SupabaseAuthRepository,
+  SupabaseCustomerRepository,
+} from '@/infrastructure/repositories/supabase/supabase-account.repositories';
+import {
+  SupabaseCatalogRepository,
+  SupabaseProductRepository,
+} from '@/infrastructure/repositories/supabase/supabase-catalog.repositories';
+import {
+  SupabaseHomeRepository,
+  SupabaseStoreRepository,
+} from '@/infrastructure/repositories/supabase/supabase-content.repositories';
+import { createShippingProvider } from '@/infrastructure/shipping/shipping-provider.factory';
+import { createSupabaseClient } from '@/infrastructure/supabase/supabase-client';
+import { synchronizeSupabaseSession } from '@/infrastructure/supabase/supabase-session-sync';
+import { DemoTools } from '@/infrastructure/repositories/mock/demo-tools';
+
+export interface Dependencies {
+  readonly isMockMode: boolean;
+  readonly home: HomeService;
+  readonly store: StoreService;
+  readonly catalog: CatalogService;
+  readonly products: ProductService;
+  readonly coupons: CouponService;
+  readonly shipping: ShippingService;
+  readonly payments: PaymentService;
+  readonly checkout: CheckoutService;
+  readonly auth: AuthService;
+  readonly customers: CustomerService;
+  readonly orders: OrderService;
+  readonly partners: PartnerService;
+  readonly admin: AdminService;
+  readonly cardTokenizer: CardTokenizer;
+  /** Mock-only helpers (e.g. simulate a Pix confirmation); null in API mode. */
+  readonly demoTools: DemoTools | null;
+}
+
+interface RepositorySet {
+  readonly home: HomeRepository;
+  readonly store: StoreRepository;
+  readonly catalog: CatalogRepository;
+  readonly products: ProductRepository;
+  readonly coupons: CouponRepository;
+  readonly checkout: CheckoutRepository;
+  readonly auth: AuthRepository;
+  readonly customers: CustomerRepository;
+  readonly orders: OrderRepository;
+  readonly partners: PartnerRepository;
+  readonly admin: AdminRepository;
+}
+
+/**
+ * Composition root. Swapping mock for API mode happens here only; screens, hooks and
+ * services stay identical.
+ */
+export function createDependencies(env: AppEnvironment, storage: KeyValueStorage): Dependencies {
+  const http = createHttpClient({
+    baseUrl: env.apiUrl,
+    timeoutInMs: env.apiTimeoutInMs,
+    getAccessToken: async () => getAccessToken(),
+  });
+  const isMockMode = env.dataSource === 'mock';
+  const mock = isMockMode
+    ? { database: new MockDatabase(storage), runtime: createMockRuntime(env.mockLatencyInMs) }
+    : null;
+
+  const paymentProvider = createPaymentProvider(env.paymentProvider, { http, mock });
+  const shippingProvider = createShippingProvider(env.shippingProvider, { http, mock });
+
+  const httpRepositories = (): RepositorySet => ({
+    home: new HttpHomeRepository(http),
+    store: new HttpStoreRepository(http),
+    catalog: new HttpCatalogRepository(http),
+    products: new HttpProductRepository(http),
+    coupons: new HttpCouponRepository(http),
+    checkout: new HttpCheckoutRepository(http),
+    auth: new HttpAuthRepository(http),
+    customers: new HttpCustomerRepository(http),
+    orders: new HttpOrderRepository(http),
+    partners: new HttpPartnerRepository(http),
+    admin: new HttpAdminRepository(http),
+  });
+
+  /**
+   * Supabase serves the domains already migrated (storefront, auth and account). The remaining
+   * domains stay on the REST API contract explicitly — never on mock data.
+   */
+  const supabaseRepositories = (): RepositorySet => {
+    const client = createSupabaseClient(env);
+    const products = new SupabaseProductRepository(client);
+    const accounts = new SupabaseAccountReader(client);
+    const auth = new SupabaseAuthRepository(client, accounts, env.siteUrl);
+    synchronizeSupabaseSession(client, auth, {
+      whenHydrated: whenAuthStoreHydrated,
+      getSession: () => useAuthStore.getState().session,
+      setSession: (session) => useAuthStore.getState().setSession(session),
+      clearSession: () => useAuthStore.getState().clearSession(),
+    });
+    return {
+      ...httpRepositories(),
+      home: new SupabaseHomeRepository(client, products),
+      store: new SupabaseStoreRepository(client),
+      catalog: new SupabaseCatalogRepository(client),
+      products,
+      auth,
+      customers: new SupabaseCustomerRepository(client, accounts),
+    };
+  };
+
+  const repositories: RepositorySet = mock
+    ? {
+        home: new MockHomeRepository(mock.database, mock.runtime),
+        store: new MockStoreRepository(mock.database, mock.runtime),
+        catalog: new MockCatalogRepository(mock.database, mock.runtime),
+        products: new MockProductRepository(mock.database, mock.runtime),
+        coupons: new MockCouponRepository(mock.database, mock.runtime, getCurrentUser),
+        checkout: new MockCheckoutRepository(
+          mock.database,
+          mock.runtime,
+          getCurrentUser,
+          paymentProvider,
+          shippingProvider,
+        ),
+        auth: new MockAuthRepository(mock.database, mock.runtime, getCurrentUser),
+        customers: new MockCustomerRepository(mock.database, mock.runtime, getCurrentUser),
+        orders: new MockOrderRepository(mock.database, mock.runtime, getCurrentUser),
+        partners: new MockPartnerRepository(
+          mock.database,
+          mock.runtime,
+          getCurrentUser,
+          env.siteUrl,
+        ),
+        admin: new MockAdminRepository(mock.database, mock.runtime, getCurrentUser),
+      }
+    : env.dataSource === 'supabase'
+      ? supabaseRepositories()
+      : httpRepositories();
+
+  const sessionSink = {
+    setSession: useAuthStore.getState().setSession,
+    clearSession: useAuthStore.getState().clearSession,
+  };
+
+  return {
+    isMockMode,
+    home: createHomeService(repositories.home),
+    store: createStoreService(repositories.store),
+    catalog: createCatalogService(repositories.catalog),
+    products: createProductService(repositories.products),
+    coupons: createCouponService(repositories.coupons),
+    shipping: createShippingService(
+      shippingProvider,
+      mock
+        ? new MockAddressLookupAdapter(mock.database, mock.runtime)
+        : new HttpAddressLookupAdapter(http),
+    ),
+    payments: createPaymentService(paymentProvider),
+    checkout: createCheckoutService(repositories.checkout),
+    auth: createAuthService(repositories.auth, sessionSink),
+    customers: createCustomerService(repositories.customers),
+    orders: createOrderService(repositories.orders, repositories.products),
+    partners: createPartnerService(repositories.partners),
+    admin: createAdminService(repositories.admin),
+    cardTokenizer: isMockMode ? mockCardTokenizer : unavailableCardTokenizer,
+    demoTools: mock ? new DemoTools(mock.database, getCurrentUser) : null,
+  };
+}

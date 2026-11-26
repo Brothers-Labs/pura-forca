@@ -1,0 +1,38 @@
+{
+  "name": "Pura Força Suplementos",
+  "slogan": "Produtos originais direto de fábrica",
+  "domain": "puraforca.com.br",
+  "legal": {
+    "companyName": null,
+    "cnpj": null,
+    "address": null
+  },
+  "contact": {
+    "email": null,
+    "phone": null,
+    "whatsapp": null,
+    "businessHours": null
+  },
+  "socialLinks": [],
+  "topBarMessages": [
+    { "id": "topbar_original", "icon": "original", "text": "Produtos originais direto de fábrica" },
+    {
+      "id": "topbar_shipping",
+      "icon": "delivery",
+      "text": "Frete grátis* em compras acima de R$ 299"
+    },
+    { "id": "topbar_installments", "icon": "installments", "text": "Parcele em até 12x no cartão" }
+  ],
+  "installments": {
+    "maxInstallments": 12,
+    "minInstallmentInCents": 3000
+  },
+  "pixDiscountPercentage": 5,
+  "freeShipping": {
+    "enabled": true,
+    "minimumOrderInCents": 29900
+  },
+  "paymentBadges": ["Visa", "Mastercard", "Elo", "American Express", "Pix", "Boleto"],
+  "demoNotice": "Ambiente demonstrativo: preços, condições e estoques são fictícios e nenhum pagamento real é processado.",
+  "newsletterEnabled": true
+}

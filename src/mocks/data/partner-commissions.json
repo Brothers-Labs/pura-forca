@@ -1,0 +1,72 @@
+[
+  {
+    "id": "commission_001",
+    "partnerId": "partner_001",
+    "orderNumber": "PF-100231",
+    "orderTotalInCents": 25980,
+    "commissionInCents": 2078,
+    "status": "paid",
+    "createdAt": "2026-08-02T14:10:00Z",
+    "updatedAt": "2026-09-05T10:00:00Z"
+  },
+  {
+    "id": "commission_002",
+    "partnerId": "partner_001",
+    "orderNumber": "PF-100318",
+    "orderTotalInCents": 14990,
+    "commissionInCents": 1199,
+    "status": "available",
+    "createdAt": "2026-09-21T09:30:00Z",
+    "updatedAt": "2026-10-21T10:00:00Z"
+  },
+  {
+    "id": "commission_003",
+    "partnerId": "partner_001",
+    "orderNumber": "PF-100402",
+    "orderTotalInCents": 32970,
+    "commissionInCents": 2638,
+    "status": "available",
+    "createdAt": "2026-10-11T16:45:00Z",
+    "updatedAt": "2026-11-10T10:00:00Z"
+  },
+  {
+    "id": "commission_004",
+    "partnerId": "partner_001",
+    "orderNumber": "PF-100477",
+    "orderTotalInCents": 18980,
+    "commissionInCents": 1518,
+    "status": "approved",
+    "createdAt": "2026-11-03T11:20:00Z",
+    "updatedAt": "2026-11-06T10:00:00Z"
+  },
+  {
+    "id": "commission_005",
+    "partnerId": "partner_001",
+    "orderNumber": "PF-100512",
+    "orderTotalInCents": 9990,
+    "commissionInCents": 799,
+    "status": "pending",
+    "createdAt": "2026-11-21T19:05:00Z",
+    "updatedAt": "2026-11-21T19:05:00Z"
+  },
+  {
+    "id": "commission_006",
+    "partnerId": "partner_001",
+    "orderNumber": "PF-100288",
+    "orderTotalInCents": 12990,
+    "commissionInCents": 1039,
+    "status": "reversed",
+    "createdAt": "2026-09-01T08:15:00Z",
+    "updatedAt": "2026-09-09T10:00:00Z"
+  },
+  {
+    "id": "commission_007",
+    "partnerId": "partner_002",
+    "orderNumber": "PF-100455",
+    "orderTotalInCents": 21990,
+    "commissionInCents": 1319,
+    "status": "approved",
+    "createdAt": "2026-10-28T13:00:00Z",
+    "updatedAt": "2026-11-01T10:00:00Z"
+  }
+]

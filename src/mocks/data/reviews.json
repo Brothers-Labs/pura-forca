@@ -1,0 +1,50 @@
+[
+  {
+    "id": "review_001",
+    "productId": "prd_007",
+    "authorName": "Avaliação demonstrativa",
+    "rating": 5,
+    "title": "Exemplo de avaliação",
+    "comment": "Texto demonstrativo para validar o layout de avaliações. Avaliações reais serão exibidas após compras confirmadas.",
+    "verifiedPurchase": false,
+    "status": "approved",
+    "isDemonstration": true,
+    "createdAt": "2026-09-20T12:00:00Z"
+  },
+  {
+    "id": "review_002",
+    "productId": "prd_007",
+    "authorName": "Avaliação demonstrativa",
+    "rating": 4,
+    "title": "Exemplo de avaliação",
+    "comment": "Texto demonstrativo para validar o layout de avaliações.",
+    "verifiedPurchase": false,
+    "status": "approved",
+    "isDemonstration": true,
+    "createdAt": "2026-10-02T12:00:00Z"
+  },
+  {
+    "id": "review_003",
+    "productId": "prd_001",
+    "authorName": "Avaliação demonstrativa",
+    "rating": 5,
+    "title": "Exemplo de avaliação",
+    "comment": "Texto demonstrativo para validar o layout de avaliações.",
+    "verifiedPurchase": false,
+    "status": "approved",
+    "isDemonstration": true,
+    "createdAt": "2026-11-18T12:00:00Z"
+  },
+  {
+    "id": "review_004",
+    "productId": "prd_001",
+    "authorName": "Avaliação pendente",
+    "rating": 2,
+    "title": "Aguardando moderação",
+    "comment": "Avaliações pendentes de moderação não são exibidas.",
+    "verifiedPurchase": false,
+    "status": "pending",
+    "isDemonstration": true,
+    "createdAt": "2026-11-19T12:00:00Z"
+  }
+]

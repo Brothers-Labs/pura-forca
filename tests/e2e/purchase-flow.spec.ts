@@ -1,0 +1,92 @@
+import { expect, test } from '@playwright/test';
+
+import { gotoApp, byTestId, addProductToCart, fillCheckoutUntilPayment, openCart } from './helpers';
+
+test.describe('fluxo de compra', () => {
+  test('home → catálogo → produto → carrinho → cupom → frete → checkout → pedido', async ({ page }) => {
+    await gotoApp(page, '/');
+    await expect(byTestId(page, 'home-screen')).toBeVisible();
+
+    await page.getByRole('link', { name: 'Creatina', exact: true }).first().click();
+    await expect(byTestId(page, 'catalog-screen')).toBeVisible();
+    await expect(byTestId(page, 'product-card-creatina-max-titanium-300g')).toBeVisible();
+
+    await addProductToCart(page, 'creatina-max-titanium-300g');
+    await byTestId(page, 'drawer-view-cart').click();
+    await expect(byTestId(page, 'cart-item-creatina-max-titanium-300g')).toBeVisible();
+
+    await byTestId(page, 'coupon-input').fill('CREATINA20');
+    await byTestId(page, 'coupon-submit').click();
+    await expect(byTestId(page, 'coupon-applied')).toContainText('Desconto de R$ 20,00');
+
+    await byTestId(page, 'shipping-postal-code').fill('01310100');
+    await byTestId(page, 'shipping-calculate').click();
+    await byTestId(page, 'shipping-option-shipping_standard').click();
+
+    await byTestId(page, 'cart-checkout').click();
+    await expect(byTestId(page, 'checkout-screen')).toBeVisible();
+    await fillCheckoutUntilPayment(page);
+
+    await byTestId(page, 'payment-pix').click();
+    await byTestId(page, 'checkout-payment-next').click();
+    await byTestId(page, 'checkout-confirm').click();
+
+    await expect(byTestId(page, 'checkout-confirmation')).toBeVisible();
+    const orderNumber = (await byTestId(page, 'order-number').textContent()) ?? '';
+    expect(orderNumber).toMatch(/^PF-\d+$/);
+    await expect(byTestId(page, 'payment-code')).toContainText('DEMONSTRACAO');
+
+    await byTestId(page, 'view-order').click();
+    await byTestId(page, 'track-email').fill('cliente.e2e@example.com');
+    await byTestId(page, 'track-submit').click();
+    // The confirmation screen stays mounted (hidden) in the stack and shows the same text.
+    await expect(page.getByText(`Pedido ${orderNumber}`).filter({ visible: true })).toBeVisible();
+  });
+
+  test('carrinho vazio', async ({ page }) => {
+    await openCart(page);
+    await expect(page.getByText('Seu carrinho está vazio')).toBeVisible();
+  });
+
+  test('cupom inválido exibe mensagem clara', async ({ page }) => {
+    await addProductToCart(page, 'creatina-max-titanium-300g');
+    await openCart(page);
+    await byTestId(page, 'coupon-input').fill('NAOEXISTE');
+    await byTestId(page, 'coupon-submit').click();
+    await expect(byTestId(page, 'coupon-error')).toContainText('Cupom não encontrado');
+  });
+
+  test('produto indisponível não pode ser comprado', async ({ page }) => {
+    await gotoApp(page, '/produto/whey-protein-isolado-dux-900g');
+    await expect(byTestId(page, 'add-to-cart')).toBeDisabled();
+  });
+
+  test('erro de frete simulado', async ({ page }) => {
+    await addProductToCart(page, 'creatina-max-titanium-300g');
+    await openCart(page);
+    await byTestId(page, 'shipping-postal-code').fill('00000000');
+    await byTestId(page, 'shipping-calculate').click();
+    await expect(byTestId(page, 'shipping-error')).toContainText('frete');
+  });
+
+  test('pagamento recusado mantém o cliente no checkout', async ({ page }) => {
+    await addProductToCart(page, 'creatina-max-titanium-300g');
+    await gotoApp(page, '/checkout');
+    await fillCheckoutUntilPayment(page);
+    await byTestId(page, 'payment-credit_card').click();
+    await byTestId(page, 'card-holder').fill('RECUSADO');
+    await byTestId(page, 'card-number').fill('4111111111111111');
+    await byTestId(page, 'card-expiry').fill('1230');
+    await byTestId(page, 'card-cvv').fill('123');
+    await byTestId(page, 'checkout-payment-next').click();
+    await byTestId(page, 'checkout-confirm').click();
+    await expect(byTestId(page, 'checkout-error')).toContainText('recusado');
+  });
+
+  test('carrinho persiste após recarregar a página', async ({ page }) => {
+    await addProductToCart(page, 'creatina-max-titanium-300g');
+    await page.reload();
+    await openCart(page);
+    await expect(byTestId(page, 'cart-item-creatina-max-titanium-300g')).toBeVisible();
+  });
+});

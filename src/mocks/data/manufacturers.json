@@ -1,0 +1,50 @@
+[
+  {
+    "id": "manufacturer_max_titanium",
+    "name": "Max Titanium",
+    "website": null,
+    "country": "BR",
+    "partnershipVerified": false,
+    "active": true
+  },
+  {
+    "id": "manufacturer_integralmedica",
+    "name": "Integralmédica",
+    "website": null,
+    "country": "BR",
+    "partnershipVerified": false,
+    "active": true
+  },
+  {
+    "id": "manufacturer_dux",
+    "name": "DUX Nutrition",
+    "website": null,
+    "country": "BR",
+    "partnershipVerified": false,
+    "active": true
+  },
+  {
+    "id": "manufacturer_optimum",
+    "name": "Optimum Nutrition",
+    "website": null,
+    "country": "US",
+    "partnershipVerified": false,
+    "active": true
+  },
+  {
+    "id": "manufacturer_soldiers",
+    "name": "Soldiers Nutrition",
+    "website": null,
+    "country": "BR",
+    "partnershipVerified": false,
+    "active": true
+  },
+  {
+    "id": "manufacturer_growth",
+    "name": "Growth Supplements",
+    "website": null,
+    "country": "BR",
+    "partnershipVerified": false,
+    "active": true
+  }
+]

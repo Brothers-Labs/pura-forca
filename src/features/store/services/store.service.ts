@@ -1,0 +1,23 @@
+import { z } from 'zod';
+
+import { AppError } from '@/core/errors/app-error';
+
+import type { StoreRepository } from '../repositories/store.repository';
+
+const newsletterEmailSchema = z.email('Informe um e-mail válido.');
+
+export type StoreService = StoreRepository;
+
+export function createStoreService(repository: StoreRepository): StoreService {
+  return {
+    getSettings: () => repository.getSettings(),
+    getNavigation: () => repository.getNavigation(),
+    listFaq: () => repository.listFaq(),
+    getInstitutionalPage: (slug) => repository.getInstitutionalPage(slug),
+    subscribeNewsletter: async (email) => {
+      const parsed = newsletterEmailSchema.safeParse(email.trim());
+      if (!parsed.success) throw new AppError('VALIDATION_FAILED', 'Informe um e-mail válido.');
+      await repository.subscribeNewsletter(parsed.data.toLowerCase());
+    },
+  };
+}

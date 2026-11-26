@@ -1,0 +1,12 @@
+[
+  {
+    "id": "promotion_001",
+    "name": "Ofertas da semana",
+    "description": "Seleção demonstrativa de produtos com preço promocional.",
+    "productIds": ["prd_006", "prd_011", "prd_012", "prd_014", "prd_019", "prd_022"],
+    "categoryIds": [],
+    "active": true,
+    "startsAt": null,
+    "endsAt": null
+  }
+]

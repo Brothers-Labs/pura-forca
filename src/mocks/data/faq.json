@@ -1,0 +1,37 @@
+[
+  {
+    "id": "faq_001",
+    "topic": "Produtos",
+    "question": "Os produtos são originais?",
+    "answer": "A Pura Força comercializa produtos adquiridos diretamente dos fabricantes. As informações de procedência são exibidas na página de cada produto quando documentadas.",
+    "position": 1
+  },
+  {
+    "id": "faq_002",
+    "topic": "Entrega",
+    "question": "Como calculo o prazo e o valor do frete?",
+    "answer": "Informe o seu CEP na página do produto ou no carrinho. As opções disponíveis, prazos e valores são exibidos antes da finalização da compra.",
+    "position": 2
+  },
+  {
+    "id": "faq_003",
+    "topic": "Pagamento",
+    "question": "Quais formas de pagamento são aceitas?",
+    "answer": "As formas de pagamento disponíveis são apresentadas no checkout e dependem do gateway contratado pela loja.",
+    "position": 3
+  },
+  {
+    "id": "faq_004",
+    "topic": "Pedidos",
+    "question": "Como acompanho o meu pedido?",
+    "answer": "Acesse Minha conta > Meus pedidos ou utilize a opção Rastrear pedido com o número recebido na confirmação.",
+    "position": 4
+  },
+  {
+    "id": "faq_005",
+    "topic": "Trocas",
+    "question": "Posso trocar ou devolver um produto?",
+    "answer": "Consulte a política de trocas e devoluções. Produtos com lacre violado podem ter restrições conforme a legislação vigente.",
+    "position": 5
+  }
+]
