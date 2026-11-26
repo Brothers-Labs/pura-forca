@@ -31,6 +31,7 @@ Screen → Hook → Service → Repository (interface) → Mock, HTTP ou Supabas
 | Portal de parceiros e admin no Supabase           | Não iniciada                                       |
 | Asaas (sandbox), frete, Storage pelo painel       | Não iniciada                                       |
 | Demonstração na Vercel                            | Integração Git ativa; aguarda merge em `main`      |
+| SEO técnico (pré-renderização, sitemap, robots)   | Concluída (`feat/seo-foundation`); ver SEO.md      |
 
 ## Funcionalidades
 
@@ -62,7 +63,11 @@ Detalhe por módulo e integração: [docs/BACKEND_IMPLEMENTATION_STATUS.md](docs
 - Política de leitura dos buckets públicos permite listar arquivos.
 - Sem Content-Security-Policy.
 - Sem testes de banco/RLS com usuários autenticados.
-- Fotos oficiais dos produtos ausentes (placeholders).
+- Fotos oficiais dos produtos ausentes (placeholders); sem elas o Product não tem `image` e o
+  Google não exibe resultado enriquecido.
+- Deploy Hook da Vercel acionado por webhook do Supabase ainda não configurado: páginas de produto
+  só se atualizam a cada deploy ([docs/SEO.md](docs/SEO.md)).
+- `gtin` e fim de promoção (`priceValidUntil`) fora do contrato da vitrine.
 - `createDependencies` roda duas vezes em StrictMode no desenvolvimento (dois clientes Supabase).
 - Arquivos soltos fora do repositório em `Brothers-Labs/pura-forca/` (`package.json`, `src`, `supabase`),
   idênticos aos do repositório; podem ser apagados depois de confirmar que o CLI do Supabase está
@@ -70,14 +75,15 @@ Detalhe por módulo e integração: [docs/BACKEND_IMPLEMENTATION_STATUS.md](docs
 
 ## Quality gates da última entrega
 
-Lint, typecheck, 132 testes unitários/integração, build web e 211 testes E2E (4 viewports) aprovados
-localmente. O CI do GitHub não rodou porque a cota de minutos do Actions acabou. Ver
-[docs/TEST_REPORT.md](docs/TEST_REPORT.md).
+`feat/seo-foundation` (26/11/2026): lint, typecheck, 169 testes unitários/integração, build web
+(52 URLs no sitemap) e 224 testes E2E (4 viewports) aprovados localmente. O CI do GitHub não rodou
+porque a cota de minutos do Actions acabou.
 
 ## Último commit relevante
 
-`chore/quality-gate-audit`: auditoria, correção de hidratação em busca e filtros, testes responsivos
-e financeiros, `vercel.json` e documentação.
+`feat/seo-foundation`: páginas indexáveis pré-renderizadas com conteúdo e JSON-LD, metatags no HTML
+estático, sitemap e robots gerados no build. Relatório em
+[docs/demandas-concluidas/pura-forca-seo-foundation.md](docs/demandas-concluidas/pura-forca-seo-foundation.md).
 
 ## Próxima tarefa recomendada
 

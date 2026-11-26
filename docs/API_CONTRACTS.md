@@ -27,7 +27,7 @@ estes endpoints e validam as respostas com os mesmos schemas Zod do domínio.
 
 | Domínio | Método e caminho | Repositório |
 | --- | --- | --- |
-| Loja | `GET /store/settings`, `GET /store/navigation`, `GET /store/faq`, `GET /store/pages/:slug`, `POST /newsletter/subscriptions` | `HttpStoreRepository` |
+| Loja | `GET /store/settings`, `GET /store/navigation`, `GET /store/faq`, `GET /store/pages` (slugs publicados), `GET /store/pages/:slug`, `POST /newsletter/subscriptions` | `HttpStoreRepository` |
 | Home | `GET /home` (seções, banners, benefícios, marcas e vitrines em uma chamada) | `HttpHomeRepository` |
 | Catálogo | `GET /categories`, `GET /brands`, `GET /manufacturers` | `HttpCatalogRepository` |
 | Produtos | `GET /products`, `GET /search`, `GET /products/:slug`, `GET /products/:id/related`, `GET /products/:id/reviews` | `HttpProductRepository` |
