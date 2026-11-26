@@ -1,0 +1,76 @@
+[
+  {
+    "id": "shipping_standard",
+    "carrier": "Transportadora demonstrativa",
+    "serviceName": "Entrega econômica",
+    "serviceType": "standard",
+    "basePriceInCents": 1590,
+    "pricePerKilogramInCents": 450,
+    "baseBusinessDays": 6,
+    "postalCodeRegions": [],
+    "regionSurcharges": {
+      "0": 0,
+      "1": 0,
+      "2": 300,
+      "3": 300,
+      "4": 800,
+      "5": 1000,
+      "6": 1400,
+      "7": 900,
+      "8": 500,
+      "9": 600
+    },
+    "eligibleForFreeShipping": true,
+    "active": true
+  },
+  {
+    "id": "shipping_express",
+    "carrier": "Transportadora demonstrativa",
+    "serviceName": "Entrega expressa",
+    "serviceType": "express",
+    "basePriceInCents": 2890,
+    "pricePerKilogramInCents": 790,
+    "baseBusinessDays": 2,
+    "postalCodeRegions": [],
+    "regionSurcharges": {
+      "0": 0,
+      "1": 0,
+      "2": 500,
+      "3": 500,
+      "4": 1300,
+      "5": 1600,
+      "6": 2200,
+      "7": 1400,
+      "8": 900,
+      "9": 1000
+    },
+    "eligibleForFreeShipping": false,
+    "active": true
+  },
+  {
+    "id": "shipping_local",
+    "carrier": "Entrega própria",
+    "serviceName": "Entrega local",
+    "serviceType": "local_delivery",
+    "basePriceInCents": 990,
+    "pricePerKilogramInCents": 0,
+    "baseBusinessDays": 1,
+    "postalCodeRegions": ["0"],
+    "regionSurcharges": {},
+    "eligibleForFreeShipping": true,
+    "active": true
+  },
+  {
+    "id": "shipping_pickup",
+    "carrier": "Pura Força",
+    "serviceName": "Retirada no local",
+    "serviceType": "pickup",
+    "basePriceInCents": 0,
+    "pricePerKilogramInCents": 0,
+    "baseBusinessDays": 1,
+    "postalCodeRegions": ["0"],
+    "regionSurcharges": {},
+    "eligibleForFreeShipping": false,
+    "active": false
+  }
+]

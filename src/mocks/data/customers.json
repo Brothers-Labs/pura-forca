@@ -1,0 +1,38 @@
+[
+  {
+    "id": "customer_001",
+    "name": "Cliente Demonstração",
+    "email": "cliente@demo.puraforca.com.br",
+    "phone": "11999990000",
+    "cpf": "52998224725",
+    "role": "customer",
+    "partnerId": null,
+    "communicationPreferences": { "email": true, "whatsapp": false },
+    "createdAt": "2026-05-10T12:00:00Z",
+    "mockPasswordDigest": "fnv1a:47ee74d5"
+  },
+  {
+    "id": "customer_002",
+    "name": "Parceiro Demonstração",
+    "email": "parceiro@demo.puraforca.com.br",
+    "phone": "11988880000",
+    "cpf": null,
+    "role": "partner",
+    "partnerId": "partner_001",
+    "communicationPreferences": { "email": true, "whatsapp": true },
+    "createdAt": "2026-06-01T12:00:00Z",
+    "mockPasswordDigest": "fnv1a:47ee74d5"
+  },
+  {
+    "id": "customer_003",
+    "name": "Administrador Demonstração",
+    "email": "admin@demo.puraforca.com.br",
+    "phone": null,
+    "cpf": null,
+    "role": "admin",
+    "partnerId": null,
+    "communicationPreferences": { "email": false, "whatsapp": false },
+    "createdAt": "2026-01-01T12:00:00Z",
+    "mockPasswordDigest": "fnv1a:47ee74d5"
+  }
+]

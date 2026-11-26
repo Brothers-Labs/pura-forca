@@ -1,0 +1,42 @@
+[
+  {
+    "id": "benefit_original",
+    "icon": "original",
+    "title": "Produtos Originais",
+    "description": "Direto da fábrica",
+    "position": 1,
+    "active": true
+  },
+  {
+    "id": "benefit_delivery",
+    "icon": "delivery",
+    "title": "Entrega Rápida",
+    "description": "Para todo o Brasil",
+    "position": 2,
+    "active": true
+  },
+  {
+    "id": "benefit_installments",
+    "icon": "installments",
+    "title": "Até 12x no Cartão",
+    "description": "Mais facilidade para você",
+    "position": 3,
+    "active": true
+  },
+  {
+    "id": "benefit_secure",
+    "icon": "secure",
+    "title": "Compra Segura",
+    "description": "Dados protegidos",
+    "position": 4,
+    "active": true
+  },
+  {
+    "id": "benefit_support",
+    "icon": "support",
+    "title": "Suporte Especializado",
+    "description": "Tire suas dúvidas",
+    "position": 5,
+    "active": true
+  }
+]

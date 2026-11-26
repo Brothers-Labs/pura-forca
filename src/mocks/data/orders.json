@@ -1,0 +1,175 @@
+[
+  {
+    "id": "order_001",
+    "number": "PF-100198",
+    "customerId": "customer_001",
+    "customer": {
+      "name": "Cliente Demonstração",
+      "email": "cliente@demo.puraforca.com.br",
+      "phone": "11999990000"
+    },
+    "status": "delivered",
+    "items": [
+      {
+        "id": "order_001_item_1",
+        "productId": "prd_007",
+        "variantId": null,
+        "sku": "PF-MAX-CRT-300",
+        "name": "Creatina Max Titanium 300g",
+        "variantName": null,
+        "imageUrl": "products/max-titanium/creatina-max-titanium-300g.webp",
+        "unitPriceInCents": 9990,
+        "quantity": 2,
+        "totalInCents": 19980
+      },
+      {
+        "id": "order_001_item_2",
+        "productId": "prd_018",
+        "variantId": null,
+        "sku": "PF-GRW-CQT-700",
+        "name": "Coqueteleira 700ml Growth",
+        "variantName": null,
+        "imageUrl": "products/growth/coqueteleira-700ml-growth.webp",
+        "unitPriceInCents": 2490,
+        "quantity": 1,
+        "totalInCents": 2490
+      }
+    ],
+    "totals": {
+      "subtotalInCents": 22470,
+      "discountInCents": 0,
+      "shippingInCents": 1890,
+      "paymentDiscountInCents": 1124,
+      "totalInCents": 23236
+    },
+    "coupon": null,
+    "shipping": {
+      "option": {
+        "id": "shipping_standard",
+        "provider": "mock",
+        "carrier": "Transportadora demonstrativa",
+        "serviceName": "Entrega econômica",
+        "serviceType": "standard",
+        "priceInCents": 1890,
+        "originalPriceInCents": 1890,
+        "isFreeShipping": false,
+        "estimatedBusinessDays": 6
+      },
+      "address": {
+        "recipientName": "Cliente Demonstração",
+        "postalCode": "01310100",
+        "street": "Avenida Paulista",
+        "number": "1000",
+        "complement": "Apto 101",
+        "neighborhood": "Bela Vista",
+        "city": "São Paulo",
+        "state": "SP"
+      },
+      "trackingCode": "DEMO000000001BR"
+    },
+    "payment": {
+      "id": "payment_001",
+      "orderId": "order_001",
+      "provider": "mock",
+      "method": "pix",
+      "status": "approved",
+      "amountInCents": 23236,
+      "installments": 1,
+      "instructions": null,
+      "failureReason": null,
+      "createdAt": "2026-09-12T14:00:00Z",
+      "updatedAt": "2026-09-12T14:03:00Z"
+    },
+    "partnerId": null,
+    "statusHistory": [
+      { "status": "awaiting_payment", "occurredAt": "2026-09-12T14:00:00Z", "note": null },
+      { "status": "payment_approved", "occurredAt": "2026-09-12T14:03:00Z", "note": null },
+      { "status": "in_separation", "occurredAt": "2026-09-13T09:00:00Z", "note": null },
+      { "status": "shipped", "occurredAt": "2026-09-13T17:00:00Z", "note": null },
+      { "status": "delivered", "occurredAt": "2026-09-18T11:30:00Z", "note": null }
+    ],
+    "isDemonstration": true,
+    "createdAt": "2026-09-12T14:00:00Z",
+    "updatedAt": "2026-09-18T11:30:00Z"
+  },
+  {
+    "id": "order_002",
+    "number": "PF-100489",
+    "customerId": "customer_001",
+    "customer": {
+      "name": "Cliente Demonstração",
+      "email": "cliente@demo.puraforca.com.br",
+      "phone": "11999990000"
+    },
+    "status": "shipped",
+    "items": [
+      {
+        "id": "order_002_item_1",
+        "productId": "prd_001",
+        "variantId": "var_prd_001_1",
+        "sku": "PF-DUX-WPC-900-CHO",
+        "name": "Whey Protein Concentrado DUX 900g",
+        "variantName": "Chocolate",
+        "imageUrl": "products/dux/whey-protein-concentrado-dux-900g.webp",
+        "unitPriceInCents": 14990,
+        "quantity": 1,
+        "totalInCents": 14990
+      }
+    ],
+    "totals": {
+      "subtotalInCents": 14990,
+      "discountInCents": 1499,
+      "shippingInCents": 1890,
+      "paymentDiscountInCents": 0,
+      "totalInCents": 15381
+    },
+    "coupon": { "code": "ACADEMIA10", "discountInCents": 1499 },
+    "shipping": {
+      "option": {
+        "id": "shipping_standard",
+        "provider": "mock",
+        "carrier": "Transportadora demonstrativa",
+        "serviceName": "Entrega econômica",
+        "serviceType": "standard",
+        "priceInCents": 1890,
+        "originalPriceInCents": 1890,
+        "isFreeShipping": false,
+        "estimatedBusinessDays": 6
+      },
+      "address": {
+        "recipientName": "Cliente Demonstração",
+        "postalCode": "01310100",
+        "street": "Avenida Paulista",
+        "number": "1000",
+        "complement": "Apto 101",
+        "neighborhood": "Bela Vista",
+        "city": "São Paulo",
+        "state": "SP"
+      },
+      "trackingCode": "DEMO000000002BR"
+    },
+    "payment": {
+      "id": "payment_002",
+      "orderId": "order_002",
+      "provider": "mock",
+      "method": "credit_card",
+      "status": "approved",
+      "amountInCents": 15381,
+      "installments": 3,
+      "instructions": null,
+      "failureReason": null,
+      "createdAt": "2026-11-15T10:00:00Z",
+      "updatedAt": "2026-11-15T10:00:10Z"
+    },
+    "partnerId": "partner_001",
+    "statusHistory": [
+      { "status": "awaiting_payment", "occurredAt": "2026-11-15T10:00:00Z", "note": null },
+      { "status": "payment_approved", "occurredAt": "2026-11-15T10:00:10Z", "note": null },
+      { "status": "in_separation", "occurredAt": "2026-11-16T09:00:00Z", "note": null },
+      { "status": "shipped", "occurredAt": "2026-11-17T15:00:00Z", "note": null }
+    ],
+    "isDemonstration": true,
+    "createdAt": "2026-11-15T10:00:00Z",
+    "updatedAt": "2026-11-17T15:00:00Z"
+  }
+]

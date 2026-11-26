@@ -1,0 +1,398 @@
+import { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+
+import { useDependencies } from '@/core/providers/dependencies-context';
+import { getErrorMessage } from '@/core/errors/app-error';
+import type { HomeSection } from '@/features/home/models/home.schema';
+import { OrderStatusBadge, orderStatusLabels } from '@/features/orders/components/order-status';
+import { orderStatusSchema, type OrderStatus } from '@/features/orders/models/order.schema';
+import { commissionStatusLabels, commissionStatusTones } from '@/features/partners/components/partner-labels';
+import { commissionStatusSchema } from '@/features/partners/models/partner.schema';
+import { AppText } from '@/shared/components/app-text';
+import { Badge } from '@/shared/components/badge';
+import { Button } from '@/shared/components/button';
+import { ConfirmDialog } from '@/shared/components/modal-dialog';
+import { Chip } from '@/shared/components/selection-controls';
+import { ErrorState, LoadingIndicator } from '@/shared/components/state-views';
+import { Surface } from '@/shared/components/surface';
+import { toast } from '@/shared/components/toast';
+import { colors, radius, spacing } from '@/shared/theme';
+import { formatDate } from '@/shared/utils/date';
+import { maskCpf } from '@/shared/utils/document';
+import { formatCurrency } from '@/shared/utils/money';
+
+import { AdminShell } from '../components/admin-shell';
+import { DataTable } from '../components/data-table';
+import { EntityForm, type FieldSection } from '../components/entity-form';
+import {
+  useAdminCommissions,
+  useAdminCustomers,
+  useAdminDashboard,
+  useAdminOrders,
+  useAdminResource,
+  useAdminSave,
+  useAdminSettings,
+  useResetDemoData,
+  useSaveSettings,
+  useUpdateCommissionStatus,
+  useUpdateOrderStatus,
+} from '../hooks/use-admin';
+import { AdminResourceScreen } from './admin-resource-screen';
+
+function Metric({ label, value }: { label: string; value: string }) {
+  return (
+    <View style={styles.metric}>
+      <AppText variant="caption" color="textSecondary">
+        {label}
+      </AppText>
+      <AppText variant="price">{value}</AppText>
+    </View>
+  );
+}
+
+export function AdminDashboardScreen() {
+  const { isMockMode } = useDependencies();
+  const dashboard = useAdminDashboard();
+  const reset = useResetDemoData();
+  const [isConfirmingReset, setIsConfirmingReset] = useState(false);
+  const data = dashboard.data;
+
+  return (
+    <AdminShell title="Dashboard">
+      {dashboard.isPending ? <LoadingIndicator /> : null}
+      {dashboard.isError ? <ErrorState error={dashboard.error} onRetry={() => void dashboard.refetch()} /> : null}
+      {data ? (
+        <View style={styles.metrics}>
+          <Metric label="Pedidos" value={String(data.ordersCount)} />
+          <Metric label="Receita confirmada" value={formatCurrency(data.revenueInCents)} />
+          <Metric label="Ticket médio" value={formatCurrency(data.averageTicketInCents)} />
+          <Metric label="Aguardando pagamento" value={String(data.awaitingPaymentCount)} />
+          <Metric label="Produtos ativos" value={String(data.activeProductsCount)} />
+          <Metric label="Estoque baixo ou esgotado" value={String(data.lowStockCount)} />
+          <Metric label="Clientes" value={String(data.customersCount)} />
+          <Metric label="Comissões a liberar" value={formatCurrency(data.pendingCommissionsInCents)} />
+        </View>
+      ) : null}
+      {isMockMode ? (
+        <Surface title="Dados demonstrativos">
+          <AppText variant="small" color="textSecondary">
+            Restaura produtos, pedidos, cupons, parceiros e configurações para os arquivos JSON originais.
+          </AppText>
+          <Button label="Restaurar dados de demonstração" variant="danger" onPress={() => setIsConfirmingReset(true)} />
+        </Surface>
+      ) : null}
+      <ConfirmDialog
+        isVisible={isConfirmingReset}
+        title="Restaurar dados"
+        message="Todas as alterações feitas no modo demonstrativo serão perdidas."
+        confirmLabel="Restaurar"
+        isDestructive
+        isLoading={reset.isPending}
+        onCancel={() => setIsConfirmingReset(false)}
+        onConfirm={() =>
+          reset.mutate(undefined, {
+            onSuccess: () => {
+              setIsConfirmingReset(false);
+              toast.success('Dados restaurados.');
+            },
+          })
+        }
+      />
+    </AdminShell>
+  );
+}
+
+const inventorySections: readonly FieldSection[] = [
+  {
+    title: 'Estoque',
+    fields: [
+      { kind: 'integer', path: 'inventory.availableQuantity', label: 'Quantidade disponível' },
+      {
+        kind: 'select',
+        path: 'inventory.status',
+        label: 'Situação',
+        options: [
+          { value: 'in_stock', label: 'Em estoque' },
+          { value: 'low_stock', label: 'Baixo' },
+          { value: 'out_of_stock', label: 'Esgotado' },
+          { value: 'preorder', label: 'Pré-venda' },
+        ],
+      },
+    ],
+  },
+];
+
+export function AdminInventoryScreen() {
+  return <AdminResourceScreen resource="products" title="Estoque" sections={inventorySections} allowCreate={false} />;
+}
+
+export function AdminOrdersScreen() {
+  const orders = useAdminOrders();
+  const updateStatus = useUpdateOrderStatus();
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const selected = orders.data?.find((order) => order.id === selectedId) ?? null;
+
+  const changeStatus = (status: OrderStatus) => {
+    if (!selected) return;
+    updateStatus.mutate(
+      { orderId: selected.id, status },
+      {
+        onSuccess: () => toast.success(`Pedido ${selected.number}: ${orderStatusLabels[status]}.`),
+        onError: (error) => toast.error(getErrorMessage(error)),
+      },
+    );
+  };
+
+  return (
+    <AdminShell title="Pedidos">
+      {orders.isPending ? <LoadingIndicator /> : null}
+      {orders.isError ? <ErrorState error={orders.error} onRetry={() => void orders.refetch()} /> : null}
+      {selected ? (
+        <Surface title={`Pedido ${selected.number}`}>
+          <AppText variant="small">
+            {selected.customer.name} · {formatCurrency(selected.totals.totalInCents)} · pagamento {selected.payment.status}
+          </AppText>
+          <AppText variant="label">Alterar situação</AppText>
+          <View style={styles.chips}>
+            {orderStatusSchema.options.map((status) => (
+              <Chip key={status} label={orderStatusLabels[status]} isSelected={selected.status === status} onToggle={() => changeStatus(status)} />
+            ))}
+          </View>
+          <Button label="Fechar" variant="ghost" onPress={() => setSelectedId(null)} />
+        </Surface>
+      ) : null}
+      {orders.data ? (
+        <DataTable
+          rows={orders.data}
+          getKey={(order) => order.id}
+          columns={[
+            { label: 'Pedido', render: (order) => order.number },
+            { label: 'Data', render: (order) => formatDate(order.createdAt) },
+            { label: 'Cliente', render: (order) => order.customer.name },
+            { label: 'Total', render: (order) => formatCurrency(order.totals.totalInCents) },
+            { label: 'Situação', width: 200, render: (order) => <OrderStatusBadge status={order.status} /> },
+            { label: 'Ações', render: (order) => <Button label="Gerenciar" size="sm" variant="secondary" onPress={() => setSelectedId(order.id)} /> },
+          ]}
+        />
+      ) : null}
+    </AdminShell>
+  );
+}
+
+export function AdminCustomersScreen() {
+  const customers = useAdminCustomers();
+  return (
+    <AdminShell title="Clientes">
+      {customers.isPending ? <LoadingIndicator /> : null}
+      {customers.isError ? <ErrorState error={customers.error} onRetry={() => void customers.refetch()} /> : null}
+      {customers.data ? (
+        <DataTable
+          rows={customers.data}
+          getKey={(customer) => customer.id}
+          columns={[
+            { label: 'Nome', width: 220, render: (customer) => customer.name },
+            { label: 'E-mail', width: 260, render: (customer) => customer.email },
+            { label: 'CPF', render: (customer) => (customer.cpf ? maskCpf(customer.cpf) : '—') },
+            { label: 'Perfil', render: (customer) => customer.role },
+            { label: 'Desde', render: (customer) => formatDate(customer.createdAt) },
+          ]}
+        />
+      ) : null}
+    </AdminShell>
+  );
+}
+
+export function AdminCommissionsScreen() {
+  const commissions = useAdminCommissions();
+  const update = useUpdateCommissionStatus();
+  return (
+    <AdminShell title="Comissões">
+      <AppText variant="small" color="textSecondary">
+        Comissões devem ser aprovadas apenas após a confirmação do pagamento do pedido. Ao torná-las disponíveis, o
+        valor é creditado na carteira do parceiro.
+      </AppText>
+      {commissions.isPending ? <LoadingIndicator /> : null}
+      {commissions.isError ? <ErrorState error={commissions.error} onRetry={() => void commissions.refetch()} /> : null}
+      {commissions.data ? (
+        <DataTable
+          rows={commissions.data}
+          getKey={(commission) => commission.id}
+          columns={[
+            { label: 'Pedido', render: (commission) => commission.orderNumber },
+            { label: 'Parceiro', render: (commission) => commission.partnerId },
+            { label: 'Comissão', render: (commission) => formatCurrency(commission.commissionInCents) },
+            {
+              label: 'Situação',
+              render: (commission) => (
+                <Badge label={commissionStatusLabels[commission.status]} tone={commissionStatusTones[commission.status]} />
+              ),
+            },
+            {
+              label: 'Alterar para',
+              width: 420,
+              render: (commission) => (
+                <View style={styles.chips}>
+                  {commissionStatusSchema.options
+                    .filter((status) => status !== commission.status)
+                    .map((status) => (
+                      <Chip
+                        key={status}
+                        label={commissionStatusLabels[status]}
+                        isSelected={false}
+                        onToggle={() => update.mutate({ commissionId: commission.id, status })}
+                      />
+                    ))}
+                </View>
+              ),
+            },
+          ]}
+        />
+      ) : null}
+    </AdminShell>
+  );
+}
+
+const sectionLabels: Readonly<Record<HomeSection['type'], string>> = {
+  hero: 'Carrossel principal',
+  benefits: 'Barra de benefícios',
+  secondary_banners: 'Banners secundários',
+  product_shelf: 'Vitrine de produtos',
+  brands: 'Principais marcas',
+  partners_cta: 'Programa de parceiros',
+};
+
+/** Reorders and toggles Home sections; changes flow to the storefront through the data layer. */
+export function AdminHomeScreen() {
+  const sections = useAdminResource('homeSections');
+  const save = useAdminSave('homeSections');
+  const ordered = [...(sections.data ?? [])].sort((a, b) => a.position - b.position);
+
+  // Sequential saves: each write is read-modify-write, so parallel calls could overwrite each other.
+  const move = async (index: number, direction: -1 | 1) => {
+    const current = ordered[index];
+    const target = ordered[index + direction];
+    if (!current || !target) return;
+    try {
+      await save.mutateAsync({ ...current, position: target.position });
+      await save.mutateAsync({ ...target, position: current.position });
+    } catch (error) {
+      toast.error(getErrorMessage(error));
+    }
+  };
+
+  return (
+    <AdminShell title="Seções da Home">
+      {sections.isPending ? <LoadingIndicator /> : null}
+      {sections.isError ? <ErrorState error={sections.error} onRetry={() => void sections.refetch()} /> : null}
+      <Surface title="Seções da Home">
+        {ordered.map((section, index) => (
+          <View key={section.id} style={styles.sectionRow}>
+            <View style={styles.sectionInfo}>
+              <AppText variant="bodyStrong">{'title' in section ? section.title : sectionLabels[section.type]}</AppText>
+              <AppText variant="caption" color="textSecondary">
+                {sectionLabels[section.type]} · posição {section.position}
+              </AppText>
+            </View>
+            <Badge label={section.enabled ? 'Visível' : 'Oculta'} tone={section.enabled ? 'success' : 'neutral'} />
+            <Button label="Subir" size="sm" variant="ghost" disabled={index === 0} onPress={() => void move(index, -1)} />
+            <Button label="Descer" size="sm" variant="ghost" disabled={index === ordered.length - 1} onPress={() => void move(index, 1)} />
+            <Button
+              label={section.enabled ? 'Ocultar' : 'Exibir'}
+              size="sm"
+              variant="secondary"
+              onPress={() => save.mutate({ ...section, enabled: !section.enabled })}
+              testID={`toggle-${section.id}`}
+            />
+          </View>
+        ))}
+      </Surface>
+    </AdminShell>
+  );
+}
+
+const settingsSections: readonly FieldSection[] = [
+  {
+    title: 'Loja',
+    fields: [
+      { kind: 'text', path: 'name', label: 'Nome' },
+      { kind: 'text', path: 'slogan', label: 'Slogan' },
+      { kind: 'nullableText', path: 'demoNotice', label: 'Aviso de ambiente demonstrativo' },
+      { kind: 'list', path: 'paymentBadges', label: 'Formas de pagamento exibidas no rodapé' },
+      { kind: 'boolean', path: 'newsletterEnabled', label: 'Exibir newsletter' },
+    ],
+  },
+  {
+    title: 'Condições comerciais',
+    fields: [
+      { kind: 'integer', path: 'installments.maxInstallments', label: 'Máximo de parcelas' },
+      { kind: 'money', path: 'installments.minInstallmentInCents', label: 'Parcela mínima' },
+      { kind: 'integer', path: 'pixDiscountPercentage', label: 'Desconto no Pix (%)' },
+      { kind: 'boolean', path: 'freeShipping.enabled', label: 'Frete grátis habilitado' },
+      { kind: 'money', path: 'freeShipping.minimumOrderInCents', label: 'Valor mínimo para frete grátis' },
+    ],
+  },
+  {
+    title: 'Dados legais e contato (preencher somente com dados oficiais)',
+    fields: [
+      { kind: 'nullableText', path: 'legal.companyName', label: 'Razão social' },
+      { kind: 'nullableText', path: 'legal.cnpj', label: 'CNPJ' },
+      { kind: 'nullableText', path: 'legal.address', label: 'Endereço' },
+      { kind: 'nullableText', path: 'contact.email', label: 'E-mail' },
+      { kind: 'nullableText', path: 'contact.phone', label: 'Telefone' },
+      { kind: 'nullableText', path: 'contact.whatsapp', label: 'WhatsApp' },
+      { kind: 'nullableText', path: 'contact.businessHours', label: 'Horário de atendimento' },
+    ],
+  },
+];
+
+export function AdminSettingsScreen() {
+  const settings = useAdminSettings();
+  const save = useSaveSettings();
+  return (
+    <AdminShell title="Configurações">
+      {settings.isPending ? <LoadingIndicator /> : null}
+      {settings.isError ? <ErrorState error={settings.error} onRetry={() => void settings.refetch()} /> : null}
+      {settings.data ? (
+        <Surface>
+          <EntityForm
+            initialValue={settings.data}
+            sections={settingsSections}
+            isSaving={save.isPending}
+            error={save.error}
+            onCancel={() => save.reset()}
+            onSave={(value) => save.mutate(value, { onSuccess: () => toast.success('Configurações salvas.') })}
+          />
+        </Surface>
+      ) : null}
+      <AppText variant="caption" color="textSecondary">
+        Benefícios são editados em “Benefícios”. As mensagens da barra superior vêm dos dados da loja
+        (store-settings); a edição pelo painel está no roadmap.
+      </AppText>
+    </AdminShell>
+  );
+}
+
+const styles = StyleSheet.create({
+  metrics: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
+  metric: {
+    flexGrow: 1,
+    flexBasis: 200,
+    padding: spacing.lg,
+    borderRadius: radius.lg,
+    backgroundColor: colors.background,
+    borderWidth: 1,
+    borderColor: colors.border,
+    gap: spacing.xs,
+  },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
+  sectionRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingVertical: spacing.sm,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+  },
+  sectionInfo: { flex: 1, minWidth: 200 },
+});

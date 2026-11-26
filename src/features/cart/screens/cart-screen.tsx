@@ -1,0 +1,97 @@
+import { router } from 'expo-router';
+import { ShoppingBag } from 'lucide-react-native';
+import { StyleSheet, View } from 'react-native';
+
+import { ShippingCalculator } from '@/features/shipping/components/shipping-calculator';
+import { StoreScreen } from '@/features/store/components/store-screen';
+import { AppText } from '@/shared/components/app-text';
+import { Button } from '@/shared/components/button';
+import { Breadcrumb } from '@/shared/components/navigation-elements';
+import { Seo } from '@/shared/components/seo';
+import { EmptyState } from '@/shared/components/state-views';
+import { Surface } from '@/shared/components/surface';
+import { useBreakpoint } from '@/shared/hooks/use-breakpoint';
+import { spacing } from '@/shared/theme';
+
+import { CartItemRow } from '../components/cart-item-row';
+import { CartSummary } from '../components/cart-summary';
+import { CouponInput } from '../components/coupon-input';
+import { useCartSummary } from '../hooks/use-cart';
+import { useCartStore } from '../store/cart.store';
+
+export function CartScreen() {
+  const { isDesktop } = useBreakpoint();
+  const { items, totals, shipping } = useCartSummary();
+  const selectShipping = useCartStore((state) => state.selectShipping);
+
+  return (
+    <StoreScreen testID="cart-screen">
+      <Seo
+        title="Carrinho | Pura Força"
+        description="Seu carrinho de compras."
+        path="/carrinho"
+        noIndex
+      />
+      <Breadcrumb items={[{ label: 'Início', href: '/' }, { label: 'Carrinho' }]} />
+      <AppText variant="heading1" role="heading" aria-level={1}>
+        Carrinho
+      </AppText>
+      {items.length === 0 ? (
+        <EmptyState
+          icon={ShoppingBag}
+          title="Seu carrinho está vazio"
+          description="Explore o catálogo e adicione produtos ao carrinho."
+          action={<Button label="Ver produtos" onPress={() => router.push('/produtos')} />}
+        />
+      ) : (
+        <View style={[styles.layout, isDesktop && styles.layoutDesktop]}>
+          <View style={styles.main}>
+            <Surface>
+              {items.map((item) => (
+                <CartItemRow key={item.id} item={item} />
+              ))}
+            </Surface>
+            <Surface title="Entrega">
+              <ShippingCalculator
+                items={items.map((item) => ({
+                  productId: item.productId,
+                  variantId: item.variantId,
+                  quantity: item.quantity,
+                }))}
+                initialPostalCode={shipping?.postalCode ?? ''}
+                selectedOptionId={shipping?.option.id ?? null}
+                onSelect={(postalCode, option) => selectShipping({ postalCode, option })}
+              />
+            </Surface>
+          </View>
+          <View style={[styles.aside, isDesktop && styles.asideDesktop]}>
+            <Surface title="Resumo">
+              <CouponInput />
+              <CartSummary totals={totals} hasShipping={shipping !== null} />
+              <Button
+                label="Finalizar compra"
+                fullWidth
+                onPress={() => router.push('/checkout')}
+                testID="cart-checkout"
+              />
+              <Button
+                label="Continuar comprando"
+                variant="ghost"
+                fullWidth
+                onPress={() => router.push('/produtos')}
+              />
+            </Surface>
+          </View>
+        </View>
+      )}
+    </StoreScreen>
+  );
+}
+
+const styles = StyleSheet.create({
+  layout: { gap: spacing.xl },
+  layoutDesktop: { flexDirection: 'row', alignItems: 'flex-start' },
+  main: { flex: 1, gap: spacing.lg, minWidth: 0 },
+  aside: { gap: spacing.lg },
+  asideDesktop: { width: 380 },
+});

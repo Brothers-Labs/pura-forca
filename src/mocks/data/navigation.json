@@ -1,0 +1,44 @@
+{
+  "headerShortcuts": {
+    "support": "/atendimento",
+    "account": "/minha-conta",
+    "favorites": "/favoritos",
+    "cart": "/carrinho"
+  },
+  "footerColumns": [
+    {
+      "id": "footer_institutional",
+      "title": "Institucional",
+      "links": [
+        { "id": "link_about", "label": "Sobre a Pura Força", "href": "/institucional/sobre" },
+        {
+          "id": "link_privacy",
+          "label": "Política de privacidade",
+          "href": "/institucional/politica-de-privacidade"
+        },
+        { "id": "link_terms", "label": "Termos de uso", "href": "/institucional/termos-de-uso" },
+        {
+          "id": "link_returns",
+          "label": "Trocas e devoluções",
+          "href": "/institucional/trocas-e-devolucoes"
+        },
+        {
+          "id": "link_delivery",
+          "label": "Política de entrega",
+          "href": "/institucional/politica-de-entrega"
+        }
+      ]
+    },
+    {
+      "id": "footer_support",
+      "title": "Atendimento",
+      "links": [
+        { "id": "link_contact", "label": "Fale conosco", "href": "/atendimento" },
+        { "id": "link_faq", "label": "Dúvidas frequentes", "href": "/atendimento#duvidas" },
+        { "id": "link_orders", "label": "Meus pedidos", "href": "/minha-conta/pedidos" },
+        { "id": "link_tracking", "label": "Rastrear pedido", "href": "/pedidos/rastrear" },
+        { "id": "link_partner", "label": "Seja um parceiro", "href": "/parceiros" }
+      ]
+    }
+  ]
+}

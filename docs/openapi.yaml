@@ -1,0 +1,578 @@
+openapi: 3.1.0
+info:
+  title: Pura Força API
+  version: 1.0.0
+  description: |
+    Contratos consumidos pelo frontend Pura Força (repositórios HTTP em src/infrastructure/repositories/http).
+    Dinheiro em centavos inteiros. Datas ISO 8601. Os schemas espelham os schemas Zod do domínio.
+servers:
+  - url: https://api.puraforca.com.br/api/v1
+  - url: http://localhost:3000/api/v1
+security:
+  - cookieAuth: []
+  - bearerAuth: []
+tags:
+  - name: Storefront
+  - name: Cart
+  - name: Shipping
+  - name: Checkout
+  - name: Payments
+  - name: Auth
+  - name: Customers
+  - name: Orders
+  - name: Partners
+  - name: Admin
+
+paths:
+  /store/settings:
+    get:
+      tags: [Storefront]
+      security: []
+      responses:
+        '200': { $ref: '#/components/responses/StoreSettings' }
+  /home:
+    get:
+      tags: [Storefront]
+      security: []
+      summary: Conteúdo completo da Home em uma única chamada
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/HomeContent' }
+  /categories:
+    get:
+      tags: [Storefront]
+      security: []
+      responses:
+        '200': { $ref: '#/components/responses/CategoryList' }
+  /brands:
+    get:
+      tags: [Storefront]
+      security: []
+      responses:
+        '200': { $ref: '#/components/responses/BrandList' }
+  /products:
+    get:
+      tags: [Storefront]
+      security: []
+      parameters:
+        - { name: category, in: query, schema: { type: string } }
+        - { name: subcategory, in: query, schema: { type: string } }
+        - { name: brand, in: query, schema: { type: array, items: { type: string } }, style: form, explode: true }
+        - { name: manufacturer, in: query, schema: { type: array, items: { type: string } }, style: form, explode: true }
+        - { name: minPrice, in: query, schema: { type: integer, minimum: 0 }, description: centavos }
+        - { name: maxPrice, in: query, schema: { type: integer, minimum: 0 }, description: centavos }
+        - { name: availability, in: query, schema: { type: string, enum: [all, in_stock] } }
+        - { name: onSale, in: query, schema: { type: boolean } }
+        - { name: flavor, in: query, schema: { type: array, items: { type: string } }, style: form, explode: true }
+        - { name: netWeight, in: query, schema: { type: array, items: { type: string } }, style: form, explode: true }
+        - { name: format, in: query, schema: { type: array, items: { $ref: '#/components/schemas/ProductFormat' } }, style: form, explode: true }
+        - { name: flag, in: query, schema: { type: string, enum: [featured, newRelease, bestSeller] } }
+        - { name: ids, in: query, schema: { type: array, items: { type: string } }, style: form, explode: true }
+        - { name: sort, in: query, schema: { $ref: '#/components/schemas/ProductSort' } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+        - { name: pageSize, in: query, schema: { type: integer, minimum: 1, maximum: 60, default: 20 } }
+      responses:
+        '200': { $ref: '#/components/responses/ProductList' }
+  /search:
+    get:
+      tags: [Storefront]
+      security: []
+      parameters:
+        - { name: q, in: query, required: true, schema: { type: string, maxLength: 120 } }
+      responses:
+        '200': { $ref: '#/components/responses/ProductList' }
+  /products/{slug}:
+    get:
+      tags: [Storefront]
+      security: []
+      parameters:
+        - { name: slug, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/Product' }
+        '404': { $ref: '#/components/responses/Error' }
+  /products/{id}/related:
+    get:
+      tags: [Storefront]
+      security: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+        - { name: limit, in: query, schema: { type: integer, default: 5 } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/Product' } }
+  /cart/coupon:
+    post:
+      tags: [Cart]
+      summary: Validação autoritativa de cupom
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code, items]
+              properties:
+                code: { type: string }
+                items:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      productId: { type: string }
+                      totalInCents: { type: integer, description: Informativo; o servidor reprecifica }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/CouponValidation' }
+  /shipping/quote:
+    post:
+      tags: [Shipping]
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ShippingQuoteRequest' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/ShippingQuote' }
+        '422': { $ref: '#/components/responses/Error' }
+  /checkout/confirm:
+    post:
+      tags: [Checkout]
+      security: []
+      parameters:
+        - { name: Idempotency-Key, in: header, required: true, schema: { type: string, minLength: 8 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CheckoutRequest' }
+      responses:
+        '200':
+          description: Pedido criado (ou o mesmo pedido, para chave repetida)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/Order' }
+        '402': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+  /payment-methods:
+    get:
+      tags: [Payments]
+      security: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/PaymentMethod' } }
+  /payments/{id}:
+    get:
+      tags: [Payments]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      paymentId: { type: string }
+                      status: { $ref: '#/components/schemas/PaymentStatus' }
+                      updatedAt: { type: string, format: date-time }
+  /auth/login:
+    post:
+      tags: [Auth]
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string }
+      responses:
+        '200': { $ref: '#/components/responses/Session' }
+        '401': { $ref: '#/components/responses/Error' }
+  /auth/register:
+    post:
+      tags: [Auth]
+      security: []
+      responses:
+        '200': { $ref: '#/components/responses/Session' }
+        '409': { $ref: '#/components/responses/Error' }
+  /customers/me:
+    get:
+      tags: [Customers]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/Customer' }
+        '401': { $ref: '#/components/responses/Error' }
+  /customers/me/orders:
+    get:
+      tags: [Customers]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/Order' } }
+  /orders/{id}:
+    get:
+      tags: [Orders]
+      description: Autorização por recurso (dono do pedido ou administrador)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/Order' }
+        '404': { $ref: '#/components/responses/Error' }
+  /partners/me/dashboard:
+    get:
+      tags: [Partners]
+      responses:
+        '200': { description: Painel do parceiro (vendas, comissões e carteira) }
+        '403': { $ref: '#/components/responses/Error' }
+  /partners/me/withdrawals:
+    post:
+      tags: [Partners]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [amountInCents]
+              properties:
+                amountInCents: { type: integer, minimum: 1 }
+      responses:
+        '200': { description: Transação de resgate criada (status requested) }
+        '422': { $ref: '#/components/responses/Error' }
+  /admin/products/{id}:
+    put:
+      tags: [Admin]
+      description: Requer papel admin (RBAC no servidor). Mesmo padrão para os demais recursos administrativos.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Produto salvo }
+        '403': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+
+components:
+  securitySchemes:
+    cookieAuth: { type: apiKey, in: cookie, name: pf_session }
+    bearerAuth: { type: http, scheme: bearer }
+  responses:
+    Error:
+      description: Erro padronizado
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    StoreSettings:
+      description: OK
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              data: { type: object, description: Ver storeSettingsSchema }
+    CategoryList:
+      description: OK
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              data: { type: array, items: { $ref: '#/components/schemas/Category' } }
+    BrandList:
+      description: OK
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              data: { type: array, items: { $ref: '#/components/schemas/Brand' } }
+    ProductList:
+      description: OK
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/PaginatedProducts'
+    Session:
+      description: Sessão autenticada
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              data:
+                type: object
+                properties:
+                  user: { $ref: '#/components/schemas/Customer' }
+                  accessToken: { type: [string, 'null'], description: Somente clientes nativos }
+                  expiresAt: { type: string, format: date-time }
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { type: string, example: PRODUCT_NOT_FOUND }
+            message: { type: string, example: Produto não encontrado. }
+            details: {}
+            requestId: { type: [string, 'null'], example: req_001 }
+    Pagination:
+      type: object
+      properties:
+        page: { type: integer }
+        pageSize: { type: integer }
+        totalItems: { type: integer }
+        totalPages: { type: integer }
+    ProductFormat:
+      type: string
+      enum: [powder, capsule, tablet, liquid, bar, gummy, accessory]
+    ProductSort:
+      type: string
+      enum: [relevance, price_asc, price_desc, best_sellers, newest, name_asc]
+    Money:
+      type: integer
+      minimum: 0
+      description: Centavos de real
+    Category:
+      type: object
+      properties:
+        id: { type: string }
+        slug: { type: string }
+        name: { type: string }
+        parentId: { type: [string, 'null'] }
+        position: { type: integer }
+        showInMenu: { type: boolean }
+        active: { type: boolean }
+    Brand:
+      type: object
+      properties:
+        id: { type: string }
+        slug: { type: string }
+        name: { type: string }
+        manufacturerId: { type: string }
+        logoUrl: { type: [string, 'null'] }
+        featured: { type: boolean }
+    Product:
+      type: object
+      description: Ver productSchema (src/features/products/models/product.schema.ts)
+      properties:
+        id: { type: string }
+        sku: { type: string }
+        slug: { type: string }
+        name: { type: string }
+        brandName: { type: string }
+        brandSlug: { type: string }
+        categorySlug: { type: string }
+        pricing:
+          type: object
+          properties:
+            currency: { type: string, const: BRL }
+            priceInCents: { $ref: '#/components/schemas/Money' }
+            compareAtPriceInCents: { type: [integer, 'null'] }
+        inventory:
+          type: object
+          properties:
+            availableQuantity: { type: integer }
+            status: { type: string, enum: [in_stock, low_stock, out_of_stock, preorder] }
+        variants: { type: array, items: { type: object } }
+        images: { type: array, items: { type: object } }
+    PaginatedProducts:
+      type: object
+      properties:
+        data: { type: array, items: { $ref: '#/components/schemas/Product' } }
+        pagination: { $ref: '#/components/schemas/Pagination' }
+        facets: { type: object }
+    HomeContent:
+      type: object
+      properties:
+        sections: { type: array, items: { type: object } }
+        heroBanners: { type: array, items: { type: object } }
+        secondaryBanners: { type: array, items: { type: object } }
+        benefits: { type: array, items: { type: object } }
+        brands: { type: array, items: { $ref: '#/components/schemas/Brand' } }
+        shelves:
+          type: object
+          additionalProperties: { type: array, items: { $ref: '#/components/schemas/Product' } }
+    CouponValidation:
+      oneOf:
+        - type: object
+          properties:
+            valid: { const: true }
+            discountInCents: { $ref: '#/components/schemas/Money' }
+            freeShipping: { type: boolean }
+            eligibleSubtotalInCents: { $ref: '#/components/schemas/Money' }
+        - type: object
+          properties:
+            valid: { const: false }
+            reason: { type: string }
+            message: { type: string }
+    ShippingQuoteRequest:
+      type: object
+      required: [postalCode, items]
+      properties:
+        postalCode: { type: string, pattern: '^\d{8}$' }
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              productId: { type: string }
+              variantId: { type: string }
+              quantity: { type: integer, minimum: 1 }
+    ShippingOption:
+      type: object
+      properties:
+        id: { type: string }
+        provider: { type: string }
+        carrier: { type: string }
+        serviceName: { type: string }
+        serviceType: { type: string, enum: [standard, express, pickup, local_delivery] }
+        priceInCents: { $ref: '#/components/schemas/Money' }
+        originalPriceInCents: { $ref: '#/components/schemas/Money' }
+        isFreeShipping: { type: boolean }
+        estimatedBusinessDays: { type: integer }
+        expiresAt: { type: string, format: date-time }
+    ShippingQuote:
+      type: object
+      properties:
+        postalCode: { type: string }
+        options: { type: array, items: { $ref: '#/components/schemas/ShippingOption' } }
+        quotedAt: { type: string, format: date-time }
+    PaymentMethod:
+      type: object
+      properties:
+        id: { type: string }
+        type: { type: string, enum: [pix, credit_card, debit_card, boleto] }
+        label: { type: string }
+        maxInstallments: { type: integer }
+        discountPercentage: { type: integer }
+    PaymentStatus:
+      type: string
+      enum: [pending, approved, declined, cancelled, refunded, failed]
+    CheckoutRequest:
+      type: object
+      required: [customer, shippingAddress, shippingOptionId, items, payment, idempotencyKey]
+      properties:
+        customer:
+          type: object
+          properties:
+            name: { type: string }
+            email: { type: string, format: email }
+            phone: { type: string }
+            cpf: { type: string }
+        customerId: { type: [string, 'null'] }
+        shippingAddress: { type: object }
+        shippingOptionId: { type: string }
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              productId: { type: string }
+              variantId: { type: [string, 'null'] }
+              quantity: { type: integer, minimum: 1 }
+        couponCode: { type: [string, 'null'] }
+        payment:
+          type: object
+          properties:
+            method: { type: string, enum: [pix, credit_card, debit_card, boleto] }
+            installments: { type: integer }
+            card:
+              type: [object, 'null']
+              description: Somente token do gateway, titular, bandeira e 4 últimos dígitos. Nunca PAN/CVV.
+        partnerReferral: { type: [string, 'null'] }
+        idempotencyKey: { type: string }
+    Customer:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        email: { type: string, format: email }
+        role: { type: string, enum: [customer, partner, admin] }
+    Order:
+      type: object
+      description: Ver orderSchema (src/features/orders/models/order.schema.ts)
+      properties:
+        id: { type: string }
+        number: { type: string }
+        status:
+          type: string
+          enum: [awaiting_payment, payment_approved, in_separation, shipped, delivered, cancelled, refunded]
+        totals:
+          type: object
+          properties:
+            subtotalInCents: { $ref: '#/components/schemas/Money' }
+            discountInCents: { $ref: '#/components/schemas/Money' }
+            shippingInCents: { $ref: '#/components/schemas/Money' }
+            paymentDiscountInCents: { $ref: '#/components/schemas/Money' }
+            totalInCents: { $ref: '#/components/schemas/Money' }

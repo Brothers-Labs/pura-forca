@@ -1,0 +1,1507 @@
+[
+  {
+    "id": "prd_001",
+    "sku": "PF-DUX-WPC-900",
+    "slug": "whey-protein-concentrado-dux-900g",
+    "name": "Whey Protein Concentrado DUX 900g",
+    "shortDescription": "Whey Protein Concentrado DUX 900g. Produto demonstrativo para validação do catálogo.",
+    "description": "Descrição demonstrativa de Whey Protein Concentrado DUX 900g. O texto definitivo deverá ser fornecido pela Pura Força com base nas informações oficiais do fabricante.",
+    "brandId": "brand_dux",
+    "manufacturerId": "manufacturer_dux",
+    "categoryId": "cat_whey_protein",
+    "subcategoryId": "cat_whey_concentrado",
+    "pricing": {
+      "currency": "BRL",
+      "priceInCents": 14990,
+      "compareAtPriceInCents": null
+    },
+    "inventory": {
+      "availableQuantity": 42,
+      "status": "in_stock"
+    },
+    "images": [
+      {
+        "id": "img_prd_001_1",
+        "url": "products/dux/whey-protein-concentrado-dux-900g.webp",
+        "alt": "Whey Protein Concentrado DUX 900g",
+        "position": 1
+      }
+    ],
+    "dimensions": {
+      "weightInGrams": 1020,
+      "heightInCm": 18,
+      "widthInCm": 12,
+      "lengthInCm": 12
+    },
+    "specifications": {
+      "netWeight": "900g",
+      "format": "powder",
+      "flavor": "Chocolate",
+      "servings": 30
+    },
+    "nutritionFacts": {
+      "servingSize": "30g (2 dosadores)",
+      "servingsPerContainer": 30,
+      "items": [
+        {
+          "name": "Valor energético",
+          "amount": "120 kcal",
+          "dailyValuePercentage": 6
+        },
+        {
+          "name": "Carboidratos",
+          "amount": "3,0g",
+          "dailyValuePercentage": 1
+        },
+        {
+          "name": "Proteínas",
+          "amount": "24g",
+          "dailyValuePercentage": 48
+        },
+        {
+          "name": "Gorduras totais",
+          "amount": "1,5g",
+          "dailyValuePercentage": 2
+        },
+        {
+          "name": "Sódio",
+          "amount": "60mg",
+          "dailyValuePercentage": 3
+        }
+      ],
+      "source": "Valores demonstrativos. Substituir pela tabela do rótulo oficial do fabricante antes da publicação."
+    },
+    "labelContent": {
+      "ingredients": null,
+      "usage": null,
+      "warnings": null
+    },
+    "authenticity": {
+      "verified": false,
+      "manufacturerUrl": null,
+      "originDescription": null,
+      "batchInformation": null
+    },
+    "flags": {
+      "featured": true,
+      "newRelease": true,
+      "bestSeller": false,
+      "active": true
+    },
+    "salesCount": 318,
+    "tags": ["whey", "proteina"],
+    "seo": {
+      "title": "Whey Protein Concentrado DUX 900g | Pura Força Suplementos",
+      "description": "Compre Whey Protein Concentrado DUX 900g na Pura Força Suplementos. Produtos originais direto de fábrica."
+    },
+    "createdAt": "2026-11-10T12:00:00Z",
+    "updatedAt": "2026-11-10T12:00:00Z"
+  },
+  {
+    "id": "prd_002",
+    "sku": "PF-INT-CRT-500",
+    "slug": "creatina-integralmedica-500g",
+    "name": "Creatina Integralmédica 500g",
+    "shortDescription": "Creatina Integralmédica 500g. Produto demonstrativo para validação do catálogo.",
+    "description": "Descrição demonstrativa de Creatina Integralmédica 500g. O texto definitivo deverá ser fornecido pela Pura Força com base nas informações oficiais do fabricante.",
+    "brandId": "brand_integralmedica",
+    "manufacturerId": "manufacturer_integralmedica",
+    "categoryId": "cat_creatina",
+    "subcategoryId": null,
+    "pricing": {
+      "currency": "BRL",
+      "priceInCents": 9990,
+      "compareAtPriceInCents": null
+    },
+    "inventory": {
+      "availableQuantity": 60,
+      "status": "in_stock"
+    },
+    "images": [
+      {
+        "id": "img_prd_002_1",
+        "url": "products/integralmedica/creatina-integralmedica-500g.webp",
+        "alt": "Creatina Integralmédica 500g",
+        "position": 1
+      }
+    ],
+    "dimensions": {
+      "weightInGrams": 580,
+      "heightInCm": 18,
+      "widthInCm": 12,
+      "lengthInCm": 12
+    },
+    "specifications": {
+      "netWeight": "500g",
+      "format": "powder",
+      "flavor": "Sem sabor",
+      "servings": 166
+    },
+    "nutritionFacts": null,
+    "labelContent": {
+      "ingredients": null,
+      "usage": null,
+      "warnings": null
+    },
+    "authenticity": {
+      "verified": false,
+      "manufacturerUrl": null,
+      "originDescription": null,
+      "batchInformation": null
+    },
+    "flags": {
+      "featured": false,
+      "newRelease": true,
+      "bestSeller": false,
+      "active": true
+    },
+    "salesCount": 207,
+    "tags": ["creatina", "monohidratada"],
+    "seo": {
+      "title": "Creatina Integralmédica 500g | Pura Força Suplementos",
+      "description": "Compre Creatina Integralmédica 500g na Pura Força Suplementos. Produtos originais direto de fábrica."
+    },
+    "createdAt": "2026-11-08T12:00:00Z",
+    "updatedAt": "2026-11-08T12:00:00Z"
+  },
+  {
+    "id": "prd_003",
+    "sku": "PF-SOL-BTA-300",
+    "slug": "beta-alanina-soldiers-300g",
+    "name": "Beta Alanina Soldiers 300g",
+    "shortDescription": "Beta Alanina Soldiers 300g. Produto demonstrativo para validação do catálogo.",
+    "description": "Descrição demonstrativa de Beta Alanina Soldiers 300g. O texto definitivo deverá ser fornecido pela Pura Força com base nas informações oficiais do fabricante.",
+    "brandId": "brand_soldiers",
+    "manufacturerId": "manufacturer_soldiers",
+    "categoryId": "cat_aminoacidos",
+    "subcategoryId": null,
+    "pricing": {
+      "currency": "BRL",
+      "priceInCents": 9490,
+      "compareAtPriceInCents": null
+    },
+    "inventory": {
+      "availableQuantity": 25,
+      "status": "in_stock"
+    },
+    "images": [
+      {
+        "id": "img_prd_003_1",
+        "url": "products/soldiers/beta-alanina-soldiers-300g.webp",
+        "alt": "Beta Alanina Soldiers 300g",
+        "position": 1
+      }
+    ],
+    "dimensions": {
+      "weightInGrams": 360,
+      "heightInCm": 18,
+      "widthInCm": 12,
+      "lengthInCm": 12
+    },
+    "specifications": {
+      "netWeight": "300g",
+      "format": "powder",
+      "flavor": "Sem sabor",
+      "servings": 100
+    },
+    "nutritionFacts": null,
+    "labelContent": {
+      "ingredients": null,
+      "usage": null,
+      "warnings": null
+    },
+    "authenticity": {
+      "verified": false,
+      "manufacturerUrl": null,
+      "originDescription": null,
+      "batchInformation": null
+    },
+    "flags": {
+      "featured": false,
+      "newRelease": true,
+      "bestSeller": false,
+      "active": true
+    },
+    "salesCount": 96,
+    "tags": ["aminoacido", "beta alanina"],
+    "seo": {
+      "title": "Beta Alanina Soldiers 300g | Pura Força Suplementos",
+      "description": "Compre Beta Alanina Soldiers 300g na Pura Força Suplementos. Produtos originais direto de fábrica."
+    },
+    "createdAt": "2026-11-05T12:00:00Z",
+    "updatedAt": "2026-11-05T12:00:00Z"
+  },
+  {
+    "id": "prd_004",
+    "sku": "PF-MAX-TW3-900",
+    "slug": "top-whey-3w-max-titanium-900g",
+    "name": "Top Whey 3W Max Titanium 900g",
+    "shortDescription": "Top Whey 3W Max Titanium 900g. Produto demonstrativo para validação do catálogo.",
+    "description": "Descrição demonstrativa de Top Whey 3W Max Titanium 900g. O texto definitivo deverá ser fornecido pela Pura Força com base nas informações oficiais do fabricante.",
+    "brandId": "brand_max_titanium",
+    "manufacturerId": "manufacturer_max_titanium",
+    "categoryId": "cat_whey_protein",
+    "subcategoryId": "cat_whey_concentrado",
+    "pricing": {
+      "currency": "BRL",
+      "priceInCents": 16990,
+      "compareAtPriceInCents": null
+    },
+    "inventory": {
+      "availableQuantity": 18,
+      "status": "in_stock"
+    },
+    "images": [
+      {
+        "id": "img_prd_004_1",
+        "url": "products/max-titanium/top-whey-3w-max-titanium-900g.webp",
+        "alt": "Top Whey 3W Max Titanium 900g",
+        "position": 1
+      }
+    ],
+    "dimensions": {
+      "weightInGrams": 1020,
+      "heightInCm": 18,
+      "widthInCm": 12,
+      "lengthInCm": 12
+    },
+    "specifications": {
+      "netWeight": "900g",
+      "format": "powder",
+      "flavor": "Chocolate",
+      "servings": 30
+    },
+    "nutritionFacts": null,
+    "labelContent": {
+      "ingredients": null,
+      "usage": null,
+      "warnings": null
+    },
+    "authenticity": {
+      "verified": false,
+      "manufacturerUrl": null,
+      "originDescription": null,
+      "batchInformation": null
+    },
+    "flags": {
+      "featured": true,
+      "newRelease": true,
+      "bestSeller": false,
+      "active": true
+    },
+    "salesCount": 241,
+    "tags": ["whey", "proteina", "3w"],
+    "seo": {
+      "title": "Top Whey 3W Max Titanium 900g | Pura Força Suplementos",
+      "description": "Compre Top Whey 3W Max Titanium 900g na Pura Força Suplementos. Produtos originais direto de fábrica."
+    },
+    "createdAt": "2026-11-03T12:00:00Z",
+    "updatedAt": "2026-11-03T12:00:00Z"
+  },
+  {
+    "id": "prd_005",
+    "sku": "PF-DRK-EVR-300",
+    "slug": "pre-treino-evora-pw-darkness-300g",
+    "name": "Pré-Treino Évora PW Darkness 300g",
+    "shortDescription": "Pré-Treino Évora PW Darkness 300g. Produto demonstrativo para validação do catálogo.",
+    "description": "Descrição demonstrativa de Pré-Treino Évora PW Darkness 300g. O texto definitivo deverá ser fornecido pela Pura Força com base nas informações oficiais do fabricante.",
+    "brandId": "brand_darkness",
+    "manufacturerId": "manufacturer_integralmedica",
+    "categoryId": "cat_pre_treino",
+    "subcategoryId": null,
+    "pricing": {
+      "currency": "BRL",
+      "priceInCents": 15990,
+      "compareAtPriceInCents": null
+    },
+    "inventory": {
+      "availableQuantity": 30,
+      "status": "in_stock"
+    },
+    "images": [
+      {
+        "id": "img_prd_005_1",
+        "url": "products/darkness/pre-treino-evora-pw-darkness-300g.webp",
+        "alt": "Pré-Treino Évora PW Darkness 300g",
+        "position": 1
+      }
+    ],
+    "dimensions": {
+      "weightInGrams": 360,
+      "heightInCm": 18,
+      "widthInCm": 12,
+      "lengthInCm": 12
+    },
+    "specifications": {
+      "netWeight": "300g",
+      "format": "powder",
+      "flavor": "Frutas vermelhas",
+      "servings": 30
+    },
+    "nutritionFacts": null,
+    "labelContent": {
+      "ingredients": null,
+      "usage": null,
+      "warnings": null
+    },
+    "authenticity": {
+      "verified": false,
+      "manufacturerUrl": null,
+      "originDescription": null,
+      "batchInformation": null
+    },
+    "flags": {
+      "featured": false,
+      "newRelease": true,
+      "bestSeller": false,
+      "active": true
+    },
+    "salesCount": 188,
+    "tags": ["pre-treino", "energia"],
+    "seo": {
+      "title": "Pré-Treino Évora PW Darkness 300g | Pura Força Suplementos",
+      "description": "Compre Pré-Treino Évora PW Darkness 300g na Pura Força Suplementos. Produtos originais direto de fábrica."
+    },
+    "createdAt": "2026-11-01T12:00:00Z",
+    "updatedAt": "2026-11-01T12:00:00Z"
+  },
+  {
+    "id": "prd_006",
+    "sku": "PF-OPN-GSW-907",
+    "slug": "whey-gold-standard-optimum-nutrition-907g",
+    "name": "Whey Gold Standard Optimum Nutrition 907g",
+    "shortDescription": "Whey Gold Standard Optimum Nutrition 907g. Produto demonstrativo para validação do catálogo.",
+    "description": "Descrição demonstrativa de Whey Gold Standard Optimum Nutrition 907g. O texto definitivo deverá ser fornecido pela Pura Força com base nas informações oficiais do fabricante.",
+    "brandId": "brand_optimum",
+    "manufacturerId": "manufacturer_optimum",
+    "categoryId": "cat_whey_protein",
+    "subcategoryId": "cat_whey_isolado",
+    "pricing": {
+      "currency": "BRL",
+      "priceInCents": 25990,
+      "compareAtPriceInCents": 27990
+    },
+    "inventory": {
+      "availableQuantity": 15,
+      "status": "in_stock"
+    },
+    "images": [
+      {
+        "id": "img_prd_006_1",
+        "url": "products/optimum-nutrition/whey-gold-standard-optimum-nutrition-907g.webp",
+        "alt": "Whey Gold Standard Optimum Nutrition 907g",
+        "position": 1
+      }
+    ],
+    "dimensions": {
+      "weightInGrams": 1050,
+      "heightInCm": 18,
+      "widthInCm": 12,
+      "lengthInCm": 12
+    },
+    "specifications": {
+      "netWeight": "907g",
+      "format": "powder",
+      "flavor": "Double Rich Chocolate",
+      "servings": 29
+    },
+    "nutritionFacts": null,
+    "labelContent": {
+      "ingredients": null,
+      "usage": null,
+      "warnings": null
+    },
+    "authenticity": {
+      "verified": false,
+      "manufacturerUrl": null,
+      "originDescription": null,
+      "batchInformation": null
+    },
+    "flags": {
+      "featured": true,
+      "newRelease": false,
+      "bestSeller": true,
+      "active": true
+    },
+    "salesCount": 912,
+    "tags": ["whey", "isolado", "proteina"],
+    "seo": {
+      "title": "Whey Gold Standard Optimum Nutrition 907g | Pura Força Suplementos",
+      "description": "Compre Whey Gold Standard Optimum Nutrition 907g na Pura Força Suplementos. Produtos originais direto de fábrica."
+    },
+    "createdAt": "2026-08-12T12:00:00Z",
+    "updatedAt": "2026-08-12T12:00:00Z"
+  },
+  {
+    "id": "prd_007",
+    "sku": "PF-MAX-CRT-300",
+    "slug": "creatina-max-titanium-300g",
+    "name": "Creatina Max Titanium 300g",
+    "shortDescription": "Creatina Max Titanium 300g. Produto demonstrativo para validação do catálogo.",
+    "description": "Descrição demonstrativa de Creatina Max Titanium 300g. O texto definitivo deverá ser fornecido pela Pura Força com base nas informações oficiais do fabricante.",
+    "brandId": "brand_max_titanium",
+    "manufacturerId": "manufacturer_max_titanium",
+    "categoryId": "cat_creatina",
+    "subcategoryId": null,
+    "pricing": {
+      "currency": "BRL",
+      "priceInCents": 9990,
+      "compareAtPriceInCents": null
+    },
+    "inventory": {
+      "availableQuantity": 80,
+      "status": "in_stock"
+    },
+    "images": [
+      {
+        "id": "img_prd_007_1",
+        "url": "products/max-titanium/creatina-max-titanium-300g.webp",
+        "alt": "Creatina Max Titanium 300g",
+        "position": 1
+      }
+    ],
+    "dimensions": {
+      "weightInGrams": 350,
+      "heightInCm": 18,
+      "widthInCm": 12,
+      "lengthInCm": 12
+    },
+    "specifications": {
+      "netWeight": "300g",
+      "format": "powder",
+      "flavor": "Sem sabor",
+      "servings": 100
+    },
+    "nutritionFacts": null,
+    "labelContent": {
+      "ingredients": null,
+      "usage": null,
+      "warnings": null
+    },
+    "authenticity": {
+      "verified": false,
+      "manufacturerUrl": null,
+      "originDescription": null,
+      "batchInformation": null
+    },
+    "flags": {
+      "featured": true,
+      "newRelease": false,
+      "bestSeller": true,
+      "active": true
+    },
+    "salesCount": 1204,
+    "tags": ["creatina", "monohidratada"],
+    "seo": {
+      "title": "Creatina Max Titanium 300g | Pura Força Suplementos",
+      "description": "Compre Creatina Max Titanium 300g na Pura Força Suplementos. Produtos originais direto de fábrica."
+    },
+    "createdAt": "2026-07-02T12:00:00Z",
+    "updatedAt": "2026-07-02T12:00:00Z"
+  },
+  {
+    "id": "prd_008",
+    "sku": "PF-DUX-BCA-300",
+    "slug": "bcaa-2-1-1-dux-300g",
+    "name": "BCAA 2:1:1 DUX 300g",
+    "shortDescription": "BCAA 2:1:1 DUX 300g. Produto demonstrativo para validação do catálogo.",
+    "description": "Descrição demonstrativa de BCAA 2:1:1 DUX 300g. O texto definitivo deverá ser fornecido pela Pura Força com base nas informações oficiais do fabricante.",
+    "brandId": "brand_dux",
+    "manufacturerId": "manufacturer_dux",
+    "categoryId": "cat_aminoacidos",
+    "subcategoryId": null,
+    "pricing": {
+      "currency": "BRL",
+      "priceInCents": 12990,
+      "compareAtPriceInCents": null
+    },
+    "inventory": {
+      "availableQuantity": 22,
+      "status": "in_stock"
+    },
+    "images": [
+      {
+        "id": "img_prd_008_1",
+        "url": "products/dux/bcaa-2-1-1-dux-300g.webp",
+        "alt": "BCAA 2:1:1 DUX 300g",
+        "position": 1
+      }
+    ],
+    "dimensions": {
+      "weightInGrams": 360,
+      "heightInCm": 18,
+      "widthInCm": 12,
+      "lengthInCm": 12
+    },
+    "specifications": {
+      "netWeight": "300g",
+      "format": "powder",
+      "flavor": "Limão",
+      "servings": 60
+    },
+    "nutritionFacts": null,
+    "labelContent": {
+      "ingredients": null,
+      "usage": null,
+      "warnings": null
+    },
+    "authenticity": {
+      "verified": false,
+      "manufacturerUrl": null,
+      "originDescription": null,
+      "batchInformation": null
+    },
+    "flags": {
+      "featured": false,
+      "newRelease": false,
+      "bestSeller": true,
+      "active": true
+    },
+    "salesCount": 645,
+    "tags": ["bcaa", "aminoacido"],
+    "seo": {
+      "title": "BCAA 2:1:1 DUX 300g | Pura Força Suplementos",
+      "description": "Compre BCAA 2:1:1 DUX 300g na Pura Força Suplementos. Produtos originais direto de fábrica."
+    },
+    "createdAt": "2026-06-20T12:00:00Z",
+    "updatedAt": "2026-06-20T12:00:00Z"
+  },
+  {
+    "id": "prd_009",
+    "sku": "PF-INT-GLT-300",
+    "slug": "glutamina-integralmedica-300g",
+    "name": "Glutamina Integralmédica 300g",
+    "shortDescription": "Glutamina Integralmédica 300g. Produto demonstrativo para validação do catálogo.",
+    "description": "Descrição demonstrativa de Glutamina Integralmédica 300g. O texto definitivo deverá ser fornecido pela Pura Força com base nas informações oficiais do fabricante.",
+    "brandId": "brand_integralmedica",
+    "manufacturerId": "manufacturer_integralmedica",
+    "categoryId": "cat_aminoacidos",
+    "subcategoryId": null,
+    "pricing": {
+      "currency": "BRL",
+      "priceInCents": 8990,
+      "compareAtPriceInCents": null
+    },
+    "inventory": {
+      "availableQuantity": 35,
+      "status": "in_stock"
+    },
+    "images": [
+      {
+        "id": "img_prd_009_1",
+        "url": "products/integralmedica/glutamina-integralmedica-300g.webp",
+        "alt": "Glutamina Integralmédica 300g",
+        "position": 1
+      }
+    ],
+    "dimensions": {
+      "weightInGrams": 350,
+      "heightInCm": 18,
+      "widthInCm": 12,
+      "lengthInCm": 12
+    },
+    "specifications": {
+      "netWeight": "300g",
+      "format": "powder",
+      "flavor": "Sem sabor",
+      "servings": 60
+    },
+    "nutritionFacts": null,
+    "labelContent": {
+      "ingredients": null,
+      "usage": null,
+      "warnings": null
+    },
+    "authenticity": {
+      "verified": false,
+      "manufacturerUrl": null,
+      "originDescription": null,
+      "batchInformation": null
+    },
+    "flags": {
+      "featured": false,
+      "newRelease": false,
+      "bestSeller": true,
+      "active": true
+    },
+    "salesCount": 577,
+    "tags": ["glutamina", "aminoacido"],
+    "seo": {
+      "title": "Glutamina Integralmédica 300g | Pura Força Suplementos",
+      "description": "Compre Glutamina Integralmédica 300g na Pura Força Suplementos. Produtos originais direto de fábrica."
+    },
+    "createdAt": "2026-05-18T12:00:00Z",
+    "updatedAt": "2026-05-18T12:00:00Z"
+  },
+  {
+    "id": "prd_010",
+    "sku": "PF-SOL-COL-300",
+    "slug": "colageno-hidrolisado-soldiers-300g",
+    "name": "Colágeno Hidrolisado Soldiers 300g",
+    "shortDescription": "Colágeno Hidrolisado Soldiers 300g. Produto demonstrativo para validação do catálogo.",
+    "description": "Descrição demonstrativa de Colágeno Hidrolisado Soldiers 300g. O texto definitivo deverá ser fornecido pela Pura Força com base nas informações oficiais do fabricante.",
+    "brandId": "brand_soldiers",
+    "manufacturerId": "manufacturer_soldiers",
+    "categoryId": "cat_bem_estar",
+    "subcategoryId": null,
+    "pricing": {
+      "currency": "BRL",
+      "priceInCents": 7990,
+      "compareAtPriceInCents": null
+    },
+    "inventory": {
+      "availableQuantity": 40,
+      "status": "in_stock"
+    },
+    "images": [
+      {
+        "id": "img_prd_010_1",
+        "url": "products/soldiers/colageno-hidrolisado-soldiers-300g.webp",
+        "alt": "Colágeno Hidrolisado Soldiers 300g",
+        "position": 1
+      }
+    ],
+    "dimensions": {
+      "weightInGrams": 360,
+      "heightInCm": 18,
+      "widthInCm": 12,
+      "lengthInCm": 12
+    },
+    "specifications": {
+      "netWeight": "300g",
+      "format": "powder",
+      "flavor": "Sem sabor",
+      "servings": 30
+    },
+    "nutritionFacts": null,
+    "labelContent": {
+      "ingredients": null,
+      "usage": null,
+      "warnings": null
+    },
+    "authenticity": {
+      "verified": false,
+      "manufacturerUrl": null,
+      "originDescription": null,
+      "batchInformation": null
+    },
+    "flags": {
+      "featured": false,
+      "newRelease": false,
+      "bestSeller": true,
+      "active": true
+    },
+    "salesCount": 499,
+    "tags": ["colageno", "bem-estar"],
+    "seo": {
+      "title": "Colágeno Hidrolisado Soldiers 300g | Pura Força Suplementos",
+      "description": "Compre Colágeno Hidrolisado Soldiers 300g na Pura Força Suplementos. Produtos originais direto de fábrica."
+    },
+    "createdAt": "2026-04-09T12:00:00Z",
+    "updatedAt": "2026-04-09T12:00:00Z"
+  },
+  {
+    "id": "prd_011",
+    "sku": "PF-GRW-WPC-1KG",
+    "slug": "whey-protein-concentrado-growth-1kg",
+    "name": "Whey Protein Concentrado Growth 1kg",
+    "shortDescription": "Whey Protein Concentrado Growth 1kg. Produto demonstrativo para validação do catálogo.",
+    "description": "Descrição demonstrativa de Whey Protein Concentrado Growth 1kg. O texto definitivo deverá ser fornecido pela Pura Força com base nas informações oficiais do fabricante.",
+    "brandId": "brand_growth",
+    "manufacturerId": "manufacturer_growth",
+    "categoryId": "cat_whey_protein",
+    "subcategoryId": "cat_whey_concentrado",
+    "pricing": {
+      "currency": "BRL",
+      "priceInCents": 13990,
+      "compareAtPriceInCents": 15990
+    },
+    "inventory": {
+      "availableQuantity": 55,
+      "status": "in_stock"
+    },
+    "images": [
+      {
+        "id": "img_prd_011_1",
+        "url": "products/growth/whey-protein-concentrado-growth-1kg.webp",
+        "alt": "Whey Protein Concentrado Growth 1kg",
+        "position": 1
+      }
+    ],
+    "dimensions": {
+      "weightInGrams": 1100,
+      "heightInCm": 18,
+      "widthInCm": 12,
+      "lengthInCm": 12
+    },
+    "specifications": {
+      "netWeight": "1kg",
+      "format": "powder",
+      "flavor": "Baunilha",
+      "servings": 33
+    },
+    "nutritionFacts": null,
+    "labelContent": {
+      "ingredients": null,
+      "usage": null,
+      "warnings": null
+    },
+    "authenticity": {
+      "verified": false,
+      "manufacturerUrl": null,
+      "originDescription": null,
+      "batchInformation": null
+    },
+    "flags": {
+      "featured": true,
+      "newRelease": false,
+      "bestSeller": false,
+      "active": true
+    },
+    "salesCount": 734,
+    "tags": ["whey", "proteina"],
+    "seo": {
+      "title": "Whey Protein Concentrado Growth 1kg | Pura Força Suplementos",
+      "description": "Compre Whey Protein Concentrado Growth 1kg na Pura Força Suplementos. Produtos originais direto de fábrica."
+    },
+    "createdAt": "2026-03-14T12:00:00Z",
+    "updatedAt": "2026-03-14T12:00:00Z"
+  },
+  {
+    "id": "prd_012",
+    "sku": "PF-GRW-CRT-250",
+    "slug": "creatina-monohidratada-growth-250g",
+    "name": "Creatina Monohidratada Growth 250g",
+    "shortDescription": "Creatina Monohidratada Growth 250g. Produto demonstrativo para validação do catálogo.",
+    "description": "Descrição demonstrativa de Creatina Monohidratada Growth 250g. O texto definitivo deverá ser fornecido pela Pura Força com base nas informações oficiais do fabricante.",
+    "brandId": "brand_growth",
+    "manufacturerId": "manufacturer_growth",
+    "categoryId": "cat_creatina",
+    "subcategoryId": null,
+    "pricing": {
+      "currency": "BRL",
+      "priceInCents": 7490,
+      "compareAtPriceInCents": 8490
+    },
+    "inventory": {
+      "availableQuantity": 70,
+      "status": "in_stock"
+    },
+    "images": [
+      {
+        "id": "img_prd_012_1",
+        "url": "products/growth/creatina-monohidratada-growth-250g.webp",
+        "alt": "Creatina Monohidratada Growth 250g",
+        "position": 1
+      }
+    ],
+    "dimensions": {
+      "weightInGrams": 300,
+      "heightInCm": 18,
+      "widthInCm": 12,
+      "lengthInCm": 12
+    },
+    "specifications": {
+      "netWeight": "250g",
+      "format": "powder",
+      "flavor": "Sem sabor",
+      "servings": 83
+    },
+    "nutritionFacts": null,
+    "labelContent": {
+      "ingredients": null,
+      "usage": null,
+      "warnings": null
+    },
+    "authenticity": {
+      "verified": false,
+      "manufacturerUrl": null,
+      "originDescription": null,
+      "batchInformation": null
+    },
+    "flags": {
+      "featured": false,
+      "newRelease": false,
+      "bestSeller": false,
+      "active": true
+    },
+    "salesCount": 402,
+    "tags": ["creatina", "monohidratada"],
+    "seo": {
+      "title": "Creatina Monohidratada Growth 250g | Pura Força Suplementos",
+      "description": "Compre Creatina Monohidratada Growth 250g na Pura Força Suplementos. Produtos originais direto de fábrica."
+    },
+    "createdAt": "2026-02-22T12:00:00Z",
+    "updatedAt": "2026-02-22T12:00:00Z"
+  },
+  {
+    "id": "prd_013",
+    "sku": "PF-MAX-CAF-60",
+    "slug": "cafeina-420mg-max-titanium-60-capsulas",
+    "name": "Cafeína 420mg Max Titanium 60 cápsulas",
+    "shortDescription": "Cafeína 420mg Max Titanium 60 cápsulas. Produto demonstrativo para validação do catálogo.",
+    "description": "Descrição demonstrativa de Cafeína 420mg Max Titanium 60 cápsulas. O texto definitivo deverá ser fornecido pela Pura Força com base nas informações oficiais do fabricante.",
+    "brandId": "brand_max_titanium",
+    "manufacturerId": "manufacturer_max_titanium",
+    "categoryId": "cat_termogenicos",
+    "subcategoryId": null,
+    "pricing": {
+      "currency": "BRL",
+      "priceInCents": 3990,
+      "compareAtPriceInCents": null
+    },
+    "inventory": {
+      "availableQuantity": 90,
+      "status": "in_stock"
+    },
+    "images": [
+      {
+        "id": "img_prd_013_1",
+        "url": "products/max-titanium/cafeina-420mg-max-titanium-60-capsulas.webp",
+        "alt": "Cafeína 420mg Max Titanium 60 cápsulas",
+        "position": 1
+      }
+    ],
+    "dimensions": {
+      "weightInGrams": 90,
+      "heightInCm": 12,
+      "widthInCm": 7,
+      "lengthInCm": 7
+    },
+    "specifications": {
+      "netWeight": "60 cápsulas",
+      "format": "capsule",
+      "flavor": null,
+      "servings": 60
+    },
+    "nutritionFacts": null,
+    "labelContent": {
+      "ingredients": null,
+      "usage": null,
+      "warnings": null
+    },
+    "authenticity": {
+      "verified": false,
+      "manufacturerUrl": null,
+      "originDescription": null,
+      "batchInformation": null
+    },
+    "flags": {
+      "featured": false,
+      "newRelease": false,
+      "bestSeller": false,
+      "active": true
+    },
+    "salesCount": 356,
+    "tags": ["cafeina", "energia"],
+    "seo": {
+      "title": "Cafeína 420mg Max Titanium 60 cápsulas | Pura Força Suplementos",
+      "description": "Compre Cafeína 420mg Max Titanium 60 cápsulas na Pura Força Suplementos. Produtos originais direto de fábrica."
+    },
+    "createdAt": "2026-02-02T12:00:00Z",
+    "updatedAt": "2026-02-02T12:00:00Z"
+  },
+  {
+    "id": "prd_014",
+    "sku": "PF-DRK-TRM-60",
+    "slug": "termogenico-darkness-60-capsulas",
+    "name": "Termogênico Darkness 60 cápsulas",
+    "shortDescription": "Termogênico Darkness 60 cápsulas. Produto demonstrativo para validação do catálogo.",
+    "description": "Descrição demonstrativa de Termogênico Darkness 60 cápsulas. O texto definitivo deverá ser fornecido pela Pura Força com base nas informações oficiais do fabricante.",
+    "brandId": "brand_darkness",
+    "manufacturerId": "manufacturer_integralmedica",
+    "categoryId": "cat_termogenicos",
+    "subcategoryId": null,
+    "pricing": {
+      "currency": "BRL",
+      "priceInCents": 6990,
+      "compareAtPriceInCents": 7990
+    },
+    "inventory": {
+      "availableQuantity": 6,
+      "status": "low_stock"
+    },
+    "images": [
+      {
+        "id": "img_prd_014_1",
+        "url": "products/darkness/termogenico-darkness-60-capsulas.webp",
+        "alt": "Termogênico Darkness 60 cápsulas",
+        "position": 1
+      }
+    ],
+    "dimensions": {
+      "weightInGrams": 90,
+      "heightInCm": 12,
+      "widthInCm": 7,
+      "lengthInCm": 7
+    },
+    "specifications": {
+      "netWeight": "60 cápsulas",
+      "format": "capsule",
+      "flavor": null,
+      "servings": 60
+    },
+    "nutritionFacts": null,
+    "labelContent": {
+      "ingredients": null,
+      "usage": null,
+      "warnings": null
+    },
+    "authenticity": {
+      "verified": false,
+      "manufacturerUrl": null,
+      "originDescription": null,
+      "batchInformation": null
+    },
+    "flags": {
+      "featured": false,
+      "newRelease": false,
+      "bestSeller": false,
+      "active": true
+    },
+    "salesCount": 214,
+    "tags": ["termogenico"],
+    "seo": {
+      "title": "Termogênico Darkness 60 cápsulas | Pura Força Suplementos",
+      "description": "Compre Termogênico Darkness 60 cápsulas na Pura Força Suplementos. Produtos originais direto de fábrica."
+    },
+    "createdAt": "2026-01-28T12:00:00Z",
+    "updatedAt": "2026-01-28T12:00:00Z"
+  },
+  {
+    "id": "prd_015",
+    "sku": "PF-GRW-MVT-60",
+    "slug": "multivitaminico-a-z-growth-60-capsulas",
+    "name": "Multivitamínico A-Z Growth 60 cápsulas",
+    "shortDescription": "Multivitamínico A-Z Growth 60 cápsulas. Produto demonstrativo para validação do catálogo.",
+    "description": "Descrição demonstrativa de Multivitamínico A-Z Growth 60 cápsulas. O texto definitivo deverá ser fornecido pela Pura Força com base nas informações oficiais do fabricante.",
+    "brandId": "brand_growth",
+    "manufacturerId": "manufacturer_growth",
+    "categoryId": "cat_vitaminas",
+    "subcategoryId": "cat_multivitaminicos",
+    "pricing": {
+      "currency": "BRL",
+      "priceInCents": 3990,
+      "compareAtPriceInCents": null
+    },
+    "inventory": {
+      "availableQuantity": 120,
+      "status": "in_stock"
+    },
+    "images": [
+      {
+        "id": "img_prd_015_1",
+        "url": "products/growth/multivitaminico-a-z-growth-60-capsulas.webp",
+        "alt": "Multivitamínico A-Z Growth 60 cápsulas",
+        "position": 1
+      }
+    ],
+    "dimensions": {
+      "weightInGrams": 80,
+      "heightInCm": 12,
+      "widthInCm": 7,
+      "lengthInCm": 7
+    },
+    "specifications": {
+      "netWeight": "60 cápsulas",
+      "format": "capsule",
+      "flavor": null,
+      "servings": 60
+    },
+    "nutritionFacts": null,
+    "labelContent": {
+      "ingredients": null,
+      "usage": null,
+      "warnings": null
+    },
+    "authenticity": {
+      "verified": false,
+      "manufacturerUrl": null,
+      "originDescription": null,
+      "batchInformation": null
+    },
+    "flags": {
+      "featured": false,
+      "newRelease": false,
+      "bestSeller": false,
+      "active": true
+    },
+    "salesCount": 288,
+    "tags": ["vitaminas", "multivitaminico"],
+    "seo": {
+      "title": "Multivitamínico A-Z Growth 60 cápsulas | Pura Força Suplementos",
+      "description": "Compre Multivitamínico A-Z Growth 60 cápsulas na Pura Força Suplementos. Produtos originais direto de fábrica."
+    },
+    "createdAt": "2026-01-15T12:00:00Z",
+    "updatedAt": "2026-01-15T12:00:00Z"
+  },
+  {
+    "id": "prd_016",
+    "sku": "PF-DUX-VTD-60",
+    "slug": "vitamina-d3-2000ui-dux-60-capsulas",
+    "name": "Vitamina D3 2000UI DUX 60 cápsulas",
+    "shortDescription": "Vitamina D3 2000UI DUX 60 cápsulas. Produto demonstrativo para validação do catálogo.",
+    "description": "Descrição demonstrativa de Vitamina D3 2000UI DUX 60 cápsulas. O texto definitivo deverá ser fornecido pela Pura Força com base nas informações oficiais do fabricante.",
+    "brandId": "brand_dux",
+    "manufacturerId": "manufacturer_dux",
+    "categoryId": "cat_vitaminas",
+    "subcategoryId": "cat_vitamina_d",
+    "pricing": {
+      "currency": "BRL",
+      "priceInCents": 4990,
+      "compareAtPriceInCents": null
+    },
+    "inventory": {
+      "availableQuantity": 48,
+      "status": "in_stock"
+    },
+    "images": [
+      {
+        "id": "img_prd_016_1",
+        "url": "products/dux/vitamina-d3-2000ui-dux-60-capsulas.webp",
+        "alt": "Vitamina D3 2000UI DUX 60 cápsulas",
+        "position": 1
+      }
+    ],
+    "dimensions": {
+      "weightInGrams": 70,
+      "heightInCm": 12,
+      "widthInCm": 7,
+      "lengthInCm": 7
+    },
+    "specifications": {
+      "netWeight": "60 cápsulas",
+      "format": "capsule",
+      "flavor": null,
+      "servings": 60
+    },
+    "nutritionFacts": null,
+    "labelContent": {
+      "ingredients": null,
+      "usage": null,
+      "warnings": null
+    },
+    "authenticity": {
+      "verified": false,
+      "manufacturerUrl": null,
+      "originDescription": null,
+      "batchInformation": null
+    },
+    "flags": {
+      "featured": false,
+      "newRelease": true,
+      "bestSeller": false,
+      "active": true
+    },
+    "salesCount": 132,
+    "tags": ["vitaminas", "vitamina d"],
+    "seo": {
+      "title": "Vitamina D3 2000UI DUX 60 cápsulas | Pura Força Suplementos",
+      "description": "Compre Vitamina D3 2000UI DUX 60 cápsulas na Pura Força Suplementos. Produtos originais direto de fábrica."
+    },
+    "createdAt": "2026-10-30T12:00:00Z",
+    "updatedAt": "2026-10-30T12:00:00Z"
+  },
+  {
+    "id": "prd_017",
+    "sku": "PF-MAX-OMG-120",
+    "slug": "omega-3-max-titanium-120-capsulas",
+    "name": "Ômega 3 Max Titanium 120 cápsulas",
+    "shortDescription": "Ômega 3 Max Titanium 120 cápsulas. Produto demonstrativo para validação do catálogo.",
+    "description": "Descrição demonstrativa de Ômega 3 Max Titanium 120 cápsulas. O texto definitivo deverá ser fornecido pela Pura Força com base nas informações oficiais do fabricante.",
+    "brandId": "brand_max_titanium",
+    "manufacturerId": "manufacturer_max_titanium",
+    "categoryId": "cat_bem_estar",
+    "subcategoryId": null,
+    "pricing": {
+      "currency": "BRL",
+      "priceInCents": 5990,
+      "compareAtPriceInCents": null
+    },
+    "inventory": {
+      "availableQuantity": 33,
+      "status": "in_stock"
+    },
+    "images": [
+      {
+        "id": "img_prd_017_1",
+        "url": "products/max-titanium/omega-3-max-titanium-120-capsulas.webp",
+        "alt": "Ômega 3 Max Titanium 120 cápsulas",
+        "position": 1
+      }
+    ],
+    "dimensions": {
+      "weightInGrams": 180,
+      "heightInCm": 12,
+      "widthInCm": 7,
+      "lengthInCm": 7
+    },
+    "specifications": {
+      "netWeight": "120 cápsulas",
+      "format": "capsule",
+      "flavor": null,
+      "servings": 60
+    },
+    "nutritionFacts": null,
+    "labelContent": {
+      "ingredients": null,
+      "usage": null,
+      "warnings": null
+    },
+    "authenticity": {
+      "verified": false,
+      "manufacturerUrl": null,
+      "originDescription": null,
+      "batchInformation": null
+    },
+    "flags": {
+      "featured": false,
+      "newRelease": false,
+      "bestSeller": false,
+      "active": true
+    },
+    "salesCount": 167,
+    "tags": ["omega 3", "bem-estar"],
+    "seo": {
+      "title": "Ômega 3 Max Titanium 120 cápsulas | Pura Força Suplementos",
+      "description": "Compre Ômega 3 Max Titanium 120 cápsulas na Pura Força Suplementos. Produtos originais direto de fábrica."
+    },
+    "createdAt": "2025-12-10T12:00:00Z",
+    "updatedAt": "2025-12-10T12:00:00Z"
+  },
+  {
+    "id": "prd_018",
+    "sku": "PF-GRW-CQT-700",
+    "slug": "coqueteleira-700ml-growth",
+    "name": "Coqueteleira 700ml Growth",
+    "shortDescription": "Coqueteleira 700ml Growth. Produto demonstrativo para validação do catálogo.",
+    "description": "Descrição demonstrativa de Coqueteleira 700ml Growth. O texto definitivo deverá ser fornecido pela Pura Força com base nas informações oficiais do fabricante.",
+    "brandId": "brand_growth",
+    "manufacturerId": "manufacturer_growth",
+    "categoryId": "cat_acessorios",
+    "subcategoryId": null,
+    "pricing": {
+      "currency": "BRL",
+      "priceInCents": 2490,
+      "compareAtPriceInCents": null
+    },
+    "inventory": {
+      "availableQuantity": 150,
+      "status": "in_stock"
+    },
+    "images": [
+      {
+        "id": "img_prd_018_1",
+        "url": "products/growth/coqueteleira-700ml-growth.webp",
+        "alt": "Coqueteleira 700ml Growth",
+        "position": 1
+      }
+    ],
+    "dimensions": {
+      "weightInGrams": 150,
+      "heightInCm": 18,
+      "widthInCm": 12,
+      "lengthInCm": 12
+    },
+    "specifications": {
+      "netWeight": "700ml",
+      "format": "accessory",
+      "flavor": null,
+      "servings": null
+    },
+    "nutritionFacts": null,
+    "labelContent": {
+      "ingredients": null,
+      "usage": null,
+      "warnings": null
+    },
+    "authenticity": {
+      "verified": false,
+      "manufacturerUrl": null,
+      "originDescription": null,
+      "batchInformation": null
+    },
+    "flags": {
+      "featured": false,
+      "newRelease": false,
+      "bestSeller": false,
+      "active": true
+    },
+    "salesCount": 221,
+    "tags": ["acessorio", "coqueteleira"],
+    "seo": {
+      "title": "Coqueteleira 700ml Growth | Pura Força Suplementos",
+      "description": "Compre Coqueteleira 700ml Growth na Pura Força Suplementos. Produtos originais direto de fábrica."
+    },
+    "createdAt": "2025-11-30T12:00:00Z",
+    "updatedAt": "2025-11-30T12:00:00Z"
+  },
+  {
+    "id": "prd_019",
+    "sku": "PF-DUX-WPI-900",
+    "slug": "whey-protein-isolado-dux-900g",
+    "name": "Whey Protein Isolado DUX 900g",
+    "shortDescription": "Whey Protein Isolado DUX 900g. Produto demonstrativo para validação do catálogo.",
+    "description": "Descrição demonstrativa de Whey Protein Isolado DUX 900g. O texto definitivo deverá ser fornecido pela Pura Força com base nas informações oficiais do fabricante.",
+    "brandId": "brand_dux",
+    "manufacturerId": "manufacturer_dux",
+    "categoryId": "cat_whey_protein",
+    "subcategoryId": "cat_whey_isolado",
+    "pricing": {
+      "currency": "BRL",
+      "priceInCents": 21990,
+      "compareAtPriceInCents": 23990
+    },
+    "inventory": {
+      "availableQuantity": 0,
+      "status": "out_of_stock"
+    },
+    "images": [
+      {
+        "id": "img_prd_019_1",
+        "url": "products/dux/whey-protein-isolado-dux-900g.webp",
+        "alt": "Whey Protein Isolado DUX 900g",
+        "position": 1
+      }
+    ],
+    "dimensions": {
+      "weightInGrams": 1020,
+      "heightInCm": 18,
+      "widthInCm": 12,
+      "lengthInCm": 12
+    },
+    "specifications": {
+      "netWeight": "900g",
+      "format": "powder",
+      "flavor": "Chocolate",
+      "servings": 30
+    },
+    "nutritionFacts": null,
+    "labelContent": {
+      "ingredients": null,
+      "usage": null,
+      "warnings": null
+    },
+    "authenticity": {
+      "verified": false,
+      "manufacturerUrl": null,
+      "originDescription": null,
+      "batchInformation": null
+    },
+    "flags": {
+      "featured": false,
+      "newRelease": false,
+      "bestSeller": false,
+      "active": true
+    },
+    "salesCount": 389,
+    "tags": ["whey", "isolado", "proteina"],
+    "seo": {
+      "title": "Whey Protein Isolado DUX 900g | Pura Força Suplementos",
+      "description": "Compre Whey Protein Isolado DUX 900g na Pura Força Suplementos. Produtos originais direto de fábrica."
+    },
+    "createdAt": "2025-11-20T12:00:00Z",
+    "updatedAt": "2025-11-20T12:00:00Z"
+  },
+  {
+    "id": "prd_020",
+    "sku": "PF-INT-BAR-12",
+    "slug": "barra-de-proteina-integralmedica-caixa-12-unidades",
+    "name": "Barra de Proteína Integralmédica caixa com 12 unidades",
+    "shortDescription": "Barra de Proteína Integralmédica caixa com 12 unidades. Produto demonstrativo para validação do catálogo.",
+    "description": "Descrição demonstrativa de Barra de Proteína Integralmédica caixa com 12 unidades. O texto definitivo deverá ser fornecido pela Pura Força com base nas informações oficiais do fabricante.",
+    "brandId": "brand_integralmedica",
+    "manufacturerId": "manufacturer_integralmedica",
+    "categoryId": "cat_bem_estar",
+    "subcategoryId": "cat_barras",
+    "pricing": {
+      "currency": "BRL",
+      "priceInCents": 8990,
+      "compareAtPriceInCents": null
+    },
+    "inventory": {
+      "availableQuantity": 4,
+      "status": "low_stock"
+    },
+    "images": [
+      {
+        "id": "img_prd_020_1",
+        "url": "products/integralmedica/barra-de-proteina-integralmedica-caixa-12-unidades.webp",
+        "alt": "Barra de Proteína Integralmédica caixa com 12 unidades",
+        "position": 1
+      }
+    ],
+    "dimensions": {
+      "weightInGrams": 600,
+      "heightInCm": 18,
+      "widthInCm": 12,
+      "lengthInCm": 12
+    },
+    "specifications": {
+      "netWeight": "12 x 45g",
+      "format": "bar",
+      "flavor": "Cookies",
+      "servings": 12
+    },
+    "nutritionFacts": null,
+    "labelContent": {
+      "ingredients": null,
+      "usage": null,
+      "warnings": null
+    },
+    "authenticity": {
+      "verified": false,
+      "manufacturerUrl": null,
+      "originDescription": null,
+      "batchInformation": null
+    },
+    "flags": {
+      "featured": false,
+      "newRelease": false,
+      "bestSeller": false,
+      "active": true
+    },
+    "salesCount": 144,
+    "tags": ["barra", "proteina"],
+    "seo": {
+      "title": "Barra de Proteína Integralmédica caixa com 12 unidades | Pura Força Suplementos",
+      "description": "Compre Barra de Proteína Integralmédica caixa com 12 unidades na Pura Força Suplementos. Produtos originais direto de fábrica."
+    },
+    "createdAt": "2025-11-12T12:00:00Z",
+    "updatedAt": "2025-11-12T12:00:00Z"
+  },
+  {
+    "id": "prd_021",
+    "sku": "PF-SOL-CRT-300",
+    "slug": "creatina-monohidratada-soldiers-300g",
+    "name": "Creatina Monohidratada Soldiers 300g",
+    "shortDescription": "Creatina Monohidratada Soldiers 300g. Produto demonstrativo para validação do catálogo.",
+    "description": "Descrição demonstrativa de Creatina Monohidratada Soldiers 300g. O texto definitivo deverá ser fornecido pela Pura Força com base nas informações oficiais do fabricante.",
+    "brandId": "brand_soldiers",
+    "manufacturerId": "manufacturer_soldiers",
+    "categoryId": "cat_creatina",
+    "subcategoryId": null,
+    "pricing": {
+      "currency": "BRL",
+      "priceInCents": 8490,
+      "compareAtPriceInCents": null
+    },
+    "inventory": {
+      "availableQuantity": 44,
+      "status": "in_stock"
+    },
+    "images": [
+      {
+        "id": "img_prd_021_1",
+        "url": "products/soldiers/creatina-monohidratada-soldiers-300g.webp",
+        "alt": "Creatina Monohidratada Soldiers 300g",
+        "position": 1
+      }
+    ],
+    "dimensions": {
+      "weightInGrams": 350,
+      "heightInCm": 18,
+      "widthInCm": 12,
+      "lengthInCm": 12
+    },
+    "specifications": {
+      "netWeight": "300g",
+      "format": "powder",
+      "flavor": "Sem sabor",
+      "servings": 100
+    },
+    "nutritionFacts": null,
+    "labelContent": {
+      "ingredients": null,
+      "usage": null,
+      "warnings": null
+    },
+    "authenticity": {
+      "verified": false,
+      "manufacturerUrl": null,
+      "originDescription": null,
+      "batchInformation": null
+    },
+    "flags": {
+      "featured": false,
+      "newRelease": true,
+      "bestSeller": false,
+      "active": true
+    },
+    "salesCount": 61,
+    "tags": ["creatina", "monohidratada"],
+    "seo": {
+      "title": "Creatina Monohidratada Soldiers 300g | Pura Força Suplementos",
+      "description": "Compre Creatina Monohidratada Soldiers 300g na Pura Força Suplementos. Produtos originais direto de fábrica."
+    },
+    "createdAt": "2026-11-20T12:00:00Z",
+    "updatedAt": "2026-11-20T12:00:00Z"
+  },
+  {
+    "id": "prd_022",
+    "sku": "PF-MAX-PRE-300",
+    "slug": "pre-treino-max-titanium-300g",
+    "name": "Pré-Treino Max Titanium 300g",
+    "shortDescription": "Pré-Treino Max Titanium 300g. Produto demonstrativo para validação do catálogo.",
+    "description": "Descrição demonstrativa de Pré-Treino Max Titanium 300g. O texto definitivo deverá ser fornecido pela Pura Força com base nas informações oficiais do fabricante.",
+    "brandId": "brand_max_titanium",
+    "manufacturerId": "manufacturer_max_titanium",
+    "categoryId": "cat_pre_treino",
+    "subcategoryId": null,
+    "pricing": {
+      "currency": "BRL",
+      "priceInCents": 11990,
+      "compareAtPriceInCents": 13490
+    },
+    "inventory": {
+      "availableQuantity": 27,
+      "status": "in_stock"
+    },
+    "images": [
+      {
+        "id": "img_prd_022_1",
+        "url": "products/max-titanium/pre-treino-max-titanium-300g.webp",
+        "alt": "Pré-Treino Max Titanium 300g",
+        "position": 1
+      }
+    ],
+    "dimensions": {
+      "weightInGrams": 360,
+      "heightInCm": 18,
+      "widthInCm": 12,
+      "lengthInCm": 12
+    },
+    "specifications": {
+      "netWeight": "300g",
+      "format": "powder",
+      "flavor": "Limão",
+      "servings": 30
+    },
+    "nutritionFacts": null,
+    "labelContent": {
+      "ingredients": null,
+      "usage": null,
+      "warnings": null
+    },
+    "authenticity": {
+      "verified": false,
+      "manufacturerUrl": null,
+      "originDescription": null,
+      "batchInformation": null
+    },
+    "flags": {
+      "featured": false,
+      "newRelease": false,
+      "bestSeller": false,
+      "active": true
+    },
+    "salesCount": 276,
+    "tags": ["pre-treino", "energia"],
+    "seo": {
+      "title": "Pré-Treino Max Titanium 300g | Pura Força Suplementos",
+      "description": "Compre Pré-Treino Max Titanium 300g na Pura Força Suplementos. Produtos originais direto de fábrica."
+    },
+    "createdAt": "2026-09-18T12:00:00Z",
+    "updatedAt": "2026-09-18T12:00:00Z"
+  }
+]

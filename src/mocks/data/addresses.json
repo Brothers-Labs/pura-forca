@@ -1,0 +1,30 @@
+[
+  {
+    "id": "address_001",
+    "customerId": "customer_001",
+    "label": "Casa",
+    "recipientName": "Cliente Demonstração",
+    "postalCode": "01310100",
+    "street": "Avenida Paulista",
+    "number": "1000",
+    "complement": "Apto 101",
+    "neighborhood": "Bela Vista",
+    "city": "São Paulo",
+    "state": "SP",
+    "isDefault": true
+  },
+  {
+    "id": "address_002",
+    "customerId": "customer_001",
+    "label": "Trabalho",
+    "recipientName": "Cliente Demonstração",
+    "postalCode": "20040002",
+    "street": "Rua da Assembleia",
+    "number": "10",
+    "complement": null,
+    "neighborhood": "Centro",
+    "city": "Rio de Janeiro",
+    "state": "RJ",
+    "isDefault": false
+  }
+]

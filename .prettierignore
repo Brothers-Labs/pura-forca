@@ -1,0 +1,8 @@
+node_modules
+dist
+.expo
+coverage
+playwright-report
+test-results
+package-lock.json
+init.md
