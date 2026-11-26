@@ -53,7 +53,7 @@ Contas demonstrativas (senha `Demo@1234`):
 | `npm run lint` | ESLint sem warnings permitidos |
 | `npm run typecheck` | TypeScript strict |
 | `npm run test` | Testes unitários e de integração (Jest) |
-| `npm run build:web` | Gera `public/sitemap.xml` e exporta o site estático em `dist/` |
+| `npm run build:web` | Exporta o site estático em `dist/` com páginas pré-renderizadas, `sitemap.xml` e `robots.txt` ([SEO](docs/SEO.md)) |
 | `npm run test:e2e` | Playwright contra o build estático (`dist/`) |
 | `npm run check` | Lint, typecheck, testes e build |
 

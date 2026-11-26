@@ -17,12 +17,28 @@ export function resolveImageSource(
   if (!reference) return null;
   if (ABSOLUTE_URL_PATTERN.test(reference)) return { uri: reference };
 
-  const normalized = reference.replace(/^\/+/, '');
-  const bundled = bundledAssets[normalized];
+  const bundled = bundledAssets[normalizeReference(reference)];
   if (bundled !== undefined) return bundled;
 
-  if (env.assetsBaseUrl) {
-    return { uri: `${env.assetsBaseUrl.replace(/\/+$/, '')}/${normalized}` };
-  }
-  return null;
+  const cdnUrl = toCdnUrl(reference);
+  return cdnUrl ? { uri: cdnUrl } : null;
+}
+
+/**
+ * Absolute URL that crawlers and social previews can fetch (og:image, structured data).
+ * Bundled assets have no stable public URL, so they resolve to null.
+ */
+export function resolvePublicImageUrl(reference: string | null | undefined): string | null {
+  if (!reference) return null;
+  if (ABSOLUTE_URL_PATTERN.test(reference)) return reference;
+  return toCdnUrl(reference);
+}
+
+function normalizeReference(reference: string): string {
+  return reference.replace(/^\/+/, '');
+}
+
+function toCdnUrl(reference: string): string | null {
+  if (!env.assetsBaseUrl) return null;
+  return `${env.assetsBaseUrl.replace(/\/+$/, '')}/${normalizeReference(reference)}`;
 }

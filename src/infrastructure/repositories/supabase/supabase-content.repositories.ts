@@ -64,6 +64,13 @@ export class SupabaseStoreRepository implements StoreRepository {
     return toInstitutionalPage(row);
   }
 
+  async listInstitutionalPageSlugs() {
+    const rows = unwrap(
+      await this.client.from('institutional_pages').select('slug').eq('active', true).order('slug'),
+    );
+    return rows.map((row) => row.slug);
+  }
+
   async subscribeNewsletter(email: string) {
     const { error } = await this.client.from('newsletter_subscriptions').insert({ email });
     // A repeated subscription is not an error for the customer.

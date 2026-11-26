@@ -1,6 +1,7 @@
-import { createHttpClient } from '@/core/api/http-client';
+import { createHttpClient, type HttpClient } from '@/core/api/http-client';
 import type { AppEnvironment } from '@/core/config/env';
 import type { KeyValueStorage } from '@/core/storage/key-value-storage.types';
+import { createMemoryStorage } from '@/core/storage/memory-storage';
 import { createAdminService, type AdminService } from '@/features/admin/services/admin.service';
 import type { AdminRepository } from '@/features/admin/repositories/admin.repository';
 import type { AuthRepository } from '@/features/auth/repositories/auth.repository';
@@ -93,7 +94,10 @@ import { MockHomeRepository } from '@/infrastructure/repositories/mock/mock-home
 import { MockOrderRepository } from '@/infrastructure/repositories/mock/mock-order.repository';
 import { MockPartnerRepository } from '@/infrastructure/repositories/mock/mock-partner.repository';
 import { MockProductRepository } from '@/infrastructure/repositories/mock/mock-product.repository';
-import { createMockRuntime } from '@/infrastructure/repositories/mock/mock-runtime';
+import {
+  createMockRuntime,
+  type MockRuntime,
+} from '@/infrastructure/repositories/mock/mock-runtime';
 import { MockStoreRepository } from '@/infrastructure/repositories/mock/mock-store.repository';
 import {
   SupabaseAccountReader,
@@ -109,16 +113,24 @@ import {
   SupabaseStoreRepository,
 } from '@/infrastructure/repositories/supabase/supabase-content.repositories';
 import { createShippingProvider } from '@/infrastructure/shipping/shipping-provider.factory';
-import { createSupabaseClient } from '@/infrastructure/supabase/supabase-client';
+import {
+  createAnonymousSupabaseClient,
+  createSupabaseClient,
+  type PuraForcaSupabaseClient,
+} from '@/infrastructure/supabase/supabase-client';
 import { synchronizeSupabaseSession } from '@/infrastructure/supabase/supabase-session-sync';
 import { DemoTools } from '@/infrastructure/repositories/mock/demo-tools';
 
-export interface Dependencies {
-  readonly isMockMode: boolean;
+/** Public, read-only storefront services: everything an indexable page needs. */
+export interface StorefrontServices {
   readonly home: HomeService;
   readonly store: StoreService;
   readonly catalog: CatalogService;
   readonly products: ProductService;
+}
+
+export interface Dependencies extends StorefrontServices {
+  readonly isMockMode: boolean;
   readonly coupons: CouponService;
   readonly shipping: ShippingService;
   readonly payments: PaymentService;
@@ -147,6 +159,81 @@ interface RepositorySet {
   readonly admin: AdminRepository;
 }
 
+type StorefrontRepositories = Pick<RepositorySet, 'home' | 'store' | 'catalog' | 'products'>;
+
+interface MockBackend {
+  readonly database: MockDatabase;
+  readonly runtime: MockRuntime;
+}
+
+function createMockStorefrontRepositories({
+  database,
+  runtime,
+}: MockBackend): StorefrontRepositories {
+  return {
+    home: new MockHomeRepository(database, runtime),
+    store: new MockStoreRepository(database, runtime),
+    catalog: new MockCatalogRepository(database, runtime),
+    products: new MockProductRepository(database, runtime),
+  };
+}
+
+function createHttpStorefrontRepositories(http: HttpClient): StorefrontRepositories {
+  return {
+    home: new HttpHomeRepository(http),
+    store: new HttpStoreRepository(http),
+    catalog: new HttpCatalogRepository(http),
+    products: new HttpProductRepository(http),
+  };
+}
+
+function createSupabaseStorefrontRepositories(
+  client: PuraForcaSupabaseClient,
+): StorefrontRepositories {
+  const products = new SupabaseProductRepository(client);
+  return {
+    home: new SupabaseHomeRepository(client, products),
+    store: new SupabaseStoreRepository(client),
+    catalog: new SupabaseCatalogRepository(client),
+    products,
+  };
+}
+
+function createStorefrontServicesFrom(repositories: StorefrontRepositories): StorefrontServices {
+  return {
+    home: createHomeService(repositories.home),
+    store: createStoreService(repositories.store),
+    catalog: createCatalogService(repositories.catalog),
+    products: createProductService(repositories.products),
+  };
+}
+
+/**
+ * Storefront services for build-time prerendering. Nothing here may depend on a visitor:
+ * no session, no persisted storage and no simulated latency.
+ */
+export function createStorefrontServices(env: AppEnvironment): StorefrontServices {
+  if (env.dataSource === 'mock') {
+    return createStorefrontServicesFrom(
+      createMockStorefrontRepositories({
+        database: new MockDatabase(createMemoryStorage()),
+        runtime: createMockRuntime(0),
+      }),
+    );
+  }
+  if (env.dataSource === 'supabase') {
+    return createStorefrontServicesFrom(
+      createSupabaseStorefrontRepositories(createAnonymousSupabaseClient(env)),
+    );
+  }
+  const http = createHttpClient({
+    baseUrl: env.apiUrl,
+    timeoutInMs: env.apiTimeoutInMs,
+    getAccessToken: async () => null,
+  });
+  return createStorefrontServicesFrom(createHttpStorefrontRepositories(http));
+}
+
 /**
  * Composition root. Swapping mock for API mode happens here only; screens, hooks and
  * services stay identical.
@@ -166,10 +253,7 @@ export function createDependencies(env: AppEnvironment, storage: KeyValueStorage
   const shippingProvider = createShippingProvider(env.shippingProvider, { http, mock });
 
   const httpRepositories = (): RepositorySet => ({
-    home: new HttpHomeRepository(http),
-    store: new HttpStoreRepository(http),
-    catalog: new HttpCatalogRepository(http),
-    products: new HttpProductRepository(http),
+    ...createHttpStorefrontRepositories(http),
     coupons: new HttpCouponRepository(http),
     checkout: new HttpCheckoutRepository(http),
     auth: new HttpAuthRepository(http),
@@ -185,7 +269,6 @@ export function createDependencies(env: AppEnvironment, storage: KeyValueStorage
    */
   const supabaseRepositories = (): RepositorySet => {
     const client = createSupabaseClient(env);
-    const products = new SupabaseProductRepository(client);
     const accounts = new SupabaseAccountReader(client);
     const auth = new SupabaseAuthRepository(client, accounts, env.siteUrl);
     synchronizeSupabaseSession(client, auth, {
@@ -196,10 +279,7 @@ export function createDependencies(env: AppEnvironment, storage: KeyValueStorage
     });
     return {
       ...httpRepositories(),
-      home: new SupabaseHomeRepository(client, products),
-      store: new SupabaseStoreRepository(client),
-      catalog: new SupabaseCatalogRepository(client),
-      products,
+      ...createSupabaseStorefrontRepositories(client),
       auth,
       customers: new SupabaseCustomerRepository(client, accounts),
     };
@@ -207,10 +287,7 @@ export function createDependencies(env: AppEnvironment, storage: KeyValueStorage
 
   const repositories: RepositorySet = mock
     ? {
-        home: new MockHomeRepository(mock.database, mock.runtime),
-        store: new MockStoreRepository(mock.database, mock.runtime),
-        catalog: new MockCatalogRepository(mock.database, mock.runtime),
-        products: new MockProductRepository(mock.database, mock.runtime),
+        ...createMockStorefrontRepositories(mock),
         coupons: new MockCouponRepository(mock.database, mock.runtime, getCurrentUser),
         checkout: new MockCheckoutRepository(
           mock.database,
@@ -241,10 +318,7 @@ export function createDependencies(env: AppEnvironment, storage: KeyValueStorage
 
   return {
     isMockMode,
-    home: createHomeService(repositories.home),
-    store: createStoreService(repositories.store),
-    catalog: createCatalogService(repositories.catalog),
-    products: createProductService(repositories.products),
+    ...createStorefrontServicesFrom(repositories),
     coupons: createCouponService(repositories.coupons),
     shipping: createShippingService(
       shippingProvider,

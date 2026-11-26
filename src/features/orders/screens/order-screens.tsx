@@ -175,6 +175,7 @@ export function TrackOrderScreen() {
         title="Rastrear pedido | Pura Força"
         description="Acompanhe o seu pedido."
         path="/pedidos/rastrear"
+        noIndex
       />
       <AppText variant="heading1" role="heading" aria-level={1}>
         Rastrear pedido

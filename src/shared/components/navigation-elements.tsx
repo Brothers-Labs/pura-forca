@@ -4,18 +4,34 @@ import { Fragment } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { colors, spacing } from '@/shared/theme';
+import { buildSiteUrl } from '@/shared/utils/site-url';
+import { buildBreadcrumbList } from '@/shared/utils/structured-data';
 
 import { AppText } from './app-text';
 import { IconButton } from './icon-button';
+import { JsonLd } from './seo';
 
 export interface BreadcrumbItem {
   readonly label: string;
   readonly href?: Href;
 }
 
+function toBreadcrumbUrl(item: BreadcrumbItem, isLast: boolean): string | null {
+  return !isLast && typeof item.href === 'string' ? buildSiteUrl(item.href) : null;
+}
+
+/** Visible trail plus the matching BreadcrumbList, so both always describe the same path. */
 export function Breadcrumb({ items }: { items: readonly BreadcrumbItem[] }) {
   return (
     <View style={styles.breadcrumb} role="navigation" aria-label="Você está em">
+      <JsonLd
+        data={buildBreadcrumbList(
+          items.map((item, index) => ({
+            label: item.label,
+            url: toBreadcrumbUrl(item, index === items.length - 1),
+          })),
+        )}
+      />
       {items.map((item, index) => {
         const isLast = index === items.length - 1;
         return (

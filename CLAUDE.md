@@ -16,7 +16,10 @@ Suplementos. Mock Mode (JSON + persistência local) e API Mode (REST) selecionad
 - Composição de dependências só em `src/core/providers/dependencies.ts`.
 - Dinheiro sempre em centavos inteiros (`src/shared/utils/money.ts`).
 - Todo dado externo validado com Zod (entrada nos services, saída nos repositórios HTTP).
-- Rotas em `app/` são uma linha: importam e exportam a screen da feature.
+- Rotas em `app/` não têm lógica: exportam a screen da feature e, nas páginas indexáveis, ligam
+  `loader` e `generateStaticParams` definidos na feature (`*-prerender.ts`), com a screen envolvida
+  por `withPrerenderedQueries`. O `loader` precisa ser `export const loader = ...` no próprio
+  arquivo de rota (reexport não é reconhecido pelo Expo). Ver `docs/SEO.md`.
 - Textos de UI em português com acentuação correta; nenhum dado comercial hardcoded em componentes.
 - Logo: usar somente `assets/brand/pura-forca-logo.webp` (original recortado). Nunca redesenhar.
 - Visual fiel ao mockup: sem gradientes, sombras pesadas, glassmorphism, emojis ou animações decorativas.

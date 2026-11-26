@@ -56,7 +56,8 @@ function MessageState({ title, description, icon: Icon = PackageOpen, action }: 
   return (
     <View style={styles.centered}>
       <Icon size={36} color={colors.textMuted} strokeWidth={1.4} />
-      <AppText variant="heading3" align="center" role="heading">
+      {/* Level 2: without it the web renders an <h1>, competing with the page's own title. */}
+      <AppText variant="heading3" align="center" role="heading" aria-level={2}>
         {title}
       </AppText>
       {description ? (

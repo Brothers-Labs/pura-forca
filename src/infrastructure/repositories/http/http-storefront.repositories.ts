@@ -169,6 +169,13 @@ export class HttpStoreRepository implements StoreRepository {
     return response.data;
   }
 
+  async listInstitutionalPageSlugs() {
+    const response = await this.http.request('/store/pages', {
+      schema: dataResponseSchema(z.array(institutionalPageSchema.pick({ slug: true }))),
+    });
+    return response.data.map((page) => page.slug);
+  }
+
   async subscribeNewsletter(email: string) {
     await this.http.request('/newsletter/subscriptions', {
       method: 'POST',

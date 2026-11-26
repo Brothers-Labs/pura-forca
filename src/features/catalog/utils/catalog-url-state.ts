@@ -111,7 +111,7 @@ export function toProductQuery(
     brandSlugs:
       scope.brandSlugs ?? (filters.brandSlugs.length ? [...filters.brandSlugs] : undefined),
     manufacturerIds: filters.manufacturerIds.length ? [...filters.manufacturerIds] : undefined,
-    subcategorySlug: filters.subcategorySlug ?? undefined,
+    subcategorySlug: filters.subcategorySlug ?? scope.subcategorySlug,
     flavors: filters.flavors.length ? [...filters.flavors] : undefined,
     netWeights: filters.netWeights.length ? [...filters.netWeights] : undefined,
     formats: filters.formats.length ? [...filters.formats] : undefined,
