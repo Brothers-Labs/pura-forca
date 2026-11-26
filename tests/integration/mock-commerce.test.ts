@@ -145,6 +145,47 @@ describe('mock commerce flows', () => {
     expect(after.inventory.availableQuantity).toBe(before.inventory.availableQuantity - 2);
   });
 
+  it('ignores prices, discounts and totals injected by the client', async () => {
+    const product = await dependencies.products.getBySlug('creatina-max-titanium-300g');
+    const tamperedItem = {
+      productId: product.id,
+      variantId: null,
+      quantity: 1,
+      unitPriceInCents: 1,
+      totalInCents: 1,
+    };
+    const tamperedRequest = {
+      ...buildCheckoutRequest({ items: [tamperedItem] }),
+      totals: { totalInCents: 1, discountInCents: 999999 },
+    };
+
+    const order = await dependencies.checkout.confirm(tamperedRequest);
+
+    expect(order.totals.subtotalInCents).toBe(product.pricing.priceInCents);
+    expect(order.totals.discountInCents).toBe(0);
+    expect(order.totals.totalInCents).toBeGreaterThan(1);
+  });
+
+  it('rejects quantities above stock, invalid coupons and excessive installments', async () => {
+    await expect(
+      dependencies.checkout.confirm(
+        buildCheckoutRequest({
+          items: [{ productId: 'prd_007', variantId: null, quantity: 100000 }],
+        }),
+      ),
+    ).rejects.toMatchObject({ code: 'INSUFFICIENT_STOCK' });
+
+    await expect(
+      dependencies.checkout.confirm(
+        buildCheckoutRequest({ payment: { method: 'pix', installments: 24, card: null } }),
+      ),
+    ).rejects.toMatchObject({ code: 'VALIDATION_FAILED' });
+
+    await expect(
+      dependencies.checkout.confirm(buildCheckoutRequest({ couponCode: 'NAO-EXISTE-100' })),
+    ).rejects.toMatchObject({ code: 'COUPON_INVALID' });
+  });
+
   it('is idempotent for repeated submissions', async () => {
     const request = buildCheckoutRequest();
     const [first, second] = await Promise.all([
