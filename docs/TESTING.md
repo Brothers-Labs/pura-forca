@@ -38,8 +38,20 @@ Cupons de exemplo: `ACADEMIA10`, `CREATINA20`, `FRETEGRATIS`, `DUX5`, `TREINO12`
 Validar em 360, 390, 430, 768, 1024, 1280, 1440 e 1920 px. O spec mobile (Pixel 7) verifica
 ausência de rolagem horizontal, menu lateral e busca.
 
+`tests/e2e/responsive.spec.ts` abre todas as rotas, públicas e autenticadas com as contas
+demonstrativas, nos projetos `desktop` (1440 px), `notebook` (1280 px), `tablet` (768 px) e `mobile`
+(Pixel 7). Para cada rota, verifica:
+
+- ausência da tela 404, de erro de carregamento e de acesso negado;
+- ausência de rolagem horizontal;
+- imagens sem falha de carregamento;
+- nenhum erro de JavaScript não tratado, incluindo erros de hidratação do HTML estático.
+
+Rotas com parâmetros de URL (busca, filtros, rastreio, token e indicação) entram na lista porque a
+URL não existe no HTML pré-renderizado.
+
 ## Performance e acessibilidade
 
 Metas (Lighthouse Performance > 90, Accessibility > 95, SEO > 90, LCP < 2,5 s, CLS < 0,1,
 INP < 200 ms) devem ser medidas no ambiente publicado com imagens reais. **Nenhuma meta foi declarada
-como atingida sem medição** — ver [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md).
+como atingida sem medição** — ver [BACKEND_IMPLEMENTATION_STATUS.md](BACKEND_IMPLEMENTATION_STATUS.md).
