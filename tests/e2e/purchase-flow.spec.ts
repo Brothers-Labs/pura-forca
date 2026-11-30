@@ -9,11 +9,11 @@ test.describe('fluxo de compra', () => {
 
     await page.getByRole('link', { name: 'Creatina', exact: true }).first().click();
     await expect(byTestId(page, 'catalog-screen')).toBeVisible();
-    await expect(byTestId(page, 'product-card-creatina-max-titanium-300g')).toBeVisible();
+    await expect(byTestId(page, 'product-card-crealift-creatina-creapure-300g')).toBeVisible();
 
-    await addProductToCart(page, 'creatina-max-titanium-300g');
+    await addProductToCart(page, 'crealift-creatina-creapure-300g');
     await byTestId(page, 'drawer-view-cart').click();
-    await expect(byTestId(page, 'cart-item-creatina-max-titanium-300g')).toBeVisible();
+    await expect(byTestId(page, 'cart-item-crealift-creatina-creapure-300g')).toBeVisible();
 
     await byTestId(page, 'coupon-input').fill('CREATINA20');
     await byTestId(page, 'coupon-submit').click();
@@ -49,7 +49,7 @@ test.describe('fluxo de compra', () => {
   });
 
   test('cupom inválido exibe mensagem clara', async ({ page }) => {
-    await addProductToCart(page, 'creatina-max-titanium-300g');
+    await addProductToCart(page, 'crealift-creatina-creapure-300g');
     await openCart(page);
     await byTestId(page, 'coupon-input').fill('NAOEXISTE');
     await byTestId(page, 'coupon-submit').click();
@@ -57,12 +57,12 @@ test.describe('fluxo de compra', () => {
   });
 
   test('produto indisponível não pode ser comprado', async ({ page }) => {
-    await gotoApp(page, '/produto/whey-protein-isolado-dux-900g');
+    await gotoApp(page, '/produto/red-berry-whey-frutas-vermelhas-450g');
     await expect(byTestId(page, 'add-to-cart')).toBeDisabled();
   });
 
   test('erro de frete simulado', async ({ page }) => {
-    await addProductToCart(page, 'creatina-max-titanium-300g');
+    await addProductToCart(page, 'crealift-creatina-creapure-300g');
     await openCart(page);
     await byTestId(page, 'shipping-postal-code').fill('00000000');
     await byTestId(page, 'shipping-calculate').click();
@@ -70,7 +70,7 @@ test.describe('fluxo de compra', () => {
   });
 
   test('pagamento recusado mantém o cliente no checkout', async ({ page }) => {
-    await addProductToCart(page, 'creatina-max-titanium-300g');
+    await addProductToCart(page, 'crealift-creatina-creapure-300g');
     await gotoApp(page, '/checkout');
     await fillCheckoutUntilPayment(page);
     await byTestId(page, 'payment-credit_card').click();
@@ -84,9 +84,9 @@ test.describe('fluxo de compra', () => {
   });
 
   test('carrinho persiste após recarregar a página', async ({ page }) => {
-    await addProductToCart(page, 'creatina-max-titanium-300g');
+    await addProductToCart(page, 'crealift-creatina-creapure-300g');
     await page.reload();
     await openCart(page);
-    await expect(byTestId(page, 'cart-item-creatina-max-titanium-300g')).toBeVisible();
+    await expect(byTestId(page, 'cart-item-crealift-creatina-creapure-300g')).toBeVisible();
   });
 });

@@ -25,13 +25,13 @@ npm run check       # lint + typecheck + testes + build
 | Frete indisponível | CEP `00000-000` |
 | Cartão recusado / pendente / cancelado / erro | Titular `RECUSADO` / `PENDENTE` / `CANCELADO` / `ERRO` |
 | Cartão aprovado | `4111 1111 1111 1111`, validade futura, CVV qualquer |
-| Produto esgotado | `whey-protein-isolado-dux-900g` |
+| Produto esgotado | `red-berry-whey-frutas-vermelhas-450g` (variação esgotada: sabor Laranja de `creatine-action-gummy-creatina-em-gomas-60-unidades`) |
 | Cupom expirado | `BLACK2025` |
 | Cupom de primeira compra | `BEMVINDO15` (falha para o cliente demonstrativo, que já tem pedidos) |
 | Confirmação de Pix | Botão "Simular confirmação do pagamento" no detalhe do pedido |
 | Latência | `EXPO_PUBLIC_MOCK_LATENCY_MS` |
 
-Cupons de exemplo: `ACADEMIA10`, `CREATINA20`, `FRETEGRATIS`, `DUX5`, `TREINO12`.
+Cupons de exemplo: `ACADEMIA10`, `CREATINA20`, `FRETEGRATIS`, `ESSENTIAL5`, `TREINO12`.
 
 ## Responsividade
 

@@ -7,6 +7,10 @@ tem versões publicadas; as entradas são agrupadas por entrega em `staging`.
 
 ### Adicionado
 
+- Catálogo real da Essential Nutrition no Mock Mode: 32 produtos com fotos, descrição, tabela
+  nutricional, ingredientes, modo de uso e advertências das páginas oficiais da marca; categorias
+  reorganizadas (Whey Protein, Proteínas, Colágeno, Creatina, Pré-Treino e Energia, Aminoácidos,
+  Vitaminas e Ômega-3, Bem-Estar).
 - Teste E2E responsivo de todas as rotas em desktop, notebook, tablet e celular, cobrindo 404,
   erro de carregamento, rolagem horizontal, imagens quebradas e erros de hidratação.
 - Testes de manipulação financeira: preço injetado, estoque, cupom inválido e parcelamento.
@@ -14,6 +18,11 @@ tem versões publicadas; as entradas são agrupadas por entrega em `staging`.
 - `vercel.json` com rewrites das rotas dinâmicas e cabeçalhos de segurança.
 - Documentação: schema do banco, auditoria de segurança, relatório de testes, status de
   implementação, prontidão para produção, próximos passos e este changelog.
+
+### Alterado
+
+- Produtos demonstrativos de outras marcas removidos do Mock Mode; banners, pedidos de exemplo e
+  testes passam a usar o catálogo Essential Nutrition. Cupom `DUX5` substituído por `ESSENTIAL5`.
 
 ### Corrigido
 
