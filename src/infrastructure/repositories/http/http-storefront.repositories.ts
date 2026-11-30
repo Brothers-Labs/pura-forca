@@ -20,6 +20,7 @@ import {
   institutionalPageSchema,
   navigationSchema,
   storeSettingsSchema,
+  whatsAppChannelSchema,
 } from '@/features/store/models/store-settings.schema';
 import type { StoreRepository } from '@/features/store/repositories/store.repository';
 
@@ -184,6 +185,13 @@ export class HttpStoreRepository implements StoreRepository {
       body: { email, consent: true },
       schema: z.unknown(),
     });
+  }
+
+  async listWhatsAppChannels() {
+    const response = await this.http.request('/store/whatsapp-channels', {
+      schema: dataResponseSchema(z.array(whatsAppChannelSchema)),
+    });
+    return response.data;
   }
 }
 

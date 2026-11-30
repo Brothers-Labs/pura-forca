@@ -7,6 +7,13 @@ tem versões publicadas; as entradas são agrupadas por entrega em `staging`.
 
 ### Adicionado
 
+- Compra pelo WhatsApp no carrinho: o cliente envia o pedido (itens, quantidades, preços, código,
+  cupom e total estimado sem frete) para um número de vendas e recebe um modelo para preencher o
+  endereço de entrega. Os destaques (desconto, entrega e condições especiais) e os números ficam no
+  admin (“WhatsApp” e “Configurações”); com vários números ativos, o cliente escolhe com quem
+  falar. Tabela `whatsapp_channels` com RLS, seed com o número 55 47 99965-8995 e contrato REST
+  `GET /store/whatsapp-channels` e `/admin/whatsapp-channels` (migration e seed propostos, não
+  aplicados).
 - Catálogo real da Essential Nutrition no Mock Mode: 32 produtos com fotos, descrição, tabela
   nutricional, ingredientes, modo de uso e advertências das páginas oficiais da marca; categorias
   reorganizadas (Whey Protein, Proteínas, Colágeno, Creatina, Pré-Treino e Energia, Aminoácidos,

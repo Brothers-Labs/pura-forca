@@ -50,4 +50,9 @@ export class MockStoreRepository implements StoreRepository {
         : [...subscriptions, { email: normalizedEmail, consent: true, subscribedAt: nowIso() }],
     );
   }
+
+  async listWhatsAppChannels() {
+    await this.runtime.delay();
+    return this.database.read('whatsAppChannels');
+  }
 }

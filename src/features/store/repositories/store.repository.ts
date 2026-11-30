@@ -3,6 +3,7 @@ import type {
   InstitutionalPage,
   Navigation,
   StoreSettings,
+  WhatsAppChannel,
 } from '../models/store-settings.schema';
 
 export interface StoreRepository {
@@ -13,4 +14,6 @@ export interface StoreRepository {
   /** Slugs of the published institutional pages, used to prerender one page per slug. */
   listInstitutionalPageSlugs(): Promise<readonly string[]>;
   subscribeNewsletter(email: string): Promise<void>;
+  /** Public sales channels; implementations may return inactive ones, the service filters them. */
+  listWhatsAppChannels(): Promise<readonly WhatsAppChannel[]>;
 }

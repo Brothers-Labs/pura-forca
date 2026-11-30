@@ -332,6 +332,19 @@ const settingsSections: readonly FieldSection[] = [
     ],
   },
   {
+    title: 'Compra pelo WhatsApp (números em “WhatsApp”)',
+    fields: [
+      { kind: 'boolean', path: 'whatsAppOrder.enabled', label: 'Exibir compra pelo WhatsApp no carrinho' },
+      { kind: 'nullableText', path: 'whatsAppOrder.highlights.discount', label: 'Destaque de desconto' },
+      { kind: 'nullableText', path: 'whatsAppOrder.highlights.delivery', label: 'Destaque de entrega' },
+      {
+        kind: 'nullableText',
+        path: 'whatsAppOrder.highlights.specialConditions',
+        label: 'Destaque de condições especiais',
+      },
+    ],
+  },
+  {
     title: 'Dados legais e contato (preencher somente com dados oficiais)',
     fields: [
       { kind: 'nullableText', path: 'legal.companyName', label: 'Razão social' },
@@ -339,7 +352,7 @@ const settingsSections: readonly FieldSection[] = [
       { kind: 'nullableText', path: 'legal.address', label: 'Endereço' },
       { kind: 'nullableText', path: 'contact.email', label: 'E-mail' },
       { kind: 'nullableText', path: 'contact.phone', label: 'Telefone' },
-      { kind: 'nullableText', path: 'contact.whatsapp', label: 'WhatsApp' },
+      { kind: 'nullableText', path: 'contact.whatsapp', label: 'WhatsApp de atendimento' },
       { kind: 'nullableText', path: 'contact.businessHours', label: 'Horário de atendimento' },
     ],
   },

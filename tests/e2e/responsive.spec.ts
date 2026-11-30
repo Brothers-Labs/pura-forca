@@ -67,6 +67,7 @@ const privateRoutes: readonly RouteCheck[] = [
     '/parceiros',
     '/comissoes',
     '/beneficios',
+    '/whatsapp',
     '/configuracoes',
   ].map((suffix) => ({ path: `/admin${suffix}`, account: ADMIN })),
 ];

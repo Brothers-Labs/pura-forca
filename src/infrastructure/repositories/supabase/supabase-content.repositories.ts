@@ -13,6 +13,7 @@ import {
   toNavigation,
   toSettingsMap,
   toStoreSettings,
+  toWhatsAppChannel,
   type SettingsMap,
 } from '@/infrastructure/supabase/mappers/content.mapper';
 import type { PuraForcaSupabaseClient } from '@/infrastructure/supabase/supabase-client';
@@ -75,6 +76,13 @@ export class SupabaseStoreRepository implements StoreRepository {
     const { error } = await this.client.from('newsletter_subscriptions').insert({ email });
     // A repeated subscription is not an error for the customer.
     if (error && error.code !== '23505') throw toAppErrorFromPostgrest(error);
+  }
+
+  async listWhatsAppChannels() {
+    const rows = unwrap(
+      await this.client.from('whatsapp_channels').select('*').eq('active', true).order('position'),
+    );
+    return rows.flatMap((row) => toWhatsAppChannel(row) ?? []);
   }
 }
 

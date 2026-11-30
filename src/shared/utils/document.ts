@@ -47,3 +47,15 @@ export function formatPhone(value: string): string {
   if (phone.length <= 10) return `(${phone.slice(0, 2)}) ${phone.slice(2, 6)}-${phone.slice(6)}`;
   return `(${phone.slice(0, 2)}) ${phone.slice(2, 7)}-${phone.slice(7)}`;
 }
+
+/**
+ * Readable form of an international number stored as digits (e.g. 5547999658995).
+ * Brazilian numbers get the local mask; other countries keep the digits after the country code.
+ */
+export function formatInternationalPhone(value: string): string {
+  const digits = onlyDigits(value);
+  if (digits.startsWith('55') && (digits.length === 12 || digits.length === 13)) {
+    return `+55 ${formatPhone(digits.slice(2))}`;
+  }
+  return digits.length > 0 ? `+${digits}` : '';
+}

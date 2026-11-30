@@ -30,6 +30,20 @@ paths:
       security: []
       responses:
         '200': { $ref: '#/components/responses/StoreSettings' }
+  /store/whatsapp-channels:
+    get:
+      tags: [Storefront]
+      security: []
+      summary: Números de WhatsApp ativos para receber pedidos, ordenados por posição
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/WhatsAppChannel' } }
   /home:
     get:
       tags: [Storefront]
@@ -308,6 +322,51 @@ paths:
       responses:
         '200': { description: Transação de resgate criada (status requested) }
         '422': { $ref: '#/components/responses/Error' }
+  /admin/whatsapp-channels:
+    get:
+      tags: [Admin]
+      description: Requer papel admin. Lista todos os números, ativos e inativos.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/WhatsAppChannel' } }
+        '403': { $ref: '#/components/responses/Error' }
+  /admin/whatsapp-channels/{id}:
+    put:
+      tags: [Admin]
+      description: Requer papel admin. Cria ou atualiza o número (upsert pelo id).
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/WhatsAppChannel' }
+      responses:
+        '200':
+          description: Número salvo
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/WhatsAppChannel' }
+        '403': { $ref: '#/components/responses/Error' }
+        '409': { description: Número já cadastrado em outro canal }
+        '422': { $ref: '#/components/responses/Error' }
+    delete:
+      tags: [Admin]
+      description: Requer papel admin.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '204': { description: Número removido }
+        '403': { $ref: '#/components/responses/Error' }
   /admin/products/{id}:
     put:
       tags: [Admin]
@@ -399,6 +458,19 @@ components:
     ProductSort:
       type: string
       enum: [relevance, price_asc, price_desc, best_sellers, newest, name_asc]
+    WhatsAppChannel:
+      type: object
+      required: [id, label, phoneNumber, active, position]
+      properties:
+        id: { type: string }
+        label: { type: string, minLength: 1, maxLength: 60, example: Equipe de vendas }
+        phoneNumber:
+          type: string
+          pattern: '^[1-9][0-9]{11,14}$'
+          description: DDI + DDD + número, somente dígitos (formato do wa.me)
+          example: '5547999658995'
+        active: { type: boolean }
+        position: { type: integer, minimum: 1 }
     Money:
       type: integer
       minimum: 0
