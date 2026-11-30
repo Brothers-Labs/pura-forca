@@ -3,176 +3,112 @@
     "id": "cat_whey_protein",
     "slug": "whey-protein",
     "name": "Whey Protein",
-    "description": "Proteínas do soro do leite para complementar a ingestão diária de proteínas.",
+    "description": "Whey protein hidrolisado e isolado para complementar a ingestão diária de proteínas.",
     "parentId": null,
     "position": 1,
     "showInMenu": true,
     "active": true,
     "seo": {
       "title": "Whey Protein | Pura Força Suplementos",
-      "description": "Whey protein concentrado e isolado das principais marcas."
+      "description": "Whey protein hidrolisado e isolado para complementar a ingestão diária de proteínas."
     }
   },
   {
-    "id": "cat_whey_concentrado",
-    "slug": "whey-concentrado",
-    "name": "Whey Concentrado",
-    "description": null,
-    "parentId": "cat_whey_protein",
-    "position": 1,
-    "showInMenu": false,
-    "active": true,
-    "seo": {
-      "title": "Whey Concentrado | Pura Força Suplementos",
-      "description": "Whey protein concentrado."
-    }
-  },
-  {
-    "id": "cat_whey_isolado",
-    "slug": "whey-isolado",
-    "name": "Whey Isolado",
-    "description": null,
-    "parentId": "cat_whey_protein",
+    "id": "cat_proteinas",
+    "slug": "proteinas",
+    "name": "Proteínas",
+    "description": "Proteínas da carne bovina, proteínas vegetais e peptídeos bioativos.",
+    "parentId": null,
     "position": 2,
-    "showInMenu": false,
+    "showInMenu": true,
     "active": true,
     "seo": {
-      "title": "Whey Isolado | Pura Força Suplementos",
-      "description": "Whey protein isolado."
+      "title": "Proteínas | Pura Força Suplementos",
+      "description": "Proteínas da carne bovina, proteínas vegetais e peptídeos bioativos."
+    }
+  },
+  {
+    "id": "cat_colageno",
+    "slug": "colageno",
+    "name": "Colágeno",
+    "description": "Peptídeos de colágeno e fórmulas para pele, articulações e ossos.",
+    "parentId": null,
+    "position": 3,
+    "showInMenu": true,
+    "active": true,
+    "seo": {
+      "title": "Colágeno | Pura Força Suplementos",
+      "description": "Peptídeos de colágeno e fórmulas para pele, articulações e ossos."
     }
   },
   {
     "id": "cat_creatina",
     "slug": "creatina",
     "name": "Creatina",
-    "description": "Creatinas monohidratadas das principais marcas.",
+    "description": "Creatina mono-hidratada em pó e em gomas para desempenho em exercícios de alta intensidade.",
     "parentId": null,
-    "position": 2,
+    "position": 4,
     "showInMenu": true,
     "active": true,
     "seo": {
       "title": "Creatina | Pura Força Suplementos",
-      "description": "Creatina monohidratada das principais marcas."
+      "description": "Creatina mono-hidratada em pó e em gomas para desempenho em exercícios de alta intensidade."
     }
   },
   {
     "id": "cat_pre_treino",
     "slug": "pre-treino",
-    "name": "Pré-Treino",
-    "description": "Suplementos pré-treino.",
+    "name": "Pré-Treino e Energia",
+    "description": "Pré-treinos, carboidratos de rápida absorção e eletrólitos para os treinos.",
     "parentId": null,
-    "position": 3,
+    "position": 5,
     "showInMenu": true,
     "active": true,
     "seo": {
-      "title": "Pré-Treino | Pura Força Suplementos",
-      "description": "Suplementos pré-treino das principais marcas."
+      "title": "Pré-Treino e Energia | Pura Força Suplementos",
+      "description": "Pré-treinos, carboidratos de rápida absorção e eletrólitos para os treinos."
     }
   },
   {
     "id": "cat_aminoacidos",
     "slug": "aminoacidos",
     "name": "Aminoácidos",
-    "description": "BCAA, glutamina, beta-alanina e outros aminoácidos.",
+    "description": "Aminoácidos essenciais e glutamina.",
     "parentId": null,
-    "position": 4,
+    "position": 6,
     "showInMenu": true,
     "active": true,
     "seo": {
       "title": "Aminoácidos | Pura Força Suplementos",
-      "description": "BCAA, glutamina e beta-alanina."
-    }
-  },
-  {
-    "id": "cat_termogenicos",
-    "slug": "termogenicos",
-    "name": "Termogênicos",
-    "description": "Termogênicos e cafeína.",
-    "parentId": null,
-    "position": 5,
-    "showInMenu": true,
-    "active": true,
-    "seo": {
-      "title": "Termogênicos | Pura Força Suplementos",
-      "description": "Termogênicos e cafeína."
+      "description": "Aminoácidos essenciais e glutamina."
     }
   },
   {
     "id": "cat_vitaminas",
     "slug": "vitaminas",
-    "name": "Vitaminas",
-    "description": "Vitaminas e minerais.",
-    "parentId": null,
-    "position": 6,
-    "showInMenu": true,
-    "active": true,
-    "seo": { "title": "Vitaminas | Pura Força Suplementos", "description": "Vitaminas e minerais." }
-  },
-  {
-    "id": "cat_multivitaminicos",
-    "slug": "multivitaminicos",
-    "name": "Multivitamínicos",
-    "description": null,
-    "parentId": "cat_vitaminas",
-    "position": 1,
-    "showInMenu": false,
-    "active": true,
-    "seo": {
-      "title": "Multivitamínicos | Pura Força Suplementos",
-      "description": "Multivitamínicos."
-    }
-  },
-  {
-    "id": "cat_vitamina_d",
-    "slug": "vitamina-d",
-    "name": "Vitamina D",
-    "description": null,
-    "parentId": "cat_vitaminas",
-    "position": 2,
-    "showInMenu": false,
-    "active": true,
-    "seo": { "title": "Vitamina D | Pura Força Suplementos", "description": "Vitamina D." }
-  },
-  {
-    "id": "cat_bem_estar",
-    "slug": "bem-estar",
-    "name": "Bem-Estar",
-    "description": "Colágeno, ômega 3, barras e produtos de bem-estar.",
+    "name": "Vitaminas e Ômega-3",
+    "description": "Vitaminas, coenzima Q10 e ômega-3 em cápsulas.",
     "parentId": null,
     "position": 7,
     "showInMenu": true,
     "active": true,
     "seo": {
-      "title": "Bem-Estar | Pura Força Suplementos",
-      "description": "Colágeno, ômega 3 e produtos de bem-estar."
+      "title": "Vitaminas e Ômega-3 | Pura Força Suplementos",
+      "description": "Vitaminas, coenzima Q10 e ômega-3 em cápsulas."
     }
   },
   {
-    "id": "cat_barras",
-    "slug": "barras-de-proteina",
-    "name": "Barras de Proteína",
-    "description": null,
-    "parentId": "cat_bem_estar",
-    "position": 1,
-    "showInMenu": false,
-    "active": true,
-    "seo": {
-      "title": "Barras de Proteína | Pura Força Suplementos",
-      "description": "Barras de proteína."
-    }
-  },
-  {
-    "id": "cat_acessorios",
-    "slug": "acessorios",
-    "name": "Acessórios",
-    "description": "Coqueteleiras e acessórios fitness.",
+    "id": "cat_bem_estar",
+    "slug": "bem-estar",
+    "name": "Bem-Estar",
+    "description": "Fibras e adoçantes naturais para a rotina diária.",
     "parentId": null,
     "position": 8,
     "showInMenu": true,
     "active": true,
     "seo": {
-      "title": "Acessórios | Pura Força Suplementos",
-      "description": "Coqueteleiras e acessórios fitness."
+      "title": "Bem-Estar | Pura Força Suplementos",
+      "description": "Fibras e adoçantes naturais para a rotina diária."
     }
   }
 ]

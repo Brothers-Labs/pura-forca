@@ -126,6 +126,7 @@ export function PaymentStep({
             value={card.holderName}
             onChangeText={(value) => updateCard('holderName', value)}
             autoCapitalize="characters"
+            autoComplete="cc-name"
             error={errors.holderName}
             testID="card-holder"
           />
@@ -147,6 +148,7 @@ export function PaymentStep({
               formatValue={formatCardExpiry}
               placeholder="MM/AA"
               keyboardType="number-pad"
+              autoComplete="cc-exp"
               error={errors.expiry}
               testID="card-expiry"
             />
@@ -156,6 +158,7 @@ export function PaymentStep({
               onChangeText={(value) => updateCard('securityCode', value)}
               formatValue={(value) => onlyDigits(value).slice(0, 4)}
               keyboardType="number-pad"
+              autoComplete="cc-csc"
               secureTextEntry
               error={errors.securityCode}
               testID="card-cvv"

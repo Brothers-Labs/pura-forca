@@ -18,13 +18,15 @@ test.describe('acesso e administração', () => {
   test('alteração administrativa de produto reflete na loja', async ({ page }) => {
     await login(page, 'admin@demo.puraforca.com.br');
     await gotoApp(page, '/admin/produtos');
-    await byTestId(page, 'edit-prd_007').click();
+    await byTestId(page, 'edit-prd_001').click();
     const nameField = byTestId(page, 'field-name');
-    await nameField.fill('Creatina Max Titanium 300g Edição E2E');
+    await nameField.fill('Crealift Creatina Creapure 300g Edição E2E');
     await byTestId(page, 'entity-save').click();
     await expect(page.getByText('Alterações salvas.')).toBeVisible();
 
-    await gotoApp(page, '/produto/creatina-max-titanium-300g');
-    await expect(byTestId(page, 'product-name')).toHaveText('Creatina Max Titanium 300g Edição E2E');
+    await gotoApp(page, '/produto/crealift-creatina-creapure-300g');
+    await expect(byTestId(page, 'product-name')).toHaveText(
+      'Crealift Creatina Creapure 300g Edição E2E',
+    );
   });
 });

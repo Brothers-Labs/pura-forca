@@ -18,8 +18,8 @@ const publicRoutes: readonly RouteCheck[] = [
   { path: '/ofertas' },
   { path: '/busca?q=whey' },
   { path: '/categorias/whey-protein' },
-  { path: '/marcas/max-titanium' },
-  { path: '/produto/whey-protein-concentrado-dux-900g' },
+  { path: '/marcas/essential-nutrition' },
+  { path: '/produto/creatine-action-gummy-creatina-em-gomas-60-unidades' },
   { path: '/carrinho' },
   { path: '/favoritos' },
   { path: '/checkout' },
@@ -33,7 +33,7 @@ const publicRoutes: readonly RouteCheck[] = [
   { path: '/recuperar-senha' },
   { path: '/redefinir-senha' },
   // Query strings are absent from the prerendered HTML, so they exercise hydration.
-  { path: '/produtos?ordem=price_asc&marca=max-titanium&disponivel=1&promocao=1' },
+  { path: '/produtos?ordem=price_asc&marca=essential-nutrition&disponivel=1&promocao=1' },
   { path: '/pedidos/rastrear?numero=PF-000001' },
   { path: '/redefinir-senha?token=e2e-token' },
   { path: '/entrar?redirect=/carrinho' },
@@ -97,6 +97,39 @@ async function expectHealthyScreen(page: Page, errors: readonly string[]) {
   expect(layout.brokenImages, 'broken images').toEqual([]);
   expect(errors, 'uncaught page errors').toEqual([]);
 }
+
+/** Visible inputs whose boxes intersect: the symptom of a form field collapsing to its label. */
+async function findOverlappingInputs(page: Page): Promise<string[]> {
+  return page.$$eval('input, textarea', (elements) => {
+    const boxes = elements
+      .map((element) => ({
+        name: element.getAttribute('aria-label') ?? element.tagName.toLowerCase(),
+        box: element.getBoundingClientRect(),
+      }))
+      .filter(({ box }) => box.width > 0 && box.height > 0);
+    const overlaps: string[] = [];
+    boxes.forEach((current, index) => {
+      for (const other of boxes.slice(index + 1)) {
+        const intersects =
+          current.box.left < other.box.right &&
+          other.box.left < current.box.right &&
+          current.box.top < other.box.bottom &&
+          other.box.top < current.box.bottom;
+        if (intersects) overlaps.push(`${current.name} × ${other.name}`);
+      }
+    });
+    return overlaps;
+  });
+}
+
+test.describe('formulários', () => {
+  for (const path of ['/cadastro', '/entrar', '/recuperar-senha', '/pedidos/rastrear']) {
+    test(`${path} não sobrepõe campos`, async ({ page }) => {
+      await gotoApp(page, path);
+      expect(await findOverlappingInputs(page)).toEqual([]);
+    });
+  }
+});
 
 test.describe('rotas responsivas', () => {
   for (const route of publicRoutes) {

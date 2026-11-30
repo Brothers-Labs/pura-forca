@@ -22,6 +22,7 @@ import {
 } from '@/features/products/models/product.schema';
 import { promotionSchema } from '@/features/products/models/promotion.schema';
 import { reviewSchema } from '@/features/products/models/review.schema';
+import { stockAlertSchema } from '@/features/products/models/stock-alert.schema';
 import { mockShippingRuleSchema } from '@/features/shipping/models/shipping.schema';
 import {
   faqItemSchema,
@@ -95,6 +96,7 @@ export const mockCollectionSchemas = {
   faq: z.array(faqItemSchema),
   institutionalPages: z.array(institutionalPageSchema),
   newsletterSubscriptions: z.array(newsletterSubscriptionSchema),
+  stockAlerts: z.array(stockAlertSchema),
   passwordResets: z.array(mockPasswordResetSchema),
   checkoutIdempotency: z.array(z.object({ key: z.string(), orderId: z.string() })),
   storeSettings: storeSettingsSchema,
@@ -131,6 +133,7 @@ const rawSeeds: Readonly<Record<MockCollectionName, unknown>> = {
   faq: faqSeed,
   institutionalPages: institutionalPagesSeed,
   newsletterSubscriptions: [],
+  stockAlerts: [],
   passwordResets: [],
   checkoutIdempotency: [],
   storeSettings: storeSettingsSeed,

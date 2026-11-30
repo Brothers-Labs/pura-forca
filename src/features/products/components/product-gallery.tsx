@@ -3,10 +3,10 @@ import { Pressable, StyleSheet, View, type GestureResponderEvent } from 'react-n
 
 import { ModalDialog } from '@/shared/components/modal-dialog';
 import { SmartImage } from '@/shared/components/smart-image';
-import { useBreakpoint } from '@/shared/hooks/use-breakpoint';
 import { colors, radius, spacing } from '@/shared/theme';
 
 import type { ProductImage } from '../models/product.schema';
+import { ProductImageZoom } from './product-image-zoom';
 
 const SWIPE_THRESHOLD_IN_PX = 40;
 
@@ -17,11 +17,12 @@ export function ProductGallery({
   images: readonly ProductImage[];
   productName: string;
 }) {
-  const { isDesktop } = useBreakpoint();
   const sorted = [...images].sort((a, b) => a.position - b.position);
   const [index, setIndex] = useState(0);
   const [isZoomOpen, setIsZoomOpen] = useState(false);
   const touchStartX = useRef<number | null>(null);
+  // A swipe ends with a touch release that would otherwise also open the zoom.
+  const didSwipe = useRef(false);
   const current = sorted[index] ?? null;
 
   const handleTouchEnd = (event: GestureResponderEvent) => {
@@ -30,6 +31,7 @@ export function ProductGallery({
     if (startX === null || sorted.length < 2) return;
     const deltaX = event.nativeEvent.pageX - startX;
     if (Math.abs(deltaX) < SWIPE_THRESHOLD_IN_PX) return;
+    didSwipe.current = true;
     setIndex((value) => (value + (deltaX < 0 ? 1 : -1) + sorted.length) % sorted.length);
   };
 
@@ -37,11 +39,15 @@ export function ProductGallery({
     <View style={styles.container}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={
-          isDesktop ? `Ampliar imagem de ${productName}` : (current?.alt ?? productName)
-        }
-        disabled={!isDesktop || !current}
-        onPress={() => setIsZoomOpen(true)}
+        accessibilityLabel={`Ampliar imagem de ${productName}`}
+        disabled={!current}
+        onPress={() => {
+          if (didSwipe.current) {
+            didSwipe.current = false;
+            return;
+          }
+          setIsZoomOpen(true);
+        }}
         onTouchStart={(event) => {
           touchStartX.current = event.nativeEvent.pageX;
         }}
@@ -77,10 +83,11 @@ export function ProductGallery({
         </View>
       ) : null}
       <ModalDialog isVisible={isZoomOpen} title={productName} onClose={() => setIsZoomOpen(false)}>
-        <SmartImage
-          source={current?.url}
-          alt={current?.alt ?? productName}
-          style={styles.zoomImage}
+        <ProductImageZoom
+          images={sorted}
+          index={index}
+          productName={productName}
+          onIndexChange={setIndex}
         />
       </ModalDialog>
     </View>
@@ -103,5 +110,4 @@ const styles = StyleSheet.create({
   },
   thumbnailActive: { borderColor: colors.dark },
   thumbnailImage: { width: '100%', height: '100%' },
-  zoomImage: { width: '100%', aspectRatio: 1 },
 });

@@ -18,6 +18,7 @@ import { colors, spacing } from '@/shared/theme';
 import type { Inventory, Product } from '../models/product.schema';
 import type { ReviewSummary } from '../models/review.schema';
 import { getDefaultVariant, getVariantPrice, isInventoryAvailable } from '../utils/product-pricing';
+import { StockAlertForm } from './stock-alert-form';
 
 function availabilityBadge(inventory: Inventory) {
   if (!isInventoryAvailable(inventory)) return <Badge label="Indisponível" tone="neutral" />;
@@ -132,6 +133,14 @@ export function ProductPurchasePanel({
           onPress={() => buy(false)}
           testID="add-to-cart"
         />
+        {!isAvailable ? (
+          // Keyed by variant: switching flavor starts a fresh request.
+          <StockAlertForm
+            key={variantId ?? product.id}
+            productId={product.id}
+            variantId={variantId}
+          />
+        ) : null}
         <View style={styles.favorite}>
           <FavoriteButton productId={product.id} productName={product.name} />
           <AppText variant="small">Favoritar</AppText>

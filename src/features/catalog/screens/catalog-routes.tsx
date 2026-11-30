@@ -1,6 +1,7 @@
 import { useLocalSearchParams } from 'expo-router';
 
 import { useBrands, useCategoryTree } from '@/features/catalog/hooks/use-catalog';
+import { SearchFallbackShelf } from '@/features/search/components/search-fallback-shelf';
 import { StoreScreen } from '@/features/store/components/store-screen';
 import { Seo } from '@/shared/components/seo';
 import { EmptyState, ErrorState, LoadingIndicator } from '@/shared/components/state-views';
@@ -57,6 +58,7 @@ export function SearchScreen() {
       breadcrumb={[home, { label: 'Busca' }]}
       scope={term ? { search: term } : {}}
       emptyMessage="Tente outros termos ou navegue pelas categorias."
+      emptyContent={term ? <SearchFallbackShelf /> : null}
       noIndex
     />
   );

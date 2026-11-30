@@ -73,7 +73,9 @@ export function TextField({
 }
 
 const styles = StyleSheet.create({
-  container: { gap: spacing.xs, flexGrow: 1, flexBasis: 0, minWidth: 140 },
+  // Grows to share a row with sibling fields. The basis must stay "auto": with 0, a field in a
+  // column (the usual form layout) collapses to the label height and the inputs overlap.
+  container: { gap: spacing.xs, flexGrow: 1, flexBasis: 'auto', minWidth: 140 },
   input: {
     minHeight: layout.minTouchTarget,
     borderWidth: 1,

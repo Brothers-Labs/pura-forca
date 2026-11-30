@@ -1,7 +1,7 @@
 [
   {
     "id": "review_001",
-    "productId": "prd_007",
+    "productId": "prd_009",
     "authorName": "Avaliação demonstrativa",
     "rating": 5,
     "title": "Exemplo de avaliação",
@@ -13,7 +13,7 @@
   },
   {
     "id": "review_002",
-    "productId": "prd_007",
+    "productId": "prd_009",
     "authorName": "Avaliação demonstrativa",
     "rating": 4,
     "title": "Exemplo de avaliação",

@@ -82,6 +82,7 @@ export function IdentificationStep({
           label="CPF"
           isRequired
           keyboardType="number-pad"
+          inputMode="numeric"
           formatValue={formatCpf}
           helperText="Necessário para emissão da nota fiscal."
           testID="checkout-cpf"

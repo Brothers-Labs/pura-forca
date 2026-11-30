@@ -54,15 +54,17 @@ Estados de foco, hover e pressionado usam `useInteractionState` e mudam apenas c
 ## Como substituir imagens de produtos
 
 As imagens são referenciadas pelo campo `images[].url` dos produtos (ex.:
-`products/dux/whey-protein-concentrado-dux-900g.webp`). O `AssetResolver` resolve na ordem:
+`products/essential-nutrition/crealift-creatina-creapure-300g-1.webp`). O `AssetResolver` resolve na
+ordem:
 
 1. URL absoluta (`https://…`) → carregada remotamente;
-2. arquivo local registrado em `src/shared/assets/asset-manifest.ts`;
+2. arquivo local registrado em `src/shared/assets/asset-manifest.ts` (fotos de produtos em
+   `product-asset-manifest.ts`);
 3. `EXPO_PUBLIC_ASSETS_BASE_URL` + caminho relativo (CDN/Storage);
 4. nenhum → placeholder neutro "Imagem em breve".
 
-Para fotos locais: salve em `assets/products/<marca>/<slug>.webp` e registre a chave no
-`asset-manifest.ts`. Para CDN: defina `EXPO_PUBLIC_ASSETS_BASE_URL`. Nenhum componente muda.
+Para fotos locais: salve em `assets/products/<marca>/<slug>-<posição>.webp` e registre a chave no
+`product-asset-manifest.ts`. Para CDN: defina `EXPO_PUBLIC_ASSETS_BASE_URL`. Nenhum componente muda.
 Use WebP (qualidade 80–90, ~1000 px no maior lado).
 
 ## Como configurar banners

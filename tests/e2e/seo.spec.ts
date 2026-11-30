@@ -3,7 +3,7 @@ import { expect, test, type APIRequestContext, type Page } from '@playwright/tes
 import products from '../../src/mocks/data/products.json';
 import { byTestId, gotoApp } from './helpers';
 
-const PRODUCT_SLUG = 'creatina-max-titanium-300g';
+const PRODUCT_SLUG = 'crealift-creatina-creapure-300g';
 const HYDRATION_ERROR_PATTERN = /hydrat|#418|#423|#425|did not match/i;
 
 interface JsonLdNode {
@@ -55,7 +55,7 @@ test.describe('SEO do HTML pré-renderizado', () => {
     expect(html).toContain(`R$ ${expectedPrice.replace('.', ',')}`);
     expect(readTag(html, /<title>(.*?)<\/title>/)).toBe(product.seo.title);
     expect(html).toMatch(
-      /<link rel="canonical" href="https?:\/\/[^"]+\/produto\/creatina-max-titanium-300g"/,
+      /<link rel="canonical" href="https?:\/\/[^"]+\/produto\/crealift-creatina-creapure-300g"/,
     );
     expect(html).toContain('<meta name="twitter:card"');
 
@@ -131,7 +131,7 @@ test.describe('hidratação das páginas pré-renderizadas', () => {
     '/',
     `/produto/${PRODUCT_SLUG}`,
     '/categorias/creatina',
-    '/marcas/growth-supplements',
+    '/marcas/essential-nutrition',
   ]) {
     test(`${path} hidrata sem divergência`, async ({ page }) => {
       const errors = trackHydrationErrors(page);
