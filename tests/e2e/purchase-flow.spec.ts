@@ -89,4 +89,31 @@ test.describe('fluxo de compra', () => {
     await openCart(page);
     await expect(byTestId(page, 'cart-item-crealift-creatina-creapure-300g')).toBeVisible();
   });
+
+  test('compra pelo WhatsApp abre a conversa com o pedido e pede o endereço', async ({ page }) => {
+    // Captures the link instead of leaving the site, so the test does not depend on wa.me.
+    await page.addInitScript(() => {
+      const openedUrls: string[] = [];
+      Object.assign(window, { __openedUrls: openedUrls });
+      window.open = (url) => {
+        openedUrls.push(String(url));
+        return null;
+      };
+    });
+    await addProductToCart(page, 'crealift-creatina-creapure-300g');
+    await openCart(page);
+
+    await expect(page.getByText('Desconto exclusivo para pedidos feitos pelo WhatsApp')).toBeVisible();
+    await byTestId(page, 'whatsapp-order-whatsapp_sales_main').click();
+
+    const openedUrl = await page.waitForFunction(() => {
+      const urls = (window as unknown as { __openedUrls: string[] }).__openedUrls;
+      return urls[0] ?? null;
+    });
+    const url = new URL(String(await openedUrl.jsonValue()));
+    expect(`${url.origin}${url.pathname}`).toBe('https://wa.me/5547999658995');
+    const message = url.searchParams.get('text') ?? '';
+    expect(message).toContain('Crealift');
+    expect(message).toContain('*Endereço de entrega*');
+  });
 });

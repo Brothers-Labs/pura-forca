@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { moneyInCentsSchema } from '@/shared/models/common.schema';
+import { onlyDigits } from '@/shared/utils/document';
 
 export const topBarIconSchema = z.enum(['original', 'delivery', 'installments']);
 export type TopBarIcon = z.infer<typeof topBarIconSchema>;
@@ -40,8 +41,44 @@ export const storeSettingsSchema = z.object({
   paymentBadges: z.array(z.string().min(1)),
   demoNotice: z.string().nullable(),
   newsletterEnabled: z.boolean(),
+  /**
+   * Ordering through WhatsApp. Highlights are commercial claims, so they come from the admin;
+   * null hides the line instead of promising a condition the store did not define.
+   */
+  whatsAppOrder: z.object({
+    enabled: z.boolean(),
+    highlights: z.object({
+      discount: z.string().min(1).nullable(),
+      delivery: z.string().min(1).nullable(),
+      specialConditions: z.string().min(1).nullable(),
+    }),
+  }),
 });
 export type StoreSettings = z.infer<typeof storeSettingsSchema>;
+export type WhatsAppOrderSettings = StoreSettings['whatsAppOrder'];
+
+/**
+ * International number in the format wa.me expects: country code + area code + subscriber,
+ * digits only (e.g. 5547999658995). Formatting typed by the admin is stripped before checking.
+ */
+export const whatsAppPhoneNumberSchema = z
+  .string()
+  .transform(onlyDigits)
+  .pipe(
+    z
+      .string()
+      .regex(/^[1-9]\d{11,14}$/, 'Informe o número com DDI e DDD, por exemplo 55 47 99965-8995.'),
+  );
+
+/** A sales number customers can send their order to. Several can be active at once. */
+export const whatsAppChannelSchema = z.object({
+  id: z.string().min(1),
+  label: z.string().trim().min(1).max(60),
+  phoneNumber: whatsAppPhoneNumberSchema,
+  active: z.boolean(),
+  position: z.number().int().min(1),
+});
+export type WhatsAppChannel = z.infer<typeof whatsAppChannelSchema>;
 
 export const navigationLinkSchema = z.object({
   id: z.string().min(1),

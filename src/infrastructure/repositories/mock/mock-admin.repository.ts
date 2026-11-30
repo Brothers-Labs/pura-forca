@@ -92,6 +92,7 @@ const resettableCollections: readonly MockCollectionName[] = [
   'accounts',
   'addresses',
   'storeSettings',
+  'whatsAppChannels',
   'checkoutIdempotency',
 ];
 
@@ -119,6 +120,7 @@ export class MockAdminRepository implements AdminRepository {
       coupons: create('coupons'),
       promotions: create('promotions'),
       partners: create('partners'),
+      whatsAppChannels: create('whatsAppChannels'),
     };
   }
 

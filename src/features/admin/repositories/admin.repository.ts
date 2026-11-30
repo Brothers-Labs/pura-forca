@@ -10,7 +10,7 @@ import type {
 } from '@/features/partners/models/partner.schema';
 import type { ProductRecord } from '@/features/products/models/product.schema';
 import type { Promotion } from '@/features/products/models/promotion.schema';
-import type { StoreSettings } from '@/features/store/models/store-settings.schema';
+import type { StoreSettings, WhatsAppChannel } from '@/features/store/models/store-settings.schema';
 
 /** CRUD contract shared by every administrative resource (/admin/<resource>). */
 export interface AdminCollectionRepository<TEntity extends { readonly id: string }> {
@@ -30,6 +30,7 @@ export interface AdminEntityMap {
   readonly coupons: Coupon;
   readonly promotions: Promotion;
   readonly partners: Partner;
+  readonly whatsAppChannels: WhatsAppChannel;
 }
 
 export type AdminResource = keyof AdminEntityMap;

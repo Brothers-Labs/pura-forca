@@ -34,5 +34,13 @@
   },
   "paymentBadges": ["Visa", "Mastercard", "Elo", "American Express", "Pix", "Boleto"],
   "demoNotice": "Ambiente demonstrativo: preços, condições e estoques são fictícios e nenhum pagamento real é processado.",
-  "newsletterEnabled": true
+  "newsletterEnabled": true,
+  "whatsAppOrder": {
+    "enabled": true,
+    "highlights": {
+      "discount": "Desconto exclusivo para pedidos feitos pelo WhatsApp",
+      "delivery": "Facilidade na entrega: combine com a equipe a melhor forma de receber",
+      "specialConditions": "Condições especiais de pagamento para o seu pedido"
+    }
+  }
 }

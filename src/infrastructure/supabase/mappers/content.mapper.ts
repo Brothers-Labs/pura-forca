@@ -13,8 +13,10 @@ import {
   faqItemSchema,
   navigationSchema,
   storeSettingsSchema,
+  whatsAppChannelSchema,
   type InstitutionalPage,
   type StoreSettings,
+  type WhatsAppChannel,
 } from '@/features/store/models/store-settings.schema';
 import type { Json, Tables } from '@/shared/types/database.types';
 
@@ -40,6 +42,7 @@ export const storeSettingKeys = {
   paymentBadges: 'payment_badges',
   demoNotice: 'demo_notice',
   newsletterEnabled: 'newsletter_enabled',
+  whatsAppOrder: 'whatsapp_order',
   navigation: 'navigation',
   faq: 'faq',
   benefits: 'home_benefits',
@@ -146,6 +149,10 @@ export function toStoreSettings(settings: SettingsMap): StoreSettings {
       storeFields.newsletterEnabled,
       false,
     ),
+    whatsAppOrder: readOptionalSetting(settings, keys.whatsAppOrder, storeFields.whatsAppOrder, {
+      enabled: false,
+      highlights: { discount: null, delivery: null, specialConditions: null },
+    }),
   };
 }
 
@@ -247,6 +254,18 @@ export function toHomeSection(row: Tables<'home_sections'>): HomeSection | null 
     description: settings.description ?? row.subtitle ?? undefined,
     buttonLabel: settings.buttonLabel,
     href: settings.href,
+  });
+  return parsed.success ? parsed.data : null;
+}
+
+/** Rows are guarded by CHECK constraints; a row that still fails is skipped, never shown broken. */
+export function toWhatsAppChannel(row: Tables<'whatsapp_channels'>): WhatsAppChannel | null {
+  const parsed = whatsAppChannelSchema.safeParse({
+    id: row.id,
+    label: row.label,
+    phoneNumber: row.phone_number,
+    active: row.active,
+    position: Math.max(1, row.position),
   });
   return parsed.success ? parsed.data : null;
 }

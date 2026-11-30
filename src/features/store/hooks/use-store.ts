@@ -29,6 +29,12 @@ export const storeQueries = {
       queryKey: queryKeys.institutionalPage(slug),
       queryFn: () => store.getInstitutionalPage(slug),
     }),
+  whatsAppChannels: (store: StoreService) =>
+    queryOptions({
+      queryKey: queryKeys.whatsAppChannels,
+      queryFn: () => store.listWhatsAppChannels(),
+      staleTime: SETTINGS_STALE_TIME_IN_MS,
+    }),
 };
 
 export function useStoreSettings() {
@@ -60,6 +66,11 @@ export function useFaq() {
 export function useInstitutionalPage(slug: string) {
   const { store } = useDependencies();
   return useQuery(storeQueries.institutionalPage(store, slug));
+}
+
+export function useWhatsAppChannels() {
+  const { store } = useDependencies();
+  return useQuery(storeQueries.whatsAppChannels(store));
 }
 
 export function useNewsletterSubscription() {

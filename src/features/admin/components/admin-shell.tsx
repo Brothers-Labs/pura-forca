@@ -28,6 +28,7 @@ const adminLinks: readonly { href: Href; label: string }[] = [
   { href: '/admin/banners', label: 'Banners' },
   { href: '/admin/home', label: 'Seções da Home' },
   { href: '/admin/beneficios', label: 'Benefícios' },
+  { href: '/admin/whatsapp', label: 'WhatsApp' },
   { href: '/admin/configuracoes', label: 'Configurações' },
 ];
 

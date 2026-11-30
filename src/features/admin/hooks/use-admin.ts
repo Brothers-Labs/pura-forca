@@ -25,6 +25,7 @@ function invalidateStorefront(queryClient: QueryClient) {
       queryKeys.categories,
       queryKeys.brands,
       queryKeys.storeSettings,
+      queryKeys.whatsAppChannels,
     ].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
   );
 }

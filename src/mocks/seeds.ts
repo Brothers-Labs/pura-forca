@@ -30,6 +30,7 @@ import {
   navigationSchema,
   newsletterSubscriptionSchema,
   storeSettingsSchema,
+  whatsAppChannelSchema,
 } from '@/features/store/models/store-settings.schema';
 
 import addressesSeed from './data/addresses.json';
@@ -55,6 +56,7 @@ import promotionsSeed from './data/promotions.json';
 import reviewsSeed from './data/reviews.json';
 import shippingOptionsSeed from './data/shipping-options.json';
 import storeSettingsSeed from './data/store-settings.json';
+import whatsAppChannelsSeed from './data/whatsapp-channels.json';
 
 /** Mock-only account record: a customer plus a demo password digest. */
 export const mockAccountSchema = customerSchema.extend({
@@ -101,6 +103,7 @@ export const mockCollectionSchemas = {
   checkoutIdempotency: z.array(z.object({ key: z.string(), orderId: z.string() })),
   storeSettings: storeSettingsSchema,
   navigation: navigationSchema,
+  whatsAppChannels: z.array(whatsAppChannelSchema),
 } as const;
 
 export type MockCollections = {
@@ -138,6 +141,7 @@ const rawSeeds: Readonly<Record<MockCollectionName, unknown>> = {
   checkoutIdempotency: [],
   storeSettings: storeSettingsSeed,
   navigation: navigationSeed,
+  whatsAppChannels: whatsAppChannelsSeed,
 };
 
 export function parseCollection<Name extends MockCollectionName>(

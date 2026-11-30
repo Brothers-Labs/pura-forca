@@ -6,6 +6,7 @@ import {
   toNavigation,
   toSettingsMap,
   toStoreSettings,
+  toWhatsAppChannel,
 } from './content.mapper';
 
 const timestamp = '2026-11-26T12:00:00+00:00';
@@ -64,6 +65,20 @@ describe('toStoreSettings', () => {
     expect(settings.topBarMessages).toEqual([]);
     expect(settings.pixDiscountPercentage).toBe(0);
     expect(settings.newsletterEnabled).toBe(false);
+    expect(settings.whatsAppOrder).toEqual({
+      enabled: false,
+      highlights: { discount: null, delivery: null, specialConditions: null },
+    });
+  });
+
+  it('maps the WhatsApp order key', () => {
+    const whatsAppOrder = {
+      enabled: true,
+      highlights: { discount: 'Desconto exclusivo', delivery: null, specialConditions: 'Condições especiais' },
+    };
+    const rows = [...remoteSettings, setting('whatsapp_order', whatsAppOrder)];
+
+    expect(toStoreSettings(toSettingsMap(rows)).whatsAppOrder).toEqual(whatsAppOrder);
   });
 
   it('ignores rows that are not public', () => {
@@ -81,6 +96,32 @@ describe('toStoreSettings', () => {
     expect(() => toStoreSettings(toSettingsMap(rows))).toThrow(
       new MissingStoreSettingError('pix_discount_percentage'),
     );
+  });
+});
+
+describe('toWhatsAppChannel', () => {
+  const row: Tables<'whatsapp_channels'> = {
+    id: 'channel-1',
+    label: 'Equipe de vendas',
+    phone_number: '5547999658995',
+    active: true,
+    position: 1,
+    created_at: timestamp,
+    updated_at: timestamp,
+  };
+
+  it('maps a database row to the domain channel', () => {
+    expect(toWhatsAppChannel(row)).toEqual({
+      id: 'channel-1',
+      label: 'Equipe de vendas',
+      phoneNumber: '5547999658995',
+      active: true,
+      position: 1,
+    });
+  });
+
+  it('skips a row with an invalid phone number', () => {
+    expect(toWhatsAppChannel({ ...row, phone_number: '99965-8995' })).toBeNull();
   });
 });
 
