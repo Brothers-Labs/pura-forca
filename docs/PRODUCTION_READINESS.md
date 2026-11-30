@@ -23,9 +23,11 @@ Proteções já ativas:
 | --- | --- | --- |
 | Checkout sem backend no modo Supabase | P0 | Edge Functions de carrinho, cupom, frete, checkout e webhook do Asaas |
 | Listagem de produtos falha para visitantes | P0 | Aplicar a migration `20261126010000` |
-| Catálogo vazio | P0 | Cadastro de produtos reais pelo cliente |
+| Catálogo vazio no Supabase | P0 | Importar o catálogo Essential Nutrition do Mock Mode (`src/mocks/data`) com autorização |
 | Pedido de visitante incompatível com o banco | P1 | Decidir: login obrigatório ou cliente convidado no servidor |
-| Fotos oficiais ausentes (placeholders) | P1 | Receber as fotos e registrar em `asset-manifest.ts` ou CDN |
+| Fotos dos produtos só no bundle do app | P1 | Publicar `assets/products` no Storage/CDN e configurar `EXPO_PUBLIC_ASSETS_BASE_URL` |
+| Preços, estoque e dimensões do catálogo não validados | P1 | Pura Força aprovar preços, informar estoque e medir as embalagens |
+| Uso de fotos e textos da Essential Nutrition | P1 | Confirmar a autorização de uso do material da marca como revendedor |
 | CI do GitHub sem minutos | P2 | Cota mensal; validar localmente com `npm run check` e `npm run test:e2e` |
 | Sem CSP | P2 | Definir após fixar os domínios externos |
 

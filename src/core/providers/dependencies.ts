@@ -46,10 +46,15 @@ import {
   type PaymentService,
 } from '@/features/payments/services/payment.service';
 import type { ProductRepository } from '@/features/products/repositories/product.repository';
+import type { StockAlertRepository } from '@/features/products/repositories/stock-alert.repository';
 import {
   createProductService,
   type ProductService,
 } from '@/features/products/services/product.service';
+import {
+  createStockAlertService,
+  type StockAlertService,
+} from '@/features/products/services/stock-alert.service';
 import {
   createShippingService,
   type ShippingService,
@@ -81,6 +86,7 @@ import {
   HttpCatalogRepository,
   HttpHomeRepository,
   HttpProductRepository,
+  HttpStockAlertRepository,
   HttpStoreRepository,
 } from '@/infrastructure/repositories/http/http-storefront.repositories';
 import { MockAdminRepository } from '@/infrastructure/repositories/mock/mock-admin.repository';
@@ -98,6 +104,7 @@ import {
   createMockRuntime,
   type MockRuntime,
 } from '@/infrastructure/repositories/mock/mock-runtime';
+import { MockStockAlertRepository } from '@/infrastructure/repositories/mock/mock-stock-alert.repository';
 import { MockStoreRepository } from '@/infrastructure/repositories/mock/mock-store.repository';
 import {
   SupabaseAccountReader,
@@ -132,6 +139,7 @@ export interface StorefrontServices {
 export interface Dependencies extends StorefrontServices {
   readonly isMockMode: boolean;
   readonly coupons: CouponService;
+  readonly stockAlerts: StockAlertService;
   readonly shipping: ShippingService;
   readonly payments: PaymentService;
   readonly checkout: CheckoutService;
@@ -151,6 +159,7 @@ interface RepositorySet {
   readonly catalog: CatalogRepository;
   readonly products: ProductRepository;
   readonly coupons: CouponRepository;
+  readonly stockAlerts: StockAlertRepository;
   readonly checkout: CheckoutRepository;
   readonly auth: AuthRepository;
   readonly customers: CustomerRepository;
@@ -255,6 +264,7 @@ export function createDependencies(env: AppEnvironment, storage: KeyValueStorage
   const httpRepositories = (): RepositorySet => ({
     ...createHttpStorefrontRepositories(http),
     coupons: new HttpCouponRepository(http),
+    stockAlerts: new HttpStockAlertRepository(http),
     checkout: new HttpCheckoutRepository(http),
     auth: new HttpAuthRepository(http),
     customers: new HttpCustomerRepository(http),
@@ -289,6 +299,7 @@ export function createDependencies(env: AppEnvironment, storage: KeyValueStorage
     ? {
         ...createMockStorefrontRepositories(mock),
         coupons: new MockCouponRepository(mock.database, mock.runtime, getCurrentUser),
+        stockAlerts: new MockStockAlertRepository(mock.database, mock.runtime),
         checkout: new MockCheckoutRepository(
           mock.database,
           mock.runtime,
@@ -320,6 +331,7 @@ export function createDependencies(env: AppEnvironment, storage: KeyValueStorage
     isMockMode,
     ...createStorefrontServicesFrom(repositories),
     coupons: createCouponService(repositories.coupons),
+    stockAlerts: createStockAlertService(repositories.stockAlerts),
     shipping: createShippingService(
       shippingProvider,
       mock

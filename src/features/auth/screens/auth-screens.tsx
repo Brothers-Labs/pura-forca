@@ -155,6 +155,7 @@ export function RegisterScreen() {
         name="phone"
         label="Telefone"
         keyboardType="phone-pad"
+        autoComplete="tel"
         formatValue={formatPhone}
       />
       <FormTextField
@@ -237,6 +238,7 @@ export function ForgotPasswordScreen() {
         label="E-mail"
         keyboardType="email-address"
         autoCapitalize="none"
+        autoComplete="email"
       />
       <FormError error={request.error} />
       {request.isSuccess ? (

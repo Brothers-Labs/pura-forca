@@ -1,6 +1,6 @@
 # Status do projeto — Pura Força
 
-Atualizado em 26/11/2026. Branch de homologação: `staging`.
+Atualizado em 30/11/2026. Branch de homologação: `staging`.
 
 ## Objetivo
 
@@ -44,12 +44,29 @@ Screen → Hook → Service → Repository (interface) → Mock, HTTP ou Supabas
 
 Detalhe por módulo e integração: [docs/BACKEND_IMPLEMENTATION_STATUS.md](docs/BACKEND_IMPLEMENTATION_STATUS.md).
 
+## Catálogo
+
+O Mock Mode usa o catálogo real da Essential Nutrition: 32 produtos (34 páginas da marca; as três gomas
+de creatina viraram um produto com variações de sabor), 8 categorias e 96 fotos em WebP. Nome,
+descrição, tabela nutricional, ingredientes, modo de uso, advertências e fotos vêm das páginas
+oficiais da marca, consultadas em 30/11/2026.
+
+Pendente de validação pela Pura Força:
+
+- **Preços**: preço cheio publicado pela marca, sem os descontos de campanha dela.
+- **Estoque**: fictício (30 unidades; Red Berry Whey e o sabor Laranja das gomas esgotados para testes).
+- **Peso e medidas para frete**: estimados pelo tipo e conteúdo da embalagem.
+- **Autorização** de uso das fotos e textos da marca. A procedência continua como não verificada
+  (`authenticity.verified: false`) e não se afirma parceria.
+- **Avaliações**: as dos clientes da marca não foram copiadas.
+
 ## Bloqueios (dependem de autorização ou decisão)
 
 1. Aplicar `supabase/migrations/20261126010000_storefront_public_access.sql` (sem ela a listagem de
    produtos falha para visitantes). Antes, `migration repair` do baseline.
 2. Aplicar o seed estrutural `supabase/seeds/store_settings_structure.sql`.
-3. Cadastrar o catálogo (o banco não tem categorias, marcas nem produtos).
+3. Cadastrar o catálogo no banco (ainda sem categorias, marcas e produtos). O catálogo real já existe no
+   Mock Mode; ver "Catálogo" abaixo.
 4. Configurar Site URL, Redirect URLs e template de recuperação no Supabase Auth.
 5. Decidir pedido de visitante: o banco exige `orders.customer_id`.
 6. Credenciais Asaas sandbox e de frete para as próximas etapas.
@@ -63,8 +80,8 @@ Detalhe por módulo e integração: [docs/BACKEND_IMPLEMENTATION_STATUS.md](docs
 - Política de leitura dos buckets públicos permite listar arquivos.
 - Sem Content-Security-Policy.
 - Sem testes de banco/RLS com usuários autenticados.
-- Fotos oficiais dos produtos ausentes (placeholders); sem elas o Product não tem `image` e o
-  Google não exibe resultado enriquecido.
+- Fotos dos produtos empacotadas no app (`assets/products`), ainda fora de CDN; sem CDN o Product
+  não tem `image` e o Google não exibe resultado enriquecido.
 - Deploy Hook da Vercel acionado por webhook do Supabase ainda não configurado: páginas de produto
   só se atualizam a cada deploy ([docs/SEO.md](docs/SEO.md)).
 - `gtin` e fim de promoção (`priceValidUntil`) fora do contrato da vitrine.

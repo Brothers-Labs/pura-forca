@@ -10,6 +10,7 @@ import type {
   ProductSort,
 } from '../models/product.schema';
 import { isProductOnSale } from './product-pricing';
+import { expandSearchTerms } from './search-synonyms';
 
 export const DEFAULT_PAGE_SIZE = 20;
 
@@ -29,12 +30,14 @@ export function getFormatLabel(format: ProductFormat): string {
 
 type ProductPredicate = (product: Product) => boolean;
 
+/** Every term must match, either literally or through one of its synonyms. */
 function matchesSearch(product: Product, search: string): boolean {
-  const terms = normalizeForSearch(search).split(/\s+/).filter(Boolean);
   const searchableText = normalizeForSearch(
     [product.name, product.brandName, product.categoryName, product.sku, ...product.tags].join(' '),
   );
-  return terms.every((term) => searchableText.includes(term));
+  return expandSearchTerms(search).every((alternatives) =>
+    alternatives.some((term) => searchableText.includes(term)),
+  );
 }
 
 function matchesAny(

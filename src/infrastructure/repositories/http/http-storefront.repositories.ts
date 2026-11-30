@@ -12,7 +12,9 @@ import { bannerSchema, benefitSchema, homeSectionSchema } from '@/features/home/
 import type { HomeRepository } from '@/features/home/repositories/home.repository';
 import { productSchema, type ProductQuery } from '@/features/products/models/product.schema';
 import { reviewSchema } from '@/features/products/models/review.schema';
+import type { StockAlertRequest } from '@/features/products/models/stock-alert.schema';
 import type { ProductRepository } from '@/features/products/repositories/product.repository';
+import type { StockAlertRepository } from '@/features/products/repositories/stock-alert.repository';
 import {
   faqItemSchema,
   institutionalPageSchema,
@@ -180,6 +182,18 @@ export class HttpStoreRepository implements StoreRepository {
     await this.http.request('/newsletter/subscriptions', {
       method: 'POST',
       body: { email, consent: true },
+      schema: z.unknown(),
+    });
+  }
+}
+
+export class HttpStockAlertRepository implements StockAlertRepository {
+  constructor(private readonly http: HttpClient) {}
+
+  async subscribe(request: StockAlertRequest) {
+    await this.http.request('/stock-alerts', {
+      method: 'POST',
+      body: request,
       schema: z.unknown(),
     });
   }

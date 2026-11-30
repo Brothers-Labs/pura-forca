@@ -1,9 +1,10 @@
-import { keepPreviousData, queryOptions, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, queryOptions, useMutation, useQuery } from '@tanstack/react-query';
 
 import { queryKeys } from '@/core/api/query-keys';
 import { useDependencies } from '@/core/providers/dependencies-context';
 
 import type { ProductQuery } from '../models/product.schema';
+import type { StockAlertRequestInput } from '../models/stock-alert.schema';
 import type { ProductService } from '../services/product.service';
 
 /** Shared by the hooks and the build-time prefetch so both address the same cache entries. */
@@ -57,5 +58,12 @@ export function useProductReviews(productId: string | undefined) {
   return useQuery({
     ...productQueries.reviews(products, productId ?? ''),
     enabled: Boolean(productId),
+  });
+}
+
+export function useStockAlertSubscription() {
+  const { stockAlerts } = useDependencies();
+  return useMutation({
+    mutationFn: (request: StockAlertRequestInput) => stockAlerts.subscribe(request),
   });
 }

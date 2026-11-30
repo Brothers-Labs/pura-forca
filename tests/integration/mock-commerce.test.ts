@@ -51,7 +51,7 @@ function buildCheckoutRequest(overrides: Partial<CheckoutRequestInput> = {}): Ch
       state: 'SP',
     },
     shippingOptionId: 'shipping_standard',
-    items: [{ productId: 'prd_007', variantId: null, quantity: 2 }],
+    items: [{ productId: 'prd_001', variantId: null, quantity: 2 }],
     couponCode: null,
     payment: { method: 'pix', installments: 1, card: null },
     partnerReferral: null,
@@ -88,9 +88,11 @@ describe('mock commerce flows', () => {
   });
 
   it('loads product details with variants and related products', async () => {
-    const product = await dependencies.products.getBySlug('whey-protein-concentrado-dux-900g');
+    const product = await dependencies.products.getBySlug(
+      'creatine-action-gummy-creatina-em-gomas-60-unidades',
+    );
     expect(product.variants.length).toBeGreaterThan(0);
-    expect(product.brandName).toBe('DUX Nutrition');
+    expect(product.brandName).toBe('Essential Nutrition');
     const related = await dependencies.products.listRelated(product.id);
     expect(related.some((item) => item.id === product.id)).toBe(false);
     await expect(dependencies.products.getBySlug('inexistente')).rejects.toMatchObject({
@@ -99,7 +101,7 @@ describe('mock commerce flows', () => {
   });
 
   it('validates coupons against the cart', async () => {
-    const creatine = await dependencies.products.getBySlug('creatina-max-titanium-300g');
+    const creatine = await dependencies.products.getBySlug('crealift-creatina-creapure-300g');
     const valid = await dependencies.coupons.validate('creatina20', [toCartItem(creatine, 1)]);
     expect(valid).toMatchObject({ valid: true, discountInCents: 2000 });
 
@@ -112,7 +114,7 @@ describe('mock commerce flows', () => {
 
   it('quotes shipping with free shipping above the store threshold', async () => {
     const small = await dependencies.shipping.quote('01310100', [
-      { productId: 'prd_007', variantId: null, quantity: 1 },
+      { productId: 'prd_017', variantId: null, quantity: 1 },
     ]);
     expect(small.options.length).toBeGreaterThan(0);
     expect(small.options.some((option) => option.isFreeShipping)).toBe(false);
@@ -124,13 +126,13 @@ describe('mock commerce flows', () => {
 
     await expect(
       dependencies.shipping.quote(mockScenarios.shippingUnavailablePostalCode, [
-        { productId: 'prd_007', variantId: null, quantity: 1 },
+        { productId: 'prd_017', variantId: null, quantity: 1 },
       ]),
     ).rejects.toMatchObject({ code: 'SHIPPING_UNAVAILABLE' });
   });
 
   it('creates an order, recomputes totals and decrements stock', async () => {
-    const before = await dependencies.products.getBySlug('creatina-max-titanium-300g');
+    const before = await dependencies.products.getBySlug('crealift-creatina-creapure-300g');
     const order = await dependencies.checkout.confirm(
       buildCheckoutRequest({ couponCode: 'CREATINA20' }),
     );
@@ -141,12 +143,12 @@ describe('mock commerce flows', () => {
     expect(order.totals.discountInCents).toBe(2000);
     expect(order.totals.paymentDiscountInCents).toBeGreaterThan(0);
 
-    const after = await dependencies.products.getBySlug('creatina-max-titanium-300g');
+    const after = await dependencies.products.getBySlug('crealift-creatina-creapure-300g');
     expect(after.inventory.availableQuantity).toBe(before.inventory.availableQuantity - 2);
   });
 
   it('ignores prices, discounts and totals injected by the client', async () => {
-    const product = await dependencies.products.getBySlug('creatina-max-titanium-300g');
+    const product = await dependencies.products.getBySlug('crealift-creatina-creapure-300g');
     const tamperedItem = {
       productId: product.id,
       variantId: null,
@@ -170,7 +172,7 @@ describe('mock commerce flows', () => {
     await expect(
       dependencies.checkout.confirm(
         buildCheckoutRequest({
-          items: [{ productId: 'prd_007', variantId: null, quantity: 100000 }],
+          items: [{ productId: 'prd_001', variantId: null, quantity: 100000 }],
         }),
       ),
     ).rejects.toMatchObject({ code: 'INSUFFICIENT_STOCK' });
@@ -227,7 +229,7 @@ describe('mock commerce flows', () => {
   it('refuses unavailable products and stale shipping options', async () => {
     await expect(
       dependencies.checkout.confirm(
-        buildCheckoutRequest({ items: [{ productId: 'prd_019', variantId: null, quantity: 1 }] }),
+        buildCheckoutRequest({ items: [{ productId: 'prd_014', variantId: null, quantity: 1 }] }),
       ),
     ).rejects.toMatchObject({ code: 'INSUFFICIENT_STOCK' });
 
@@ -296,17 +298,17 @@ describe('mock commerce flows', () => {
       password: DEMO_PASSWORD,
     });
     const products = await dependencies.admin.list('products');
-    const target = products.find((product) => product.id === 'prd_007');
-    if (!target) throw new Error('Seed product prd_007 missing');
+    const target = products.find((product) => product.id === 'prd_001');
+    if (!target) throw new Error('Seed product prd_001 missing');
 
     await dependencies.admin.save('products', {
       ...target,
-      name: 'Creatina Max Titanium 300g (editada)',
-      pricing: { ...target.pricing, priceInCents: 8990 },
+      name: 'Crealift Creatina Creapure 300g (editada)',
+      pricing: { ...target.pricing, priceInCents: 29990 },
     });
     const storefront = await dependencies.products.getBySlug(target.slug);
-    expect(storefront.name).toBe('Creatina Max Titanium 300g (editada)');
-    expect(storefront.pricing.priceInCents).toBe(8990);
+    expect(storefront.name).toBe('Crealift Creatina Creapure 300g (editada)');
+    expect(storefront.pricing.priceInCents).toBe(29990);
 
     await expect(
       dependencies.admin.save('products', {
