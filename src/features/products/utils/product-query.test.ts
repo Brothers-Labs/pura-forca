@@ -56,7 +56,17 @@ describe('queryProducts', () => {
   });
 
   it('searches ignoring accents and case', () => {
-    expect(ids(queryProducts(products, { search: 'PROTEINA' }, categories))).toEqual(['p2']);
+    expect(ids(queryProducts(products, { search: 'MONOHIDRATADA' }, categories))).toEqual(['p2']);
+    expect(ids(queryProducts(products, { search: 'proteína' }, categories))).toContain('p2');
+  });
+
+  it('matches synonyms, but still requires every term', () => {
+    expect(ids(queryProducts(products, { search: 'proteina' }, categories)).sort()).toEqual([
+      'p1',
+      'p2',
+    ]);
+    expect(ids(queryProducts(products, { search: 'creatine' }, categories))).toEqual(['p2']);
+    expect(ids(queryProducts(products, { search: 'protein dux' }, categories))).toEqual(['p1']);
   });
 
   it('filters by category slug, sale and availability', () => {

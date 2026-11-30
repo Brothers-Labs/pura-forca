@@ -36,6 +36,8 @@ export interface CatalogScreenProps {
   /** Fixed constraints for this listing (category, brand, search term, offers). */
   readonly scope: Partial<ProductQuery>;
   readonly emptyMessage?: string;
+  /** Shown under the empty state, e.g. other products so the shopper is not left stranded. */
+  readonly emptyContent?: React.ReactNode;
   /** Internal search results must stay out of the index (endless, thin URL variations). */
   readonly noIndex?: boolean;
 }
@@ -49,6 +51,7 @@ export function CatalogScreen({
   breadcrumb,
   scope,
   emptyMessage = 'Nenhum produto encontrado com os filtros selecionados.',
+  emptyContent = null,
   noIndex = false,
 }: CatalogScreenProps) {
   const { isDesktop } = useBreakpoint();
@@ -118,15 +121,18 @@ export function CatalogScreen({
             <ProductGrid products={data?.data ?? []} isLoading={isPending} />
           ) : null}
           {data && data.data.length === 0 ? (
-            <EmptyState
-              title="Nenhum produto encontrado"
-              description={emptyMessage}
-              action={
-                activeFilters > 0 ? (
-                  <Button label="Limpar filtros" variant="secondary" onPress={clearFilters} />
-                ) : null
-              }
-            />
+            <View style={styles.empty}>
+              <EmptyState
+                title="Nenhum produto encontrado"
+                description={emptyMessage}
+                action={
+                  activeFilters > 0 ? (
+                    <Button label="Limpar filtros" variant="secondary" onPress={clearFilters} />
+                  ) : null
+                }
+              />
+              {emptyContent}
+            </View>
           ) : null}
           {data ? (
             <Pagination
@@ -164,4 +170,5 @@ const styles = StyleSheet.create({
   sidebar: { width: 250 },
   results: { flex: 1, minWidth: 0 },
   stale: { opacity: 0.6 },
+  empty: { gap: spacing.xl },
 });
