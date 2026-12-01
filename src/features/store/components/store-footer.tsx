@@ -138,7 +138,7 @@ export function StoreFooter() {
 }
 
 const styles = StyleSheet.create({
-  footer: { backgroundColor: colors.dark, marginTop: spacing.xxxl },
+  footer: { backgroundColor: colors.brandBackground, marginTop: spacing.xxxl },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xxl, paddingVertical: spacing.xxl },
   gridMobile: { gap: spacing.xl },
   brandColumn: { gap: spacing.md, minWidth: 240, flexBasis: 240 },
