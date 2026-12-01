@@ -6,5 +6,21 @@
     "country": "BR",
     "partnershipVerified": false,
     "active": true
+  },
+  {
+    "id": "manufacturer_nutra_gold",
+    "name": "Nutra Gold",
+    "website": "https://nutragold.com.br",
+    "country": "BR",
+    "partnershipVerified": false,
+    "active": true
+  },
+  {
+    "id": "manufacturer_true",
+    "name": "True",
+    "website": "https://vivatrue.com.br",
+    "country": "BR",
+    "partnershipVerified": false,
+    "active": true
   }
 ]

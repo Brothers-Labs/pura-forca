@@ -4778,5 +4778,1337 @@
     },
     "createdAt": "2026-11-30T12:00:00Z",
     "updatedAt": "2026-11-30T12:00:00Z"
+  },
+  {
+    "id": "prd_033",
+    "sku": "PF-NGD-01498",
+    "slug": "whey-duo-protein-acai-900g",
+    "name": "Whey DUO Protein Açaí 900g",
+    "shortDescription": "Whey protein concentrado (WPC) com colágeno hidrolisado: 23,2g de proteínas por porção de 40g, sem açúcares adicionados.",
+    "description": "DUO PROTEIN Nutra Gold, sabor Açaí. Suplemento alimentar de proteínas em pó que combina proteína concentrada do soro do leite (WPC) e colágeno hidrolisado.\nCada porção de 40g (1 dosador) fornece 23,2g de proteínas, sem açúcares adicionados e sem glúten. A embalagem de 900g rende cerca de 23 porções.",
+    "brandId": "brand_nutra_gold",
+    "manufacturerId": "manufacturer_nutra_gold",
+    "categoryId": "cat_whey_protein",
+    "subcategoryId": null,
+    "pricing": {
+      "currency": "BRL",
+      "priceInCents": 17990,
+      "compareAtPriceInCents": null
+    },
+    "inventory": {
+      "availableQuantity": 20,
+      "status": "in_stock"
+    },
+    "images": [
+      {
+        "id": "img_prd_033_1",
+        "url": "products/nutra-gold/whey-duo-protein-acai-900g-1.webp",
+        "alt": "Embalagem de Whey DUO Protein Açaí 900g",
+        "position": 1
+      }
+    ],
+    "dimensions": {
+      "weightInGrams": 1050,
+      "heightInCm": 19,
+      "widthInCm": 13,
+      "lengthInCm": 13
+    },
+    "specifications": {
+      "netWeight": "900g",
+      "format": "powder",
+      "flavor": "Açaí",
+      "servings": 23
+    },
+    "nutritionFacts": {
+      "servingSize": "40g (1 dosador)",
+      "servingsPerContainer": 23,
+      "items": [
+        {
+          "name": "Valor energético",
+          "amount": "147 kcal",
+          "dailyValuePercentage": 7
+        },
+        {
+          "name": "Carboidratos",
+          "amount": "7,6g",
+          "dailyValuePercentage": 3
+        },
+        {
+          "name": "Açúcares totais",
+          "amount": "7,1g",
+          "dailyValuePercentage": null
+        },
+        {
+          "name": "Açúcares adicionados",
+          "amount": "0g",
+          "dailyValuePercentage": 0
+        },
+        {
+          "name": "Proteínas",
+          "amount": "23,2g",
+          "dailyValuePercentage": 46
+        },
+        {
+          "name": "Gorduras totais",
+          "amount": "2,3g",
+          "dailyValuePercentage": 4
+        },
+        {
+          "name": "Gorduras saturadas",
+          "amount": "0,7g",
+          "dailyValuePercentage": 4
+        },
+        {
+          "name": "Gorduras trans",
+          "amount": "0g",
+          "dailyValuePercentage": 0
+        },
+        {
+          "name": "Fibra alimentar",
+          "amount": "1,4g",
+          "dailyValuePercentage": 6
+        },
+        {
+          "name": "Sódio",
+          "amount": "85mg",
+          "dailyValuePercentage": 4
+        }
+      ],
+      "source": "Porções por embalagem: cerca de 23. Fonte: tabela nutricional publicada pela Nutra Gold (consulta em 01/12/2026). Confira sempre o rótulo do produto recebido."
+    },
+    "labelContent": {
+      "ingredients": "Proteína concentrada do soro do leite (WPC), colágeno hidrolisado, açaí em pó, aromatizante idêntico ao natural, espessante goma guar, antiumectante dióxido de silício e edulcorante sucralose.\n\nALÉRGICOS: CONTÉM DERIVADOS DE LEITE. PODE CONTER SOJA. CONTÉM LACTOSE. NÃO CONTÉM GLÚTEN.",
+      "usage": "Misturar 40g (1 dosador) do produto em 200ml da sua bebida preferida. Ingerir 1 porção (40g) ao dia, antes ou após os treinos, ou conforme orientação de nutricionista ou médico.",
+      "warnings": "Produto indicado para pessoas com 19 anos ou mais.\nEste produto não é um medicamento.\nNão exceder a recomendação diária de consumo indicada na embalagem.\nMantenha fora do alcance de crianças.\nConservar bem fechado, em local fresco, seco e ao abrigo da luz. Após aberto, consumir preferencialmente em até 30 dias.\nAlimento notificado na Anvisa: 25351.185399/2026-88."
+    },
+    "authenticity": {
+      "verified": false,
+      "manufacturerUrl": "https://nutragold.com.br/products/whey-duo-protein-900-g-acai",
+      "originDescription": null,
+      "batchInformation": null
+    },
+    "flags": {
+      "featured": false,
+      "newRelease": true,
+      "bestSeller": false,
+      "active": true
+    },
+    "salesCount": 0,
+    "tags": ["whey protein", "nutra gold", "açaí", "colágeno"],
+    "seo": {
+      "title": "Whey DUO Protein Açaí 900g | Pura Força Suplementos",
+      "description": "Compre Whey DUO Protein Açaí 900g da Nutra Gold na Pura Força Suplementos. Whey protein concentrado (WPC) com colágeno hidrolisado: 23,2g de proteínas por…"
+    },
+    "createdAt": "2026-12-01T12:00:00Z",
+    "updatedAt": "2026-12-01T12:00:00Z"
+  },
+  {
+    "id": "prd_034",
+    "sku": "PF-NGD-01510",
+    "slug": "whey-duo-protein-chocolate-900g",
+    "name": "Whey DUO Protein Chocolate 900g",
+    "shortDescription": "Whey protein concentrado (WPC) com colágeno hidrolisado: 24,4g de proteínas por porção de 40g, sem açúcares adicionados.",
+    "description": "DUO PROTEIN Nutra Gold, sabor Chocolate. Suplemento alimentar de proteínas em pó que combina proteína concentrada do soro do leite (WPC) e colágeno hidrolisado.\nCada porção de 40g (1 dosador) fornece 24,4g de proteínas, sem açúcares adicionados e sem glúten. A embalagem de 900g rende cerca de 23 porções.",
+    "brandId": "brand_nutra_gold",
+    "manufacturerId": "manufacturer_nutra_gold",
+    "categoryId": "cat_whey_protein",
+    "subcategoryId": null,
+    "pricing": {
+      "currency": "BRL",
+      "priceInCents": 17990,
+      "compareAtPriceInCents": null
+    },
+    "inventory": {
+      "availableQuantity": 20,
+      "status": "in_stock"
+    },
+    "images": [
+      {
+        "id": "img_prd_034_1",
+        "url": "products/nutra-gold/whey-duo-protein-chocolate-900g-1.webp",
+        "alt": "Embalagem de Whey DUO Protein Chocolate 900g",
+        "position": 1
+      }
+    ],
+    "dimensions": {
+      "weightInGrams": 1050,
+      "heightInCm": 19,
+      "widthInCm": 13,
+      "lengthInCm": 13
+    },
+    "specifications": {
+      "netWeight": "900g",
+      "format": "powder",
+      "flavor": "Chocolate",
+      "servings": 23
+    },
+    "nutritionFacts": {
+      "servingSize": "40g (1 dosador)",
+      "servingsPerContainer": 23,
+      "items": [
+        {
+          "name": "Valor energético",
+          "amount": "145 kcal",
+          "dailyValuePercentage": 7
+        },
+        {
+          "name": "Carboidratos",
+          "amount": "9g",
+          "dailyValuePercentage": 3
+        },
+        {
+          "name": "Açúcares totais",
+          "amount": "8g",
+          "dailyValuePercentage": null
+        },
+        {
+          "name": "Açúcares adicionados",
+          "amount": "0g",
+          "dailyValuePercentage": 0
+        },
+        {
+          "name": "Proteínas",
+          "amount": "24,4g",
+          "dailyValuePercentage": 49
+        },
+        {
+          "name": "Gorduras totais",
+          "amount": "1g",
+          "dailyValuePercentage": 2
+        },
+        {
+          "name": "Gorduras saturadas",
+          "amount": "0,6g",
+          "dailyValuePercentage": 3
+        },
+        {
+          "name": "Gorduras trans",
+          "amount": "0g",
+          "dailyValuePercentage": 0
+        },
+        {
+          "name": "Fibra alimentar",
+          "amount": "1,3g",
+          "dailyValuePercentage": 5
+        },
+        {
+          "name": "Sódio",
+          "amount": "98mg",
+          "dailyValuePercentage": 5
+        }
+      ],
+      "source": "Porções por embalagem: cerca de 23. Fonte: tabela nutricional publicada pela Nutra Gold (consulta em 01/12/2026). Confira sempre o rótulo do produto recebido."
+    },
+    "labelContent": {
+      "ingredients": "Proteína concentrada do soro do leite (WPC), colágeno hidrolisado, cacau em pó, espessante goma guar, antiumectante dióxido de silício e edulcorante sucralose.\n\nALÉRGICOS: CONTÉM DERIVADOS DE LEITE. PODE CONTER SOJA. CONTÉM LACTOSE. NÃO CONTÉM GLÚTEN.",
+      "usage": "Misturar 40g (1 dosador) do produto em 200ml da sua bebida preferida. Ingerir 1 porção (40g) ao dia, antes ou após os treinos, ou conforme orientação de nutricionista ou médico.",
+      "warnings": "Produto indicado para pessoas com 19 anos ou mais.\nEste produto não é um medicamento.\nNão exceder a recomendação diária de consumo indicada na embalagem.\nMantenha fora do alcance de crianças.\nConservar bem fechado, em local fresco, seco e ao abrigo da luz. Após aberto, consumir preferencialmente em até 30 dias.\nAlimento notificado na Anvisa: 25351.185399/2026-88."
+    },
+    "authenticity": {
+      "verified": false,
+      "manufacturerUrl": "https://nutragold.com.br/products/whey-duo-protein-900-g-chocolate",
+      "originDescription": null,
+      "batchInformation": null
+    },
+    "flags": {
+      "featured": false,
+      "newRelease": true,
+      "bestSeller": false,
+      "active": true
+    },
+    "salesCount": 0,
+    "tags": ["whey protein", "nutra gold", "chocolate", "colágeno"],
+    "seo": {
+      "title": "Whey DUO Protein Chocolate 900g | Pura Força Suplementos",
+      "description": "Compre Whey DUO Protein Chocolate 900g da Nutra Gold na Pura Força Suplementos. Whey protein concentrado (WPC) com colágeno hidrolisado: 24,4g de proteínas…"
+    },
+    "createdAt": "2026-12-01T12:00:00Z",
+    "updatedAt": "2026-12-01T12:00:00Z"
+  },
+  {
+    "id": "prd_035",
+    "sku": "PF-NGD-01516",
+    "slug": "whey-duo-protein-banana-com-canela-900g",
+    "name": "Whey DUO Protein Banana com Canela 900g",
+    "shortDescription": "Whey protein concentrado (WPC) com colágeno hidrolisado: 24,6g de proteínas por porção de 40g, sem açúcares adicionados.",
+    "description": "DUO PROTEIN Nutra Gold, sabor Banana com Canela. Suplemento alimentar de proteínas em pó que combina proteína concentrada do soro do leite (WPC) e colágeno hidrolisado.\nCada porção de 40g (1 dosador) fornece 24,6g de proteínas, sem açúcares adicionados e sem glúten. A embalagem de 900g rende cerca de 23 porções.",
+    "brandId": "brand_nutra_gold",
+    "manufacturerId": "manufacturer_nutra_gold",
+    "categoryId": "cat_whey_protein",
+    "subcategoryId": null,
+    "pricing": {
+      "currency": "BRL",
+      "priceInCents": 17990,
+      "compareAtPriceInCents": null
+    },
+    "inventory": {
+      "availableQuantity": 20,
+      "status": "in_stock"
+    },
+    "images": [
+      {
+        "id": "img_prd_035_1",
+        "url": "products/nutra-gold/whey-duo-protein-banana-com-canela-900g-1.webp",
+        "alt": "Embalagem de Whey DUO Protein Banana com Canela 900g",
+        "position": 1
+      }
+    ],
+    "dimensions": {
+      "weightInGrams": 1050,
+      "heightInCm": 19,
+      "widthInCm": 13,
+      "lengthInCm": 13
+    },
+    "specifications": {
+      "netWeight": "900g",
+      "format": "powder",
+      "flavor": "Banana com Canela",
+      "servings": 23
+    },
+    "nutritionFacts": {
+      "servingSize": "40g (1 dosador)",
+      "servingsPerContainer": 23,
+      "items": [
+        {
+          "name": "Valor energético",
+          "amount": "141 kcal",
+          "dailyValuePercentage": 7
+        },
+        {
+          "name": "Carboidratos",
+          "amount": "9g",
+          "dailyValuePercentage": 3
+        },
+        {
+          "name": "Açúcares totais",
+          "amount": "8,7g",
+          "dailyValuePercentage": null
+        },
+        {
+          "name": "Açúcares adicionados",
+          "amount": "0g",
+          "dailyValuePercentage": 0
+        },
+        {
+          "name": "Proteínas",
+          "amount": "24,6g",
+          "dailyValuePercentage": 49
+        },
+        {
+          "name": "Gorduras totais",
+          "amount": "0,6g",
+          "dailyValuePercentage": 1
+        },
+        {
+          "name": "Gorduras saturadas",
+          "amount": "0,3g",
+          "dailyValuePercentage": 2
+        },
+        {
+          "name": "Gorduras trans",
+          "amount": "0g",
+          "dailyValuePercentage": 0
+        },
+        {
+          "name": "Fibra alimentar",
+          "amount": "0g",
+          "dailyValuePercentage": 0
+        },
+        {
+          "name": "Sódio",
+          "amount": "105mg",
+          "dailyValuePercentage": 5
+        }
+      ],
+      "source": "Porções por embalagem: cerca de 23. Fonte: tabela nutricional publicada pela Nutra Gold (consulta em 01/12/2026). Confira sempre o rótulo do produto recebido."
+    },
+    "labelContent": {
+      "ingredients": "Proteína concentrada do soro do leite (WPC), colágeno hidrolisado, aromatizante idêntico ao natural, espessante goma guar, antiumectante dióxido de silício e edulcorante sucralose.\n\nALÉRGICOS: CONTÉM DERIVADOS DE LEITE. PODE CONTER SOJA. CONTÉM LACTOSE. NÃO CONTÉM GLÚTEN.",
+      "usage": "Misturar 40g (1 dosador) do produto em 200ml da sua bebida preferida. Ingerir 1 porção (40g) ao dia, antes ou após os treinos, ou conforme orientação de nutricionista ou médico.",
+      "warnings": "Produto indicado para pessoas com 19 anos ou mais.\nEste produto não é um medicamento.\nNão exceder a recomendação diária de consumo indicada na embalagem.\nMantenha fora do alcance de crianças.\nConservar bem fechado, em local fresco, seco e ao abrigo da luz. Após aberto, consumir preferencialmente em até 30 dias.\nAlimento notificado na Anvisa: 25351.185399/2026-88."
+    },
+    "authenticity": {
+      "verified": false,
+      "manufacturerUrl": "https://nutragold.com.br/products/whey-duo-protein-900-g-banana-com-canela",
+      "originDescription": null,
+      "batchInformation": null
+    },
+    "flags": {
+      "featured": false,
+      "newRelease": true,
+      "bestSeller": false,
+      "active": true
+    },
+    "salesCount": 0,
+    "tags": ["whey protein", "nutra gold", "banana com canela", "colágeno"],
+    "seo": {
+      "title": "Whey DUO Protein Banana com Canela 900g | Pura Força Suplementos",
+      "description": "Compre Whey DUO Protein Banana com Canela 900g da Nutra Gold na Pura Força Suplementos. Whey protein concentrado (WPC) com colágeno hidrolisado: 24,6g de…"
+    },
+    "createdAt": "2026-12-01T12:00:00Z",
+    "updatedAt": "2026-12-01T12:00:00Z"
+  },
+  {
+    "id": "prd_036",
+    "sku": "PF-NGD-01512",
+    "slug": "whey-duo-protein-doce-de-leite-900g",
+    "name": "Whey DUO Protein Doce de Leite 900g",
+    "shortDescription": "Whey protein concentrado (WPC) com colágeno hidrolisado: 24,6g de proteínas por porção de 40g, sem açúcares adicionados.",
+    "description": "DUO PROTEIN Nutra Gold, sabor Doce de Leite. Suplemento alimentar de proteínas em pó que combina proteína concentrada do soro do leite (WPC) e colágeno hidrolisado.\nCada porção de 40g (1 dosador) fornece 24,6g de proteínas, sem açúcares adicionados e sem glúten. A embalagem de 900g rende cerca de 23 porções.",
+    "brandId": "brand_nutra_gold",
+    "manufacturerId": "manufacturer_nutra_gold",
+    "categoryId": "cat_whey_protein",
+    "subcategoryId": null,
+    "pricing": {
+      "currency": "BRL",
+      "priceInCents": 17990,
+      "compareAtPriceInCents": null
+    },
+    "inventory": {
+      "availableQuantity": 20,
+      "status": "in_stock"
+    },
+    "images": [
+      {
+        "id": "img_prd_036_1",
+        "url": "products/nutra-gold/whey-duo-protein-doce-de-leite-900g-1.webp",
+        "alt": "Embalagem de Whey DUO Protein Doce de Leite 900g",
+        "position": 1
+      }
+    ],
+    "dimensions": {
+      "weightInGrams": 1050,
+      "heightInCm": 19,
+      "widthInCm": 13,
+      "lengthInCm": 13
+    },
+    "specifications": {
+      "netWeight": "900g",
+      "format": "powder",
+      "flavor": "Doce de Leite",
+      "servings": 23
+    },
+    "nutritionFacts": {
+      "servingSize": "40g (1 dosador)",
+      "servingsPerContainer": 23,
+      "items": [
+        {
+          "name": "Valor energético",
+          "amount": "141 kcal",
+          "dailyValuePercentage": 7
+        },
+        {
+          "name": "Carboidratos",
+          "amount": "9g",
+          "dailyValuePercentage": 3
+        },
+        {
+          "name": "Açúcares totais",
+          "amount": "8,7g",
+          "dailyValuePercentage": null
+        },
+        {
+          "name": "Açúcares adicionados",
+          "amount": "0g",
+          "dailyValuePercentage": 0
+        },
+        {
+          "name": "Proteínas",
+          "amount": "24,6g",
+          "dailyValuePercentage": 49
+        },
+        {
+          "name": "Gorduras totais",
+          "amount": "0,6g",
+          "dailyValuePercentage": 1
+        },
+        {
+          "name": "Gorduras saturadas",
+          "amount": "0,3g",
+          "dailyValuePercentage": 2
+        },
+        {
+          "name": "Gorduras trans",
+          "amount": "0g",
+          "dailyValuePercentage": 0
+        },
+        {
+          "name": "Fibra alimentar",
+          "amount": "0g",
+          "dailyValuePercentage": 0
+        },
+        {
+          "name": "Sódio",
+          "amount": "105mg",
+          "dailyValuePercentage": 5
+        }
+      ],
+      "source": "Porções por embalagem: cerca de 23. Fonte: tabela nutricional publicada pela Nutra Gold (consulta em 01/12/2026). Confira sempre o rótulo do produto recebido."
+    },
+    "labelContent": {
+      "ingredients": "Proteína concentrada do soro do leite (WPC), colágeno hidrolisado, aromatizante idêntico ao natural, espessante goma guar, antiumectante dióxido de silício e edulcorante sucralose.\n\nALÉRGICOS: CONTÉM DERIVADOS DE LEITE. PODE CONTER SOJA. CONTÉM LACTOSE. NÃO CONTÉM GLÚTEN.",
+      "usage": "Misturar 40g (1 dosador) do produto em 200ml da sua bebida preferida. Ingerir 1 porção (40g) ao dia, antes ou após os treinos, ou conforme orientação de nutricionista ou médico.",
+      "warnings": "Produto indicado para pessoas com 19 anos ou mais.\nEste produto não é um medicamento.\nNão exceder a recomendação diária de consumo indicada na embalagem.\nMantenha fora do alcance de crianças.\nConservar bem fechado, em local fresco, seco e ao abrigo da luz. Após aberto, consumir preferencialmente em até 30 dias.\nAlimento notificado na Anvisa: 25351.185399/2026-88."
+    },
+    "authenticity": {
+      "verified": false,
+      "manufacturerUrl": "https://nutragold.com.br/products/whey-duo-protein-900-g-doce-de-leite",
+      "originDescription": null,
+      "batchInformation": null
+    },
+    "flags": {
+      "featured": false,
+      "newRelease": true,
+      "bestSeller": false,
+      "active": true
+    },
+    "salesCount": 0,
+    "tags": ["whey protein", "nutra gold", "doce de leite", "colágeno"],
+    "seo": {
+      "title": "Whey DUO Protein Doce de Leite 900g | Pura Força Suplementos",
+      "description": "Compre Whey DUO Protein Doce de Leite 900g da Nutra Gold na Pura Força Suplementos. Whey protein concentrado (WPC) com colágeno hidrolisado: 24,6g de…"
+    },
+    "createdAt": "2026-12-01T12:00:00Z",
+    "updatedAt": "2026-12-01T12:00:00Z"
+  },
+  {
+    "id": "prd_037",
+    "sku": "PF-NGD-01493",
+    "slug": "whey-duo-protein-leitinho-900g",
+    "name": "Whey DUO Protein Leitinho 900g",
+    "shortDescription": "Whey protein concentrado (WPC) com colágeno hidrolisado: 24,6g de proteínas por porção de 40g, sem açúcares adicionados.",
+    "description": "DUO PROTEIN Nutra Gold, sabor Leitinho. Suplemento alimentar de proteínas em pó que combina proteína concentrada do soro do leite (WPC) e colágeno hidrolisado.\nCada porção de 40g (1 dosador) fornece 24,6g de proteínas, sem açúcares adicionados e sem glúten. A embalagem de 900g rende cerca de 23 porções.",
+    "brandId": "brand_nutra_gold",
+    "manufacturerId": "manufacturer_nutra_gold",
+    "categoryId": "cat_whey_protein",
+    "subcategoryId": null,
+    "pricing": {
+      "currency": "BRL",
+      "priceInCents": 17990,
+      "compareAtPriceInCents": null
+    },
+    "inventory": {
+      "availableQuantity": 20,
+      "status": "in_stock"
+    },
+    "images": [
+      {
+        "id": "img_prd_037_1",
+        "url": "products/nutra-gold/whey-duo-protein-leitinho-900g-1.webp",
+        "alt": "Embalagem de Whey DUO Protein Leitinho 900g",
+        "position": 1
+      }
+    ],
+    "dimensions": {
+      "weightInGrams": 1050,
+      "heightInCm": 19,
+      "widthInCm": 13,
+      "lengthInCm": 13
+    },
+    "specifications": {
+      "netWeight": "900g",
+      "format": "powder",
+      "flavor": "Leitinho",
+      "servings": 23
+    },
+    "nutritionFacts": {
+      "servingSize": "40g (1 dosador)",
+      "servingsPerContainer": 23,
+      "items": [
+        {
+          "name": "Valor energético",
+          "amount": "141 kcal",
+          "dailyValuePercentage": 7
+        },
+        {
+          "name": "Carboidratos",
+          "amount": "9g",
+          "dailyValuePercentage": 3
+        },
+        {
+          "name": "Açúcares totais",
+          "amount": "8,7g",
+          "dailyValuePercentage": null
+        },
+        {
+          "name": "Açúcares adicionados",
+          "amount": "0g",
+          "dailyValuePercentage": 0
+        },
+        {
+          "name": "Proteínas",
+          "amount": "24,6g",
+          "dailyValuePercentage": 49
+        },
+        {
+          "name": "Gorduras totais",
+          "amount": "0,6g",
+          "dailyValuePercentage": 1
+        },
+        {
+          "name": "Gorduras saturadas",
+          "amount": "0,3g",
+          "dailyValuePercentage": 2
+        },
+        {
+          "name": "Gorduras trans",
+          "amount": "0g",
+          "dailyValuePercentage": 0
+        },
+        {
+          "name": "Fibra alimentar",
+          "amount": "0g",
+          "dailyValuePercentage": 0
+        },
+        {
+          "name": "Sódio",
+          "amount": "105mg",
+          "dailyValuePercentage": 5
+        }
+      ],
+      "source": "Porções por embalagem: cerca de 23. Fonte: tabela nutricional publicada pela Nutra Gold (consulta em 01/12/2026). Confira sempre o rótulo do produto recebido."
+    },
+    "labelContent": {
+      "ingredients": "Proteína concentrada do soro do leite (WPC), colágeno hidrolisado, aromatizante idêntico ao natural, antiumectante dióxido de silício e edulcorante sucralose.\n\nALÉRGICOS: CONTÉM DERIVADOS DE LEITE. PODE CONTER SOJA. CONTÉM LACTOSE. NÃO CONTÉM GLÚTEN.",
+      "usage": "Misturar 40g (1 dosador) do produto em 200ml da sua bebida preferida. Ingerir 1 porção (40g) ao dia, antes ou após os treinos, ou conforme orientação de nutricionista ou médico.",
+      "warnings": "Produto indicado para pessoas com 19 anos ou mais.\nEste produto não é um medicamento.\nNão exceder a recomendação diária de consumo indicada na embalagem.\nMantenha fora do alcance de crianças.\nConservar bem fechado, em local fresco, seco e ao abrigo da luz. Após aberto, consumir preferencialmente em até 30 dias.\nAlimento notificado na Anvisa: 25351.185399/2026-88."
+    },
+    "authenticity": {
+      "verified": false,
+      "manufacturerUrl": "https://nutragold.com.br/products/whey-duo-protein-900-g-leitinho",
+      "originDescription": null,
+      "batchInformation": null
+    },
+    "flags": {
+      "featured": false,
+      "newRelease": true,
+      "bestSeller": false,
+      "active": true
+    },
+    "salesCount": 0,
+    "tags": ["whey protein", "nutra gold", "leitinho", "colágeno"],
+    "seo": {
+      "title": "Whey DUO Protein Leitinho 900g | Pura Força Suplementos",
+      "description": "Compre Whey DUO Protein Leitinho 900g da Nutra Gold na Pura Força Suplementos. Whey protein concentrado (WPC) com colágeno hidrolisado: 24,6g de proteínas…"
+    },
+    "createdAt": "2026-12-01T12:00:00Z",
+    "updatedAt": "2026-12-01T12:00:00Z"
+  },
+  {
+    "id": "prd_038",
+    "sku": "PF-NGD-0652",
+    "slug": "creatina-monohidratada-300g",
+    "name": "Creatina Monohidratada 300g",
+    "shortDescription": "Creatina monohidratada 100% pura em pó, sem adição de açúcares ou conservantes, para uso diário em 3g por dose.",
+    "description": "A creatina monohidratada é um dos suplementos mais estudados para quem pratica exercícios de alta intensidade, contribuindo para o desempenho em treinos de força e potência.\n\nA Creatina Nutra Gold é 100% creatina monohidratada, sem adição de açúcares ou conservantes. O uso é diário, inclusive nos dias sem treino, para manter o efeito cumulativo.",
+    "brandId": "brand_nutra_gold",
+    "manufacturerId": "manufacturer_nutra_gold",
+    "categoryId": "cat_creatina",
+    "subcategoryId": null,
+    "pricing": {
+      "currency": "BRL",
+      "priceInCents": 9900,
+      "compareAtPriceInCents": 13000
+    },
+    "inventory": {
+      "availableQuantity": 20,
+      "status": "in_stock"
+    },
+    "images": [
+      {
+        "id": "img_prd_038_1",
+        "url": "products/nutra-gold/creatina-monohidratada-300g-1.webp",
+        "alt": "Embalagem de Creatina Monohidratada 300g Nutra Gold",
+        "position": 1
+      }
+    ],
+    "dimensions": {
+      "weightInGrams": 375,
+      "heightInCm": 12,
+      "widthInCm": 11,
+      "lengthInCm": 11
+    },
+    "specifications": {
+      "netWeight": "300g",
+      "format": "powder",
+      "flavor": "Neutro",
+      "servings": 100
+    },
+    "nutritionFacts": null,
+    "labelContent": {
+      "ingredients": "Creatina monohidratada 100% pura em pó.\n\nNÃO CONTÉM LACTOSE.\nNÃO CONTÉM GLÚTEN.",
+      "usage": "Diluir 3g (1 dosador raso) em 200ml de água ou sua bebida de preferência, uma vez ao dia, todos os dias (inclusive dias sem treino).",
+      "warnings": "Indicado para grupo populacional ≥ 19 anos.\nEste produto não substitui uma alimentação equilibrada e seu consumo deve ser orientado por nutricionista ou médico."
+    },
+    "authenticity": {
+      "verified": false,
+      "manufacturerUrl": "https://nutragold.com.br/products/creatina-monohidratada-300g",
+      "originDescription": null,
+      "batchInformation": null
+    },
+    "flags": {
+      "featured": false,
+      "newRelease": true,
+      "bestSeller": false,
+      "active": true
+    },
+    "salesCount": 0,
+    "tags": ["creatina", "nutra gold", "neutro"],
+    "seo": {
+      "title": "Creatina Monohidratada 300g | Pura Força Suplementos",
+      "description": "Compre Creatina Monohidratada 300g da Nutra Gold na Pura Força Suplementos. Creatina monohidratada 100% pura em pó, sem adição de açúcares ou conservantes…"
+    },
+    "createdAt": "2026-12-01T12:00:00Z",
+    "updatedAt": "2026-12-01T12:00:00Z"
+  },
+  {
+    "id": "prd_039",
+    "sku": "PF-TRU-12792",
+    "slug": "true-whey-protein-dark-chocolate-837g",
+    "name": "True Whey Protein Dark Chocolate 837g",
+    "shortDescription": "Blend de whey isolado e hidrolisado com Colágeno VERISOL®: 23g de proteínas por porção de 32g, sem adoçantes artificiais.",
+    "description": "TRUE Whey Dark Chocolate é um suplemento alimentar que reúne um blend de proteína isolada e proteína hidrolisada do soro do leite com peptídeos bioativos de colágeno hidrolisado (Colágeno VERISOL®).\nCada porção de 32g fornece 23g de proteínas, 2,5g de Colágeno VERISOL® e 18 aminoácidos. A fórmula é adoçada com stevia e taumatina e não contém adoçantes artificiais, corantes artificiais nem glúten.",
+    "brandId": "brand_true",
+    "manufacturerId": "manufacturer_true",
+    "categoryId": "cat_whey_protein",
+    "subcategoryId": null,
+    "pricing": {
+      "currency": "BRL",
+      "priceInCents": 49990,
+      "compareAtPriceInCents": null
+    },
+    "inventory": {
+      "availableQuantity": 20,
+      "status": "in_stock"
+    },
+    "images": [
+      {
+        "id": "img_prd_039_1",
+        "url": "products/true/true-whey-protein-dark-chocolate-837g-1.webp",
+        "alt": "Embalagem de True Whey Protein Dark Chocolate 837g",
+        "position": 1
+      },
+      {
+        "id": "img_prd_039_2",
+        "url": "products/true/true-whey-protein-dark-chocolate-837g-2.webp",
+        "alt": "True Whey Protein Dark Chocolate 837g preparado em copo ao lado da embalagem",
+        "position": 2
+      }
+    ],
+    "dimensions": {
+      "weightInGrams": 970,
+      "heightInCm": 22,
+      "widthInCm": 12,
+      "lengthInCm": 12
+    },
+    "specifications": {
+      "netWeight": "837g",
+      "format": "powder",
+      "flavor": "Dark Chocolate",
+      "servings": 26
+    },
+    "nutritionFacts": {
+      "servingSize": "32g (01 medida dosadora)",
+      "servingsPerContainer": 26,
+      "items": [
+        {
+          "name": "Valor energético",
+          "amount": "120 kcal",
+          "dailyValuePercentage": 6
+        },
+        {
+          "name": "Carboidratos",
+          "amount": "2,7g",
+          "dailyValuePercentage": 1
+        },
+        {
+          "name": "Açúcares totais",
+          "amount": "1,4g",
+          "dailyValuePercentage": null
+        },
+        {
+          "name": "Açúcares adicionados",
+          "amount": "0,4g",
+          "dailyValuePercentage": 1
+        },
+        {
+          "name": "Proteínas",
+          "amount": "23g",
+          "dailyValuePercentage": 46
+        },
+        {
+          "name": "Ácido aspártico",
+          "amount": "2200mg",
+          "dailyValuePercentage": null
+        },
+        {
+          "name": "Ácido glutâmico",
+          "amount": "3645mg",
+          "dailyValuePercentage": null
+        },
+        {
+          "name": "Alanina",
+          "amount": "1421mg",
+          "dailyValuePercentage": null
+        },
+        {
+          "name": "Arginina",
+          "amount": "878mg",
+          "dailyValuePercentage": null
+        },
+        {
+          "name": "Cisteína",
+          "amount": "430mg",
+          "dailyValuePercentage": null
+        },
+        {
+          "name": "Fenilalanina",
+          "amount": "658mg",
+          "dailyValuePercentage": null
+        },
+        {
+          "name": "Glicina",
+          "amount": "1710mg",
+          "dailyValuePercentage": null
+        },
+        {
+          "name": "Histidina",
+          "amount": "340mg",
+          "dailyValuePercentage": null
+        },
+        {
+          "name": "Isoleucina",
+          "amount": "1225mg",
+          "dailyValuePercentage": null
+        },
+        {
+          "name": "Leucina",
+          "amount": "1925mg",
+          "dailyValuePercentage": null
+        },
+        {
+          "name": "Lisina",
+          "amount": "1900mg",
+          "dailyValuePercentage": null
+        },
+        {
+          "name": "Metionina",
+          "amount": "435mg",
+          "dailyValuePercentage": null
+        },
+        {
+          "name": "Prolina",
+          "amount": "1845mg",
+          "dailyValuePercentage": null
+        },
+        {
+          "name": "Serina",
+          "amount": "994mg",
+          "dailyValuePercentage": null
+        },
+        {
+          "name": "Tirosina",
+          "amount": "550mg",
+          "dailyValuePercentage": null
+        },
+        {
+          "name": "Treonina",
+          "amount": "1286mg",
+          "dailyValuePercentage": null
+        },
+        {
+          "name": "Triptofano",
+          "amount": "341mg",
+          "dailyValuePercentage": null
+        },
+        {
+          "name": "Valina",
+          "amount": "1100mg",
+          "dailyValuePercentage": null
+        },
+        {
+          "name": "Gorduras totais",
+          "amount": "1,5g",
+          "dailyValuePercentage": 2
+        },
+        {
+          "name": "Gorduras saturadas",
+          "amount": "0,8g",
+          "dailyValuePercentage": 4
+        },
+        {
+          "name": "Gorduras trans",
+          "amount": "0g",
+          "dailyValuePercentage": 0
+        },
+        {
+          "name": "Fibra alimentar",
+          "amount": "1,6g",
+          "dailyValuePercentage": 6
+        },
+        {
+          "name": "Sódio",
+          "amount": "110mg",
+          "dailyValuePercentage": 6
+        },
+        {
+          "name": "Colágeno VERISOL®",
+          "amount": "2,5g",
+          "dailyValuePercentage": null
+        }
+      ],
+      "source": "Fonte: tabela nutricional publicada pela True (consulta em 01/12/2026). Confira sempre o rótulo do produto recebido."
+    },
+    "labelContent": {
+      "ingredients": "Blend True Whey (proteína isolada do soro do leite e proteína hidrolisada do soro do leite), peptídeos bioativos de colágeno hidrolisado com peso molecular médio de 2kDa (Colágeno VERISOL®), cacau alcalino em pó, amêndoas de castanha de caju em grãos, TCM em pó (triglicerídeos de cadeia média), sal marinho, aromatizantes, espessante goma xantana, edulcorantes glicosídeos de esteviol, taumatina e eritritol.\n\nNÃO CONTÉM GLÚTEN.\nALÉRGICOS: CONTÉM CASTANHA DE CAJU E DERIVADOS DE LEITE. PODE CONTER SOJA. CONTÉM LACTOSE.",
+      "usage": "Diluir em mixer, coqueteleira ou liquidificador 01 medida dosadora (32g) em 150ml de água. Adultos ≥ 19 anos: consumir 01 porção de 32g ao dia ou conforme orientação de médico e/ou nutricionista.",
+      "warnings": "Este produto não é um medicamento.\nNão exceder a recomendação diária de consumo indicada na embalagem.\nMantenha fora do alcance de crianças.\nEste produto não deve ser consumido por gestantes, lactantes e crianças.\nConservar este produto bem fechado, em local fresco, seco e ao abrigo da luz. Após aberto, consumir em até 60 dias."
+    },
+    "authenticity": {
+      "verified": false,
+      "manufacturerUrl": "https://vivatrue.com.br/products/true-whey-protein-dark-chocolate-837g",
+      "originDescription": null,
+      "batchInformation": null
+    },
+    "flags": {
+      "featured": false,
+      "newRelease": true,
+      "bestSeller": false,
+      "active": true
+    },
+    "salesCount": 0,
+    "tags": ["whey protein", "true", "dark chocolate", "colágeno", "whey isolado"],
+    "seo": {
+      "title": "True Whey Protein Dark Chocolate 837g | Pura Força Suplementos",
+      "description": "Compre True Whey Protein Dark Chocolate 837g da True na Pura Força Suplementos. Blend de whey isolado e hidrolisado com Colágeno VERISOL®: 23g de proteínas…"
+    },
+    "createdAt": "2026-12-01T12:00:00Z",
+    "updatedAt": "2026-12-01T12:00:00Z"
+  },
+  {
+    "id": "prd_040",
+    "sku": "PF-TRU-14267",
+    "slug": "true-protein-vanilla-ice-cream-900g",
+    "name": "True Protein Vanilla Ice Cream 900g",
+    "shortDescription": "Blend de whey concentrado e isolado com colágeno e Colágeno VERISOL®: 20g de proteínas por porção de 31g, sem açúcares adicionados.",
+    "description": "TRUE Protein Vanilla Ice Cream é um suplemento alimentar que reúne um blend de proteína concentrada e proteína isolada do soro do leite, colágeno hidrolisado e peptídeos bioativos de colágeno (Colágeno VERISOL®).\nCada porção de 31g fornece 20g de proteínas, 2,5g de Colágeno VERISOL® e 18 aminoácidos. A fórmula é adoçada com stevia e taumatina e não contém açúcar, polióis, adoçantes, corantes e aromatizantes artificiais nem glúten.",
+    "brandId": "brand_true",
+    "manufacturerId": "manufacturer_true",
+    "categoryId": "cat_whey_protein",
+    "subcategoryId": null,
+    "pricing": {
+      "currency": "BRL",
+      "priceInCents": 31990,
+      "compareAtPriceInCents": null
+    },
+    "inventory": {
+      "availableQuantity": 20,
+      "status": "in_stock"
+    },
+    "images": [
+      {
+        "id": "img_prd_040_1",
+        "url": "products/true/true-protein-vanilla-ice-cream-900g-1.webp",
+        "alt": "Embalagem de True Protein Vanilla Ice Cream 900g",
+        "position": 1
+      }
+    ],
+    "dimensions": {
+      "weightInGrams": 1030,
+      "heightInCm": 22,
+      "widthInCm": 12,
+      "lengthInCm": 12
+    },
+    "specifications": {
+      "netWeight": "900g",
+      "format": "powder",
+      "flavor": "Vanilla Ice Cream",
+      "servings": 29
+    },
+    "nutritionFacts": {
+      "servingSize": "31g (01 medida dosadora)",
+      "servingsPerContainer": 29,
+      "items": [
+        {
+          "name": "Valor energético",
+          "amount": "113 kcal",
+          "dailyValuePercentage": 6
+        },
+        {
+          "name": "Carboidratos",
+          "amount": "5g",
+          "dailyValuePercentage": 2
+        },
+        {
+          "name": "Açúcares totais",
+          "amount": "0,4g",
+          "dailyValuePercentage": 0
+        },
+        {
+          "name": "Açúcares adicionados",
+          "amount": "0g",
+          "dailyValuePercentage": 0
+        },
+        {
+          "name": "Proteínas",
+          "amount": "20g",
+          "dailyValuePercentage": 40
+        },
+        {
+          "name": "Ácido aspártico",
+          "amount": "1938mg",
+          "dailyValuePercentage": null
+        },
+        {
+          "name": "Ácido glutâmico",
+          "amount": "3198mg",
+          "dailyValuePercentage": null
+        },
+        {
+          "name": "Alanina",
+          "amount": "1320mg",
+          "dailyValuePercentage": null
+        },
+        {
+          "name": "Arginina",
+          "amount": "884mg",
+          "dailyValuePercentage": null
+        },
+        {
+          "name": "Cisteína",
+          "amount": "341mg",
+          "dailyValuePercentage": null
+        },
+        {
+          "name": "Fenilalanina",
+          "amount": "549mg",
+          "dailyValuePercentage": null
+        },
+        {
+          "name": "Glicina",
+          "amount": "1862mg",
+          "dailyValuePercentage": null
+        },
+        {
+          "name": "Histidina",
+          "amount": "282mg",
+          "dailyValuePercentage": null
+        },
+        {
+          "name": "Isoleucina",
+          "amount": "902mg",
+          "dailyValuePercentage": null
+        },
+        {
+          "name": "Leucina",
+          "amount": "1719mg",
+          "dailyValuePercentage": null
+        },
+        {
+          "name": "Lisina",
+          "amount": "1615mg",
+          "dailyValuePercentage": null
+        },
+        {
+          "name": "Metionina",
+          "amount": "354mg",
+          "dailyValuePercentage": null
+        },
+        {
+          "name": "Prolina",
+          "amount": "1803mg",
+          "dailyValuePercentage": null
+        },
+        {
+          "name": "Serina",
+          "amount": "1051mg",
+          "dailyValuePercentage": null
+        },
+        {
+          "name": "Tirosina",
+          "amount": "371mg",
+          "dailyValuePercentage": null
+        },
+        {
+          "name": "Treonina",
+          "amount": "1175mg",
+          "dailyValuePercentage": null
+        },
+        {
+          "name": "Triptofano",
+          "amount": "2mg",
+          "dailyValuePercentage": null
+        },
+        {
+          "name": "Valina",
+          "amount": "915mg",
+          "dailyValuePercentage": null
+        },
+        {
+          "name": "Gorduras totais",
+          "amount": "1,5g",
+          "dailyValuePercentage": 2
+        },
+        {
+          "name": "Gorduras saturadas",
+          "amount": "0,2g",
+          "dailyValuePercentage": 1
+        },
+        {
+          "name": "Sódio",
+          "amount": "50mg",
+          "dailyValuePercentage": 3
+        },
+        {
+          "name": "Peptídeos bioativos de colágeno hidrolisado (2kDa)",
+          "amount": "2,5g",
+          "dailyValuePercentage": null
+        }
+      ],
+      "source": "Não contém quantidades significativas de gorduras trans e fibras alimentares. Fonte: tabela nutricional publicada pela True (consulta em 01/12/2026). Confira sempre o rótulo do produto recebido."
+    },
+    "labelContent": {
+      "ingredients": "True Protein Blend (proteína de soro do leite concentrada, colágeno hidrolisado, peptídeos bioativos de peso molecular médio de 2kDa – VERISOL® e proteína de soro do leite isolada), sal, aromatizantes, espessante goma xantana, antiumectante dióxido de silício, edulcorantes glicosídeos de esteviol de Stevia rebaudiana Bertoni e taumatina.\n\nALÉRGICOS: CONTÉM DERIVADOS DE LEITE E SOJA. CONTÉM LACTOSE. NÃO CONTÉM GLÚTEN.\n\nVERISOL® é uma marca GELITA AG.",
+      "usage": "Diluir em mixer, coqueteleira ou liquidificador 01 medida dosadora (31g) em 150ml de água gelada. Adultos ≥ 19 anos: consumir 01 medida dosadora (31g) ao dia ou conforme orientação do médico e/ou nutricionista.",
+      "warnings": "Este produto não é um medicamento.\nNão exceder a recomendação diária de consumo indicada na embalagem.\nMantenha fora do alcance de crianças.\nEste produto não deve ser consumido por gestantes, lactantes e crianças.\nConservar este produto bem fechado, em local fresco, seco e ao abrigo da luz. Após aberto, consumir em até 60 dias."
+    },
+    "authenticity": {
+      "verified": false,
+      "manufacturerUrl": "https://vivatrue.com.br/products/true-protein-vanilla-ice-cream-900-g",
+      "originDescription": null,
+      "batchInformation": null
+    },
+    "flags": {
+      "featured": false,
+      "newRelease": true,
+      "bestSeller": false,
+      "active": true
+    },
+    "salesCount": 0,
+    "tags": ["whey protein", "true", "baunilha", "colágeno", "whey concentrado"],
+    "seo": {
+      "title": "True Protein Vanilla Ice Cream 900g | Pura Força Suplementos",
+      "description": "Compre True Protein Vanilla Ice Cream 900g da True na Pura Força Suplementos. Blend de whey concentrado e isolado com colágeno e Colágeno VERISOL®: 20g de…"
+    },
+    "createdAt": "2026-12-01T12:00:00Z",
+    "updatedAt": "2026-12-01T12:00:00Z"
+  },
+  {
+    "id": "prd_041",
+    "sku": "PF-TRU-8169",
+    "slug": "true-whey-protein-coconut-ice-cream-837g",
+    "name": "True Whey Protein Coconut Ice Cream 837g",
+    "shortDescription": "Blend de whey isolado e hidrolisado com Colágeno VERISOL® e leite de coco: 23g de proteínas por porção de 32g.",
+    "description": "TRUE Whey Coconut Ice Cream é um suplemento alimentar que reúne um blend de proteína isolada e proteína hidrolisada do soro do leite com peptídeos bioativos de colágeno hidrolisado (Colágeno VERISOL®).\nCada porção de 32g fornece 23g de proteínas, 2,5g de Colágeno VERISOL® e 18 aminoácidos. A fórmula é adoçada com stevia e taumatina e não contém adoçantes artificiais, corantes artificiais nem glúten.",
+    "brandId": "brand_true",
+    "manufacturerId": "manufacturer_true",
+    "categoryId": "cat_whey_protein",
+    "subcategoryId": null,
+    "pricing": {
+      "currency": "BRL",
+      "priceInCents": 49990,
+      "compareAtPriceInCents": null
+    },
+    "inventory": {
+      "availableQuantity": 20,
+      "status": "in_stock"
+    },
+    "images": [
+      {
+        "id": "img_prd_041_1",
+        "url": "products/true/true-whey-protein-coconut-ice-cream-837g-1.webp",
+        "alt": "Embalagem de True Whey Protein Coconut Ice Cream 837g",
+        "position": 1
+      }
+    ],
+    "dimensions": {
+      "weightInGrams": 970,
+      "heightInCm": 22,
+      "widthInCm": 12,
+      "lengthInCm": 12
+    },
+    "specifications": {
+      "netWeight": "837g",
+      "format": "powder",
+      "flavor": "Coconut Ice Cream",
+      "servings": 26
+    },
+    "nutritionFacts": {
+      "servingSize": "32g (01 medida dosadora)",
+      "servingsPerContainer": 26,
+      "items": [
+        {
+          "name": "Valor energético",
+          "amount": "133 kcal",
+          "dailyValuePercentage": 7
+        },
+        {
+          "name": "Carboidratos",
+          "amount": "3g",
+          "dailyValuePercentage": 1
+        },
+        {
+          "name": "Açúcares totais",
+          "amount": "2g",
+          "dailyValuePercentage": null
+        },
+        {
+          "name": "Açúcares adicionados",
+          "amount": "1g",
+          "dailyValuePercentage": 2
+        },
+        {
+          "name": "Proteínas",
+          "amount": "23g",
+          "dailyValuePercentage": 46
+        },
+        {
+          "name": "Ácido aspártico",
+          "amount": "2210mg",
+          "dailyValuePercentage": null
+        },
+        {
+          "name": "Ácido glutâmico",
+          "amount": "3650mg",
+          "dailyValuePercentage": null
+        },
+        {
+          "name": "Alanina",
+          "amount": "1440mg",
+          "dailyValuePercentage": null
+        },
+        {
+          "name": "Arginina",
+          "amount": "855mg",
+          "dailyValuePercentage": null
+        },
+        {
+          "name": "Cisteína",
+          "amount": "430mg",
+          "dailyValuePercentage": null
+        },
+        {
+          "name": "Fenilalanina",
+          "amount": "650mg",
+          "dailyValuePercentage": null
+        },
+        {
+          "name": "Glicina",
+          "amount": "1750mg",
+          "dailyValuePercentage": null
+        },
+        {
+          "name": "Histidina",
+          "amount": "340mg",
+          "dailyValuePercentage": null
+        },
+        {
+          "name": "Isoleucina",
+          "amount": "1240mg",
+          "dailyValuePercentage": null
+        },
+        {
+          "name": "Leucina",
+          "amount": "1950mg",
+          "dailyValuePercentage": null
+        },
+        {
+          "name": "Lisina",
+          "amount": "1915mg",
+          "dailyValuePercentage": null
+        },
+        {
+          "name": "Metionina",
+          "amount": "440mg",
+          "dailyValuePercentage": null
+        },
+        {
+          "name": "Prolina",
+          "amount": "1855mg",
+          "dailyValuePercentage": null
+        },
+        {
+          "name": "Serina",
+          "amount": "995mg",
+          "dailyValuePercentage": null
+        },
+        {
+          "name": "Tirosina",
+          "amount": "545mg",
+          "dailyValuePercentage": null
+        },
+        {
+          "name": "Treonina",
+          "amount": "1305mg",
+          "dailyValuePercentage": null
+        },
+        {
+          "name": "Triptofano",
+          "amount": "275mg",
+          "dailyValuePercentage": null
+        },
+        {
+          "name": "Valina",
+          "amount": "1090mg",
+          "dailyValuePercentage": null
+        },
+        {
+          "name": "Gorduras totais",
+          "amount": "3,3g",
+          "dailyValuePercentage": 5
+        },
+        {
+          "name": "Gorduras saturadas",
+          "amount": "1,3g",
+          "dailyValuePercentage": 6
+        },
+        {
+          "name": "Gorduras trans",
+          "amount": "0g",
+          "dailyValuePercentage": 0
+        },
+        {
+          "name": "Fibra alimentar",
+          "amount": "0,5g",
+          "dailyValuePercentage": 2
+        },
+        {
+          "name": "Sódio",
+          "amount": "118mg",
+          "dailyValuePercentage": 6
+        },
+        {
+          "name": "Colágeno VERISOL®",
+          "amount": "2,5g",
+          "dailyValuePercentage": null
+        }
+      ],
+      "source": "Fonte: tabela nutricional publicada pela True (consulta em 01/12/2026). Confira sempre o rótulo do produto recebido."
+    },
+    "labelContent": {
+      "ingredients": "Blend True Whey (proteína isolada do soro do leite e proteína hidrolisada do soro do leite), peptídeos bioativos de colágeno hidrolisado com peso molecular médio de 2kDa (Colágeno VERISOL®), leite de coco em pó, TCM em pó (triglicerídeos de cadeia média), amêndoas de castanha de caju em grãos, coco ralado fino, sal marinho, espessante goma xantana, aromatizantes, edulcorantes glicosídeos de esteviol, taumatina e maltitol.\n\nNÃO CONTÉM GLÚTEN.\nALÉRGICOS: CONTÉM CASTANHA DE CAJU E DERIVADOS DE LEITE. PODE CONTER SOJA. CONTÉM LACTOSE.",
+      "usage": "Diluir em mixer, coqueteleira ou liquidificador 01 medida dosadora (32g) em 150ml de água. Adultos ≥ 19 anos: consumir 01 porção de 32g ao dia ou conforme orientação de médico e/ou nutricionista.",
+      "warnings": "Este produto não é um medicamento.\nNão exceder a recomendação diária de consumo indicada na embalagem.\nMantenha fora do alcance de crianças.\nEste produto não deve ser consumido por gestantes, lactantes e crianças.\nConservar este produto bem fechado, em local fresco, seco e ao abrigo da luz. Após aberto, consumir em até 60 dias."
+    },
+    "authenticity": {
+      "verified": false,
+      "manufacturerUrl": "https://vivatrue.com.br/products/true-whey-protein-coconut-ice-cream-837g",
+      "originDescription": null,
+      "batchInformation": null
+    },
+    "flags": {
+      "featured": false,
+      "newRelease": true,
+      "bestSeller": false,
+      "active": true
+    },
+    "salesCount": 0,
+    "tags": ["whey protein", "true", "coco", "colágeno", "whey isolado"],
+    "seo": {
+      "title": "True Whey Protein Coconut Ice Cream 837g | Pura Força Suplementos",
+      "description": "Compre True Whey Protein Coconut Ice Cream 837g da True na Pura Força Suplementos. Blend de whey isolado e hidrolisado com Colágeno VERISOL® e leite de…"
+    },
+    "createdAt": "2026-12-01T12:00:00Z",
+    "updatedAt": "2026-12-01T12:00:00Z"
   }
 ]

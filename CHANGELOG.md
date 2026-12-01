@@ -7,6 +7,11 @@ tem versões publicadas; as entradas são agrupadas por entrega em `staging`.
 
 ### Adicionado
 
+- Marcas Nutra Gold e True no catálogo do Mock Mode, com 9 produtos: Whey DUO Protein 900g (Açaí,
+  Chocolate, Banana com Canela, Doce de Leite e Leitinho), Creatina Monohidratada 300g, True Whey
+  Protein Dark Chocolate 837g, True Whey Protein Coconut Ice Cream 837g e True Protein Vanilla Ice
+  Cream 900g. Fotos, descrição, tabela nutricional, ingredientes, modo de uso e advertências vêm
+  das páginas oficiais das marcas; cada sabor do DUO é um produto porque a tabela nutricional muda.
 - Menu lateral único para as áreas logadas (cliente, parceiro e administração): avatar com nome e
   e-mail, ícones, grupos, destaque da seção atual (inclusive em páginas internas, como o detalhe
   do pedido) e “Sair”. No celular e no tablet o menu recolhe e mostra a seção atual. O portal do
