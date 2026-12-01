@@ -3,14 +3,14 @@
     "id": "cat_whey_protein",
     "slug": "whey-protein",
     "name": "Whey Protein",
-    "description": "Whey protein hidrolisado e isolado para complementar a ingestão diária de proteínas.",
+    "description": "Whey protein concentrado, isolado e hidrolisado para complementar a ingestão diária de proteínas.",
     "parentId": null,
     "position": 1,
     "showInMenu": true,
     "active": true,
     "seo": {
       "title": "Whey Protein | Pura Força Suplementos",
-      "description": "Whey protein hidrolisado e isolado para complementar a ingestão diária de proteínas."
+      "description": "Whey protein concentrado, isolado e hidrolisado para complementar a ingestão diária de proteínas."
     }
   },
   {

@@ -32,11 +32,13 @@ Screen → Hook → Service → Repository (interface) → Mock, HTTP ou Supabas
 | Asaas (sandbox), frete, Storage pelo painel       | Não iniciada                                       |
 | Demonstração na Vercel                            | Integração Git ativa; aguarda merge em `main`      |
 | SEO técnico (pré-renderização, sitemap, robots)   | Concluída (`feat/seo-foundation`); ver SEO.md      |
+| Compra pelo WhatsApp (carrinho, admin, banco)     | Implementada (`feat/whatsapp-order`); migration pendente |
+| Menu lateral das áreas logadas                    | Concluída (`feat/account-sidebar`)                 |
 
 ## Funcionalidades
 
 - **Reais (Supabase)**: leitura de catálogo, Home e configurações; login, cadastro, recuperação e troca
-  de senha; perfil e endereços.
+  de senha; perfil e endereços. Leitura dos números de WhatsApp pronta, dependente da migration.
 - **Mockadas**: todo o fluxo em Mock Mode, incluindo carrinho, cupons, frete, checkout, pagamentos,
   pedidos, parceiros e admin.
 - **Somente contrato REST**: pedidos, carrinho, cupons, checkout, pagamentos, parceiros e admin no
@@ -51,12 +53,18 @@ de creatina viraram um produto com variações de sabor), 8 categorias e 96 foto
 descrição, tabela nutricional, ingredientes, modo de uso, advertências e fotos vêm das páginas
 oficiais da marca, consultadas em 30/11/2026.
 
+Em 01/12/2026 entraram as marcas **Nutra Gold** (Whey DUO Protein 900g em 5 sabores e Creatina
+Monohidratada 300g) e **True** (True Whey Protein Dark Chocolate e Coconut Ice Cream 837g e True
+Protein Vanilla Ice Cream 900g): 9 produtos, 10 fotos e o mesmo nível de detalhe, vindos das páginas
+oficiais de cada marca. Total: 41 produtos de 3 marcas. A Creatina Nutra Gold não tem tabela
+nutricional publicada pela marca, então a página do produto não mostra a tabela.
+
 Pendente de validação pela Pura Força:
 
 - **Preços**: preço cheio publicado pela marca, sem os descontos de campanha dela.
-- **Estoque**: fictício (30 unidades; Red Berry Whey e o sabor Laranja das gomas esgotados para testes).
+- **Estoque**: fictício (30 unidades; 20 nos produtos Nutra Gold e True; Red Berry Whey e o sabor Laranja das gomas esgotados para testes).
 - **Peso e medidas para frete**: estimados pelo tipo e conteúdo da embalagem.
-- **Autorização** de uso das fotos e textos da marca. A procedência continua como não verificada
+- **Autorização** de uso das fotos e textos das marcas (Essential Nutrition, Nutra Gold e True). A procedência continua como não verificada
   (`authenticity.verified: false`) e não se afirma parceria.
 - **Avaliações**: as dos clientes da marca não foram copiadas.
 
@@ -70,7 +78,10 @@ Pendente de validação pela Pura Força:
 4. Configurar Site URL, Redirect URLs e template de recuperação no Supabase Auth.
 5. Decidir pedido de visitante: o banco exige `orders.customer_id`.
 6. Credenciais Asaas sandbox e de frete para as próximas etapas.
-7. Merge de `staging` em `main` e variáveis de ambiente na Vercel (ver
+7. Aplicar `supabase/migrations/20261130000000_whatsapp_order_channels.sql` e o seed
+   `supabase/seeds/whatsapp_order.sql` (compra pelo WhatsApp). Sem eles o painel não aparece no
+   modo `supabase`; a edição dos números pelo admin depende do backend REST (`/admin/whatsapp-channels`).
+8. Merge de `staging` em `main` e variáveis de ambiente na Vercel (ver
    [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)); até lá `pura-forca.vercel.app` responde 404.
 
 ## Débitos técnicos
@@ -92,15 +103,14 @@ Pendente de validação pela Pura Força:
 
 ## Quality gates da última entrega
 
-`feat/seo-foundation` (26/11/2026): lint, typecheck, 169 testes unitários/integração, build web
-(52 URLs no sitemap) e 224 testes E2E (4 viewports) aprovados localmente. O CI do GitHub não rodou
-porque a cota de minutos do Actions acabou.
+`feat/whatsapp-order` (30/11/2026): lint, typecheck, 195 testes unitários/integração, build web e
+245 testes E2E (4 viewports) aprovados localmente, incluindo o envio do pedido pelo WhatsApp e a rota
+`/admin/whatsapp`.
 
 ## Último commit relevante
 
-`feat/seo-foundation`: páginas indexáveis pré-renderizadas com conteúdo e JSON-LD, metatags no HTML
-estático, sitemap e robots gerados no build. Relatório em
-[docs/demandas-concluidas/pura-forca-seo-foundation.md](docs/demandas-concluidas/pura-forca-seo-foundation.md).
+`feat/whatsapp-order`: compra pelo WhatsApp no carrinho, com números de venda e destaques editáveis
+pelo admin, tabela `whatsapp_channels` (RLS) e contrato REST.
 
 ## Próxima tarefa recomendada
 

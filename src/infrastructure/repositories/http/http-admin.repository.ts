@@ -32,6 +32,7 @@ const resourcePaths: Readonly<Record<AdminResource, string>> = {
   coupons: 'coupons',
   promotions: 'promotions',
   partners: 'partners',
+  whatsAppChannels: 'whatsapp-channels',
 };
 
 class HttpAdminCollection<Resource extends AdminResource> implements AdminCollectionRepository<
@@ -99,6 +100,7 @@ export class HttpAdminRepository implements AdminRepository {
       coupons: create('coupons'),
       promotions: create('promotions'),
       partners: create('partners'),
+      whatsAppChannels: create('whatsAppChannels'),
     };
   }
 

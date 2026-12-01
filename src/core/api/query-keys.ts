@@ -7,6 +7,7 @@ export const queryKeys = {
   navigation: ['store', 'navigation'] as const,
   faq: ['store', 'faq'] as const,
   institutionalPage: (slug: string) => ['store', 'page', slug] as const,
+  whatsAppChannels: ['store', 'whatsapp-channels'] as const,
   home: ['home'] as const,
   categories: ['catalog', 'categories'] as const,
   brands: ['catalog', 'brands'] as const,

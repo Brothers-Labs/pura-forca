@@ -1,60 +1,105 @@
-import { Link, usePathname, type Href } from 'expo-router';
+import {
+  Award,
+  Boxes,
+  Coins,
+  Factory,
+  FolderTree,
+  Handshake,
+  Image,
+  LayoutDashboard,
+  LayoutTemplate,
+  LogOut,
+  MessageCircle,
+  Package,
+  Percent,
+  Settings,
+  ShoppingBag,
+  Store,
+  Tag,
+  TicketPercent,
+  Users,
+} from 'lucide-react-native';
 import type { PropsWithChildren } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { RequireAuth } from '@/features/auth/components/require-auth';
+import { useLogout, useSession } from '@/features/auth/hooks/use-auth';
 import { useDependencies } from '@/core/providers/dependencies-context';
 import { BrandLogo } from '@/features/store/components/brand-logo';
 import { AppText } from '@/shared/components/app-text';
 import { Container } from '@/shared/components/container';
 import { Seo } from '@/shared/components/seo';
+import { SideNavigation, type SideNavigationGroup } from '@/shared/components/side-navigation';
 import { ToastHost } from '@/shared/components/toast';
 import { useBreakpoint } from '@/shared/hooks/use-breakpoint';
-import { colors, radius, spacing } from '@/shared/theme';
+import { colors, spacing } from '@/shared/theme';
 
-const adminLinks: readonly { href: Href; label: string }[] = [
-  { href: '/admin', label: 'Dashboard' },
-  { href: '/admin/produtos', label: 'Produtos' },
-  { href: '/admin/estoque', label: 'Estoque' },
-  { href: '/admin/categorias', label: 'Categorias' },
-  { href: '/admin/marcas', label: 'Marcas' },
-  { href: '/admin/fabricantes', label: 'Fabricantes' },
-  { href: '/admin/pedidos', label: 'Pedidos' },
-  { href: '/admin/clientes', label: 'Clientes' },
-  { href: '/admin/cupons', label: 'Cupons' },
-  { href: '/admin/promocoes', label: 'Promoções' },
-  { href: '/admin/parceiros', label: 'Parceiros' },
-  { href: '/admin/comissoes', label: 'Comissões' },
-  { href: '/admin/banners', label: 'Banners' },
-  { href: '/admin/home', label: 'Seções da Home' },
-  { href: '/admin/beneficios', label: 'Benefícios' },
-  { href: '/admin/configuracoes', label: 'Configurações' },
+const adminGroups: readonly SideNavigationGroup[] = [
+  {
+    items: [{ href: '/admin', label: 'Dashboard', icon: LayoutDashboard }],
+  },
+  {
+    title: 'Catálogo',
+    items: [
+      { href: '/admin/produtos', label: 'Produtos', icon: Package },
+      { href: '/admin/estoque', label: 'Estoque', icon: Boxes },
+      { href: '/admin/categorias', label: 'Categorias', icon: FolderTree },
+      { href: '/admin/marcas', label: 'Marcas', icon: Tag },
+      { href: '/admin/fabricantes', label: 'Fabricantes', icon: Factory },
+    ],
+  },
+  {
+    title: 'Vendas',
+    items: [
+      { href: '/admin/pedidos', label: 'Pedidos', icon: ShoppingBag },
+      { href: '/admin/clientes', label: 'Clientes', icon: Users },
+      { href: '/admin/cupons', label: 'Cupons', icon: TicketPercent },
+      { href: '/admin/promocoes', label: 'Promoções', icon: Percent },
+      { href: '/admin/whatsapp', label: 'WhatsApp', icon: MessageCircle },
+    ],
+  },
+  {
+    title: 'Parceiros',
+    items: [
+      { href: '/admin/parceiros', label: 'Parceiros', icon: Handshake },
+      { href: '/admin/comissoes', label: 'Comissões', icon: Coins },
+    ],
+  },
+  {
+    title: 'Conteúdo da loja',
+    items: [
+      { href: '/admin/banners', label: 'Banners', icon: Image },
+      { href: '/admin/home', label: 'Seções da Home', icon: LayoutTemplate },
+      { href: '/admin/beneficios', label: 'Benefícios', icon: Award },
+    ],
+  },
+  {
+    title: 'Sistema',
+    items: [
+      { href: '/admin/configuracoes', label: 'Configurações', icon: Settings },
+      { href: '/', label: 'Voltar à loja', icon: Store },
+    ],
+  },
 ];
 
 function AdminNavigation() {
-  const pathname = usePathname();
+  const { user } = useSession();
+  const logout = useLogout();
   return (
-    <View style={styles.nav} role="navigation" aria-label="Administração">
-      {adminLinks.map((link) => {
-        const isActive = pathname === link.href;
-        return (
-          <Link key={String(link.href)} href={link.href} aria-current={isActive ? 'page' : undefined}>
-            <View style={[styles.navItem, isActive && styles.navItemActive]}>
-              <AppText variant="small" color={isActive ? 'textInverse' : 'textPrimary'}>
-                {link.label}
-              </AppText>
-            </View>
-          </Link>
-        );
-      })}
-      <Link href="/">
-        <View style={styles.navItem}>
-          <AppText variant="small" color="textSecondary">
-            Voltar à loja
-          </AppText>
-        </View>
-      </Link>
-    </View>
+    <SideNavigation
+      ariaLabel="Administração"
+      header={{ title: user?.name ?? 'Administração', subtitle: user?.email }}
+      groups={adminGroups}
+      actions={[
+        {
+          label: 'Sair',
+          icon: LogOut,
+          isLoading: logout.isPending,
+          onPress: () => logout.mutate(),
+          testID: 'logout',
+        },
+      ]}
+    />
   );
 }
 
@@ -84,8 +129,9 @@ export function AdminShell({ title, children }: PropsWithChildren<{ title: strin
               </AppText>
               {isMockMode ? (
                 <AppText variant="caption" color="textSecondary">
-                  Modo demonstrativo: alterações ficam salvas apenas neste navegador e a proteção desta área não
-                  representa segurança real. Em produção, toda permissão é verificada no backend.
+                  Modo demonstrativo: alterações ficam salvas apenas neste navegador e a proteção
+                  desta área não representa segurança real. Em produção, toda permissão é verificada
+                  no backend.
                 </AppText>
               ) : null}
               {children}
@@ -105,9 +151,6 @@ const styles = StyleSheet.create({
   scroll: { paddingVertical: spacing.xl },
   layout: { gap: spacing.xl },
   layoutDesktop: { flexDirection: 'row', alignItems: 'flex-start' },
-  sidebar: { width: 220 },
+  sidebar: { width: 240 },
   content: { flex: 1, gap: spacing.lg, minWidth: 0 },
-  nav: { gap: spacing.xxs, flexDirection: 'row', flexWrap: 'wrap' },
-  navItem: { paddingHorizontal: spacing.md, paddingVertical: spacing.sm, borderRadius: radius.md, minHeight: 40, justifyContent: 'center' },
-  navItemActive: { backgroundColor: colors.dark },
 });

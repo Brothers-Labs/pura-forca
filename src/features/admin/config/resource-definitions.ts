@@ -1,6 +1,7 @@
 import { benefitModelLabels, partnerTypeLabels } from '@/features/partners/components/partner-labels';
 import { getFormatLabel } from '@/features/products/utils/product-query';
 import { formatDate, nowIso } from '@/shared/utils/date';
+import { formatInternationalPhone } from '@/shared/utils/document';
 import { generateId } from '@/shared/utils/id';
 import { formatCurrency } from '@/shared/utils/money';
 
@@ -555,6 +556,36 @@ const partners: AdminResourceDefinition<'partners'> = {
   }),
 };
 
+const whatsAppChannels: AdminResourceDefinition<'whatsAppChannels'> = {
+  resource: 'whatsAppChannels',
+  title: 'WhatsApp de vendas',
+  singular: 'número de WhatsApp',
+  columns: [
+    { label: 'Identificação', render: (channel) => channel.label },
+    { label: 'Número', render: (channel) => formatInternationalPhone(channel.phoneNumber) },
+    { label: 'Ordem', render: (channel) => String(channel.position) },
+    { label: 'Ativo', render: (channel) => yesNo(channel.active) },
+  ],
+  sections: [
+    {
+      title: 'Número de WhatsApp',
+      fields: [
+        { kind: 'text', path: 'label', label: 'Identificação exibida ao cliente (ex.: Equipe de vendas)' },
+        { kind: 'text', path: 'phoneNumber', label: 'Número com DDI e DDD (ex.: 55 47 99965-8995)' },
+        { kind: 'integer', path: 'position', label: 'Ordem de exibição' },
+        { kind: 'boolean', path: 'active', label: 'Ativo' },
+      ],
+    },
+  ],
+  createEmpty: () => ({
+    id: generateId('whatsapp'),
+    label: '',
+    phoneNumber: '',
+    active: false,
+    position: 1,
+  }),
+};
+
 export type ListedAdminResource = Exclude<AdminResource, 'homeSections'>;
 
 export const adminResourceDefinitions: {
@@ -569,4 +600,5 @@ export const adminResourceDefinitions: {
   coupons,
   promotions,
   partners,
+  whatsAppChannels,
 };

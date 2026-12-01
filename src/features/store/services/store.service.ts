@@ -20,5 +20,11 @@ export function createStoreService(repository: StoreRepository): StoreService {
       if (!parsed.success) throw new AppError('VALIDATION_FAILED', 'Informe um e-mail válido.');
       await repository.subscribeNewsletter(parsed.data.toLowerCase());
     },
+    listWhatsAppChannels: async () => {
+      const channels = await repository.listWhatsAppChannels();
+      return channels
+        .filter((channel) => channel.active)
+        .sort((first, second) => first.position - second.position);
+    },
   };
 }

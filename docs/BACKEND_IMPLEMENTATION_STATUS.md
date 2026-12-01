@@ -26,6 +26,7 @@ de dados (`EXPO_PUBLIC_DATA_SOURCE`).
 | Pagamentos (Asaas) | Simulado | Contrato REST; bloqueado por credenciais sandbox | 15% |
 | Portal de parceiros | Completo | Contrato REST | 30% |
 | Painel administrativo | Completo | Contrato REST; sem upload no Storage | 30% |
+| Compra pelo WhatsApp | Completo | Leitura pronta; tabela `whatsapp_channels` proposta (migration não aplicada); edição pelo admin via contrato REST | 60% |
 | Banco (schema, RLS, baseline) | n/a | Baseline versionado e auditado | 90% |
 | Deploy web (Vercel) | `vercel.json` pronto; integração Git ativa | Aguarda merge em `main` | 70% |
 
@@ -62,4 +63,6 @@ Sem `EXPO_PUBLIC_API_URL` válido eles falham com erro explícito: **não há fa
 `products`, `product_variants`, `product_images`, `inventory`, `categories`, `brands`, `manufacturers`,
 `reviews`, `store_settings`, `home_sections`, `banners`, `institutional_pages`,
 `newsletter_subscriptions`, `profiles`, `user_roles`, `partner_members`, `addresses`.
-São 17 de 49; as demais serão usadas pelas Edge Functions e pelo admin.
+São 17 de 49; as demais serão usadas pelas Edge Functions e pelo admin. A leitura de
+`whatsapp_channels` já está implementada, mas a tabela só existe depois de aplicar a migration
+`20261130000000_whatsapp_order_channels.sql`.

@@ -27,7 +27,7 @@ Valores monetários são inteiros em centavos (66 colunas `*_cents`), alinhados 
 | --- | --- |
 | Catálogo | `products`, `product_variants`, `product_images`, `product_costs`, `categories`, `brands`, `manufacturers`, `reviews`, `favorites` |
 | Estoque | `inventory`, `inventory_batches`, `inventory_movements`, `stock_reservations` |
-| Conteúdo | `store_settings`, `home_sections`, `banners`, `institutional_pages`, `newsletter_subscriptions` |
+| Conteúdo | `store_settings`, `home_sections`, `banners`, `institutional_pages`, `newsletter_subscriptions`, `whatsapp_channels`¹ |
 | Clientes | `profiles`, `user_roles`, `addresses` |
 | Carrinho e promoções | `carts`, `cart_items`, `coupons`, `coupon_products`, `coupon_categories`, `coupon_brands`, `coupon_usages`, `promotions` |
 | Pedidos | `orders`, `order_items`, `order_addresses`, `order_status_history` |
@@ -35,6 +35,9 @@ Valores monetários são inteiros em centavos (66 colunas `*_cents`), alinhados 
 | Logística | `shipments`, `shipping_quotes`, `tracking_events` |
 | Parceiros | `partners`, `partner_members`, `partner_benefit_configs`, `partner_benefit_requests`, `partner_commissions`, `partner_wallets`, `partner_transactions`, `partner_withdrawals` |
 | Auditoria | `audit_logs` |
+
+¹ Proposta em `supabase/migrations/20261130000000_whatsapp_order_channels.sql`, ainda não aplicada;
+os números acima descrevem o baseline.
 
 ## Funções e triggers
 

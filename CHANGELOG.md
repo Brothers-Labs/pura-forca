@@ -7,6 +7,22 @@ tem versões publicadas; as entradas são agrupadas por entrega em `staging`.
 
 ### Adicionado
 
+- Marcas Nutra Gold e True no catálogo do Mock Mode, com 9 produtos: Whey DUO Protein 900g (Açaí,
+  Chocolate, Banana com Canela, Doce de Leite e Leitinho), Creatina Monohidratada 300g, True Whey
+  Protein Dark Chocolate 837g, True Whey Protein Coconut Ice Cream 837g e True Protein Vanilla Ice
+  Cream 900g. Fotos, descrição, tabela nutricional, ingredientes, modo de uso e advertências vêm
+  das páginas oficiais das marcas; cada sabor do DUO é um produto porque a tabela nutricional muda.
+- Menu lateral único para as áreas logadas (cliente, parceiro e administração): avatar com nome e
+  e-mail, ícones, grupos, destaque da seção atual (inclusive em páginas internas, como o detalhe
+  do pedido) e “Sair”. No celular e no tablet o menu recolhe e mostra a seção atual. O portal do
+  parceiro ganhou atalhos para a conta e a loja, e o admin agrupa os itens por área.
+- Compra pelo WhatsApp no carrinho: o cliente envia o pedido (itens, quantidades, preços, código,
+  cupom e total estimado sem frete) para um número de vendas e recebe um modelo para preencher o
+  endereço de entrega. Os destaques (desconto, entrega e condições especiais) e os números ficam no
+  admin (“WhatsApp” e “Configurações”); com vários números ativos, o cliente escolhe com quem
+  falar. Tabela `whatsapp_channels` com RLS, seed com o número 55 47 99965-8995 e contrato REST
+  `GET /store/whatsapp-channels` e `/admin/whatsapp-channels` (migration e seed propostos, não
+  aplicados).
 - Catálogo real da Essential Nutrition no Mock Mode: 32 produtos com fotos, descrição, tabela
   nutricional, ingredientes, modo de uso e advertências das páginas oficiais da marca; categorias
   reorganizadas (Whey Protein, Proteínas, Colágeno, Creatina, Pré-Treino e Energia, Aminoácidos,

@@ -10,6 +10,7 @@ import { bannerSchema, benefitSchema, homeSectionSchema } from '@/features/home/
 import { partnerSchema } from '@/features/partners/models/partner.schema';
 import { productRecordSchema } from '@/features/products/models/product.schema';
 import { promotionSchema } from '@/features/products/models/promotion.schema';
+import { whatsAppChannelSchema } from '@/features/store/models/store-settings.schema';
 
 import type { AdminEntityMap, AdminResource } from '../repositories/admin.repository';
 
@@ -26,4 +27,5 @@ export const adminResourceSchemas: {
   coupons: couponSchema,
   promotions: promotionSchema,
   partners: partnerSchema,
+  whatsAppChannels: whatsAppChannelSchema,
 };

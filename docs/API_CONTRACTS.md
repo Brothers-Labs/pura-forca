@@ -27,7 +27,7 @@ estes endpoints e validam as respostas com os mesmos schemas Zod do domínio.
 
 | Domínio | Método e caminho | Repositório |
 | --- | --- | --- |
-| Loja | `GET /store/settings`, `GET /store/navigation`, `GET /store/faq`, `GET /store/pages` (slugs publicados), `GET /store/pages/:slug`, `POST /newsletter/subscriptions` | `HttpStoreRepository` |
+| Loja | `GET /store/settings`, `GET /store/navigation`, `GET /store/faq`, `GET /store/pages` (slugs publicados), `GET /store/pages/:slug`, `GET /store/whatsapp-channels` (somente ativos), `POST /newsletter/subscriptions` | `HttpStoreRepository` |
 | Home | `GET /home` (seções, banners, benefícios, marcas e vitrines em uma chamada) | `HttpHomeRepository` |
 | Catálogo | `GET /categories`, `GET /brands`, `GET /manufacturers` | `HttpCatalogRepository` |
 | Produtos | `GET /products`, `GET /search`, `GET /products/:slug`, `GET /products/:id/related`, `GET /products/:id/reviews` | `HttpProductRepository` |
@@ -39,7 +39,7 @@ estes endpoints e validam as respostas com os mesmos schemas Zod do domínio.
 | Cliente | `GET/PATCH /customers/me`, `GET/POST /customers/me/addresses`, `PATCH/DELETE /customers/me/addresses/:id`, `GET /customers/me/orders`, `GET /customers/me/favorites`, `POST /customers/me/password` | `HttpCustomerRepository`, `HttpOrderRepository` |
 | Pedidos | `GET /orders/:id`, `POST /orders/tracking`, `POST /orders/:id/reorder` | `HttpOrderRepository` |
 | Parceiros | `GET /partners/me`, `/dashboard`, `/coupons`, `/commissions`, `/wallet`, `/transactions`, `/benefit-requests`; `POST /withdrawals`, `/credit-conversions`, `/benefit-requests`; `POST /partners/applications` | `HttpPartnerRepository` |
-| Admin | `GET/PUT/DELETE /admin/{products,categories,brands,manufacturers,banners,benefits,home-sections,coupons,promotions,partners}[/:id]`, `GET /admin/dashboard`, `GET /admin/orders`, `PATCH /admin/orders/:id/status`, `GET /admin/customers`, `GET /admin/commissions`, `PATCH /admin/commissions/:id/status`, `GET/PUT /admin/settings` | `HttpAdminRepository` |
+| Admin | `GET/PUT/DELETE /admin/{products,categories,brands,manufacturers,banners,benefits,home-sections,coupons,promotions,partners,whatsapp-channels}[/:id]`, `GET /admin/dashboard`, `GET /admin/orders`, `PATCH /admin/orders/:id/status`, `GET /admin/customers`, `GET /admin/commissions`, `PATCH /admin/commissions/:id/status`, `GET/PUT /admin/settings` | `HttpAdminRepository` |
 
 ### `GET /products` — parâmetros
 

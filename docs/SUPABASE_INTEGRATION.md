@@ -45,6 +45,8 @@ mockados fora do Mock Mode.
 
 - `supabase/migrations/20261126010000_storefront_public_access.sql`: **proposta**, ver abaixo.
 - `supabase/seeds/store_settings_structure.sql`: **proposta** de seed de navegação e benefícios.
+- `supabase/migrations/20261130000000_whatsapp_order_channels.sql` e
+  `supabase/seeds/whatsapp_order.sql`: **proposta** da compra pelo WhatsApp (ver abaixo).
 
 ## Auditoria do schema
 
@@ -101,8 +103,18 @@ Chaves públicas (`is_public = true`), em snake_case como já existem no banco:
 | `minimum_installment_cents`, `pix_discount_percentage`, `free_shipping_minimum_cents` | Não | `0` |
 | `free_shipping_enabled`, `newsletter_enabled` | Não | `false`        |
 | `demo_notice`                 | Não         | `null`                |
+| `whatsapp_order`              | Não         | `{ enabled: false }` e destaques nulos (painel oculto) |
 
 Chave presente com valor inválido é sempre erro: nunca é substituída silenciosamente.
+
+## Compra pelo WhatsApp
+
+Os números de venda ficam na tabela `whatsapp_channels` (`label`, `phone_number` no formato do
+wa.me — DDI + DDD + número, só dígitos, garantido por `CHECK` —, `active` e `position`). Visitantes
+leem apenas os números ativos (`whatsapp_channels_public_read`); a escrita é exclusiva de
+administradores (`admin_manage`). A chave `whatsapp_order` de `store_settings` liga o painel do
+carrinho e guarda os destaques (desconto, entrega e condições especiais), sempre definidos pelo
+admin. Com mais de um número ativo, o cliente escolhe com quem falar, na ordem de `position`.
 
 Seções da Home (`home_sections.section_type`): `hero`, `benefits`, `banners`, `product_carousel`
 (com `settings.filter` = `featured` | `new_release` | `best_seller` | `on_sale`), `brands` e
@@ -140,6 +152,8 @@ de autorização:
 
 - Aplicar a migration `20261126010000_storefront_public_access.sql`.
 - Aplicar o seed `supabase/seeds/store_settings_structure.sql`.
+- Aplicar a migration `20261130000000_whatsapp_order_channels.sql` e o seed
+  `supabase/seeds/whatsapp_order.sql` (número inicial 55 47 99965-8995).
 - Cadastrar o catálogo real (ou importar os dados demonstrativos em um projeto de homologação, nunca
   em produção).
 - Configurar o Supabase Auth (URLs e template de recuperação) e homologar login, cadastro e

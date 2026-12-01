@@ -2,6 +2,7 @@ import { postalCodeSchema } from '@/features/shipping/models/shipping.schema';
 
 import {
   formatCpf,
+  formatInternationalPhone,
   formatPhone,
   formatPostalCode,
   isValidCpf,
@@ -40,5 +41,20 @@ describe('formatPhone', () => {
   it('formats landlines and mobiles', () => {
     expect(formatPhone('1133334444')).toBe('(11) 3333-4444');
     expect(formatPhone('11999990000')).toBe('(11) 99999-0000');
+  });
+});
+
+describe('formatInternationalPhone', () => {
+  it('applies the Brazilian mask after the country code', () => {
+    expect(formatInternationalPhone('5547999658995')).toBe('+55 (47) 99965-8995');
+    expect(formatInternationalPhone('554733334444')).toBe('+55 (47) 3333-4444');
+  });
+
+  it('keeps other countries as plain digits', () => {
+    expect(formatInternationalPhone('351912345678')).toBe('+351912345678');
+  });
+
+  it('returns an empty string without digits', () => {
+    expect(formatInternationalPhone('')).toBe('');
   });
 });

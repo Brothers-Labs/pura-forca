@@ -16,12 +16,13 @@ import { spacing } from '@/shared/theme';
 import { CartItemRow } from '../components/cart-item-row';
 import { CartSummary } from '../components/cart-summary';
 import { CouponInput } from '../components/coupon-input';
+import { WhatsAppOrderPanel } from '../components/whatsapp-order-panel';
 import { useCartSummary } from '../hooks/use-cart';
 import { useCartStore } from '../store/cart.store';
 
 export function CartScreen() {
   const { isDesktop } = useBreakpoint();
-  const { items, totals, shipping } = useCartSummary();
+  const { items, totals, shipping, couponCode } = useCartSummary();
   const selectShipping = useCartStore((state) => state.selectShipping);
 
   return (
@@ -81,6 +82,12 @@ export function CartScreen() {
                 onPress={() => router.push('/produtos')}
               />
             </Surface>
+            <WhatsAppOrderPanel
+              items={items}
+              totals={totals}
+              couponCode={couponCode}
+              postalCode={shipping?.postalCode ?? null}
+            />
           </View>
         </View>
       )}
