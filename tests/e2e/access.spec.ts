@@ -3,6 +3,28 @@ import { expect, test } from '@playwright/test';
 import { gotoApp, byTestId, login } from './helpers';
 
 test.describe('acesso e administração', () => {
+  test('menu lateral destaca a seção atual em cada tipo de login', async ({ page }) => {
+    const activeLink = () => page.locator('a[aria-current="page"]').filter({ visible: true });
+
+    await login(page, 'cliente@demo.puraforca.com.br');
+    await gotoApp(page, '/minha-conta/pedidos');
+    await expect(activeLink()).toHaveText('Meus pedidos');
+
+    await login(page, 'parceiro@demo.puraforca.com.br');
+    await gotoApp(page, '/parceiros/painel/extrato');
+    await expect(activeLink()).toHaveText('Extrato e carteira');
+
+    await login(page, 'admin@demo.puraforca.com.br');
+    await gotoApp(page, '/admin/estoque');
+    await expect(activeLink()).toHaveText('Estoque');
+    await page
+      .getByRole('navigation', { name: 'Administração' })
+      .getByRole('link', { name: 'Pedidos' })
+      .click();
+    await expect(page).toHaveURL(/\/admin\/pedidos/);
+    await expect(activeLink()).toHaveText('Pedidos');
+  });
+
   test('área do cliente exige login', async ({ page }) => {
     await gotoApp(page, '/minha-conta');
     await expect(page).toHaveURL(/\/entrar/);

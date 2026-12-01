@@ -1,0 +1,265 @@
+import { Link, usePathname, type Href } from 'expo-router';
+import { ChevronDown, ChevronUp } from 'lucide-react-native';
+import { useState, type ComponentType } from 'react';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+
+import { useBreakpoint } from '@/shared/hooks/use-breakpoint';
+import { useInteractionState } from '@/shared/hooks/use-interaction-state';
+import { colors, radius, spacing } from '@/shared/theme';
+import { findActiveHref } from '@/shared/utils/active-route';
+import { getInitials } from '@/shared/utils/text';
+
+import { AppText } from './app-text';
+import type { IconComponentProps } from './button';
+
+type NavigationIcon = ComponentType<IconComponentProps>;
+
+export interface SideNavigationItem {
+  readonly href: Extract<Href, string>;
+  readonly label: string;
+  readonly icon: NavigationIcon;
+}
+
+export interface SideNavigationGroup {
+  readonly title?: string;
+  readonly items: readonly SideNavigationItem[];
+}
+
+export interface SideNavigationAction {
+  readonly label: string;
+  readonly icon: NavigationIcon;
+  readonly onPress: () => void;
+  readonly isLoading?: boolean;
+  readonly testID?: string;
+}
+
+export interface SideNavigationProps {
+  /** Accessible name of the landmark, e.g. "Minha conta". */
+  readonly ariaLabel: string;
+  /** Who is signed in: drives the avatar initials and the header text. */
+  readonly header: { readonly title: string; readonly subtitle?: string | null };
+  readonly groups: readonly SideNavigationGroup[];
+  readonly actions?: readonly SideNavigationAction[];
+}
+
+const ICON_SIZE = 18;
+
+function NavigationLink({ item, isActive }: { item: SideNavigationItem; isActive: boolean }) {
+  const { isHovered, isFocused, handlers } = useInteractionState();
+  const Icon = item.icon;
+  const foreground = isActive ? colors.textInverse : colors.textPrimary;
+  return (
+    <Link href={item.href} asChild>
+      <Pressable
+        {...handlers}
+        role="link"
+        aria-current={isActive ? 'page' : undefined}
+        // Link's Slot merges styles into a nested array that React Native Web cannot apply to
+        // the anchor, so the child receives one flat style object.
+        style={StyleSheet.flatten([
+          styles.row,
+          isHovered && !isActive && styles.rowHovered,
+          isActive && styles.rowActive,
+          isFocused && styles.focused,
+        ])}
+      >
+        <Icon size={ICON_SIZE} color={foreground} strokeWidth={1.8} />
+        <AppText
+          variant={isActive ? 'label' : 'small'}
+          color={isActive ? 'textInverse' : 'textPrimary'}
+          numberOfLines={1}
+          style={styles.rowLabel}
+        >
+          {item.label}
+        </AppText>
+      </Pressable>
+    </Link>
+  );
+}
+
+function NavigationActionButton({ action }: { action: SideNavigationAction }) {
+  const { isHovered, isFocused, handlers } = useInteractionState();
+  const Icon = action.icon;
+  return (
+    <Pressable
+      {...handlers}
+      accessibilityRole="button"
+      accessibilityState={{ busy: action.isLoading === true }}
+      disabled={action.isLoading}
+      onPress={action.onPress}
+      testID={action.testID}
+      style={[styles.row, isHovered && styles.rowHovered, isFocused && styles.focused]}
+    >
+      {action.isLoading ? (
+        <ActivityIndicator size="small" color={colors.danger} />
+      ) : (
+        <Icon size={ICON_SIZE} color={colors.danger} strokeWidth={1.8} />
+      )}
+      <AppText variant="small" style={[styles.rowLabel, styles.actionLabel]}>
+        {action.label}
+      </AppText>
+    </Pressable>
+  );
+}
+
+function NavigationHeader({ title, subtitle }: SideNavigationProps['header']) {
+  return (
+    <View style={styles.header}>
+      <View style={styles.avatar} aria-hidden>
+        <AppText variant="label" color="textInverse">
+          {getInitials(title)}
+        </AppText>
+      </View>
+      <View style={styles.headerText}>
+        <AppText variant="bodyStrong" numberOfLines={1}>
+          {title}
+        </AppText>
+        {subtitle ? (
+          <AppText variant="caption" color="textSecondary" numberOfLines={1}>
+            {subtitle}
+          </AppText>
+        ) : null}
+      </View>
+    </View>
+  );
+}
+
+function NavigationBody({
+  groups,
+  actions,
+  activeHref,
+}: Pick<SideNavigationProps, 'groups' | 'actions'> & { activeHref: string | null }) {
+  return (
+    <View style={styles.body}>
+      {groups.map((group, index) => (
+        <View key={group.title ?? `group-${index}`} style={styles.group}>
+          {group.title ? (
+            <AppText variant="caption" color="textMuted" uppercase style={styles.groupTitle}>
+              {group.title}
+            </AppText>
+          ) : null}
+          {group.items.map((item) => (
+            <NavigationLink key={item.href} item={item} isActive={item.href === activeHref} />
+          ))}
+        </View>
+      ))}
+      {actions && actions.length > 0 ? (
+        <View style={[styles.group, styles.actions]}>
+          {actions.map((action) => (
+            <NavigationActionButton key={action.label} action={action} />
+          ))}
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+/**
+ * Navigation for signed-in areas (customer, partner and admin). On desktop it is a fixed
+ * column; on smaller screens it collapses into a disclosure that names the current section,
+ * so the page content is not pushed down by a long list of links.
+ */
+export function SideNavigation({ ariaLabel, header, groups, actions }: SideNavigationProps) {
+  const pathname = usePathname();
+  const { isDesktop } = useBreakpoint();
+  const [isExpanded, setIsExpanded] = useState(false);
+  const toggle = useInteractionState();
+
+  const items = groups.flatMap((group) => group.items);
+  const activeHref = findActiveHref(
+    pathname,
+    items.map((item) => item.href),
+  );
+  const activeItem = items.find((item) => item.href === activeHref);
+  const isOpen = isDesktop || isExpanded;
+  const ToggleIcon = isExpanded ? ChevronUp : ChevronDown;
+  const ActiveIcon = activeItem?.icon;
+
+  return (
+    <View style={styles.card} role="navigation" aria-label={ariaLabel}>
+      <NavigationHeader {...header} />
+      {isDesktop ? null : (
+        <Pressable
+          {...toggle.handlers}
+          accessibilityRole="button"
+          accessibilityLabel={`${isExpanded ? 'Fechar' : 'Abrir'} menu: ${ariaLabel}`}
+          aria-expanded={isExpanded}
+          onPress={() => setIsExpanded((current) => !current)}
+          testID="side-navigation-toggle"
+          style={[
+            styles.toggle,
+            toggle.isHovered && styles.rowHovered,
+            toggle.isFocused && styles.focused,
+          ]}
+        >
+          {ActiveIcon ? (
+            <ActiveIcon size={ICON_SIZE} color={colors.textPrimary} strokeWidth={1.8} />
+          ) : null}
+          <AppText variant="label" numberOfLines={1} style={styles.rowLabel}>
+            {activeItem?.label ?? 'Menu'}
+          </AppText>
+          <ToggleIcon size={ICON_SIZE} color={colors.textSecondary} strokeWidth={1.8} />
+        </Pressable>
+      )}
+      {isOpen ? <NavigationBody groups={groups} actions={actions} activeHref={activeHref} /> : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: {
+    backgroundColor: colors.background,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.lg,
+    padding: spacing.md,
+    gap: spacing.md,
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    padding: spacing.xs,
+  },
+  avatar: {
+    width: 40,
+    height: 40,
+    borderRadius: radius.pill,
+    backgroundColor: colors.dark,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  headerText: { flex: 1, minWidth: 0 },
+  toggle: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    minHeight: 44,
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  body: {
+    gap: spacing.md,
+    paddingTop: spacing.md,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+  },
+  group: { gap: spacing.xxs },
+  groupTitle: { paddingHorizontal: spacing.md, paddingBottom: spacing.xs, letterSpacing: 0.6 },
+  actions: { paddingTop: spacing.md, borderTopWidth: 1, borderTopColor: colors.border },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    minHeight: 44,
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.md,
+  },
+  rowHovered: { backgroundColor: colors.backgroundSecondary },
+  rowActive: { backgroundColor: colors.dark },
+  rowLabel: { flex: 1 },
+  actionLabel: { color: colors.danger },
+  focused: { outlineColor: colors.focus, outlineWidth: 2, outlineStyle: 'solid', outlineOffset: 1 },
+});
