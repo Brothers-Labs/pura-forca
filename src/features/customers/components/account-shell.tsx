@@ -1,4 +1,13 @@
-import { Link, usePathname, type Href } from 'expo-router';
+import {
+  Heart,
+  Handshake,
+  LayoutDashboard,
+  LogOut,
+  MapPin,
+  Package,
+  ShieldCheck,
+  User,
+} from 'lucide-react-native';
 import type { PropsWithChildren } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -6,57 +15,52 @@ import { RequireAuth } from '@/features/auth/components/require-auth';
 import { useLogout, useSession } from '@/features/auth/hooks/use-auth';
 import { StoreScreen } from '@/features/store/components/store-screen';
 import { AppText } from '@/shared/components/app-text';
-import { Button } from '@/shared/components/button';
 import { Seo } from '@/shared/components/seo';
+import { SideNavigation, type SideNavigationGroup } from '@/shared/components/side-navigation';
 import { useBreakpoint } from '@/shared/hooks/use-breakpoint';
-import { colors, radius, spacing } from '@/shared/theme';
+import { spacing } from '@/shared/theme';
 
-const accountLinks: readonly { href: Href; label: string }[] = [
-  { href: '/minha-conta', label: 'Dados pessoais' },
-  { href: '/minha-conta/enderecos', label: 'Endereços' },
-  { href: '/minha-conta/pedidos', label: 'Meus pedidos' },
-  { href: '/favoritos', label: 'Favoritos' },
-  { href: '/minha-conta/seguranca', label: 'Segurança' },
-];
+const accountGroup: SideNavigationGroup = {
+  title: 'Minha conta',
+  items: [
+    { href: '/minha-conta', label: 'Dados pessoais', icon: User },
+    { href: '/minha-conta/enderecos', label: 'Endereços', icon: MapPin },
+    { href: '/minha-conta/pedidos', label: 'Meus pedidos', icon: Package },
+    { href: '/favoritos', label: 'Favoritos', icon: Heart },
+    { href: '/minha-conta/seguranca', label: 'Segurança', icon: ShieldCheck },
+  ],
+};
 
 function AccountNavigation() {
-  const pathname = usePathname();
-  const { hasRole } = useSession();
+  const { user, hasRole } = useSession();
   const logout = useLogout();
-  const links = [
-    ...accountLinks,
+  const accessItems: SideNavigationGroup['items'] = [
     ...(hasRole('partner')
-      ? [{ href: '/parceiros/painel' as Href, label: 'Portal do parceiro' }]
+      ? [{ href: '/parceiros/painel' as const, label: 'Portal do parceiro', icon: Handshake }]
       : []),
-    ...(hasRole('admin') ? [{ href: '/admin' as Href, label: 'Administração' }] : []),
+    ...(hasRole('admin')
+      ? [{ href: '/admin' as const, label: 'Administração', icon: LayoutDashboard }]
+      : []),
   ];
+  const groups =
+    accessItems.length > 0
+      ? [accountGroup, { title: 'Acessos', items: accessItems }]
+      : [accountGroup];
   return (
-    <View style={styles.nav} role="navigation" aria-label="Minha conta">
-      {links.map((link) => {
-        const isActive = pathname === link.href;
-        return (
-          <Link
-            key={String(link.href)}
-            href={link.href}
-            aria-current={isActive ? 'page' : undefined}
-          >
-            <View style={[styles.navItem, isActive && styles.navItemActive]}>
-              <AppText variant="small" color={isActive ? 'textInverse' : 'textPrimary'}>
-                {link.label}
-              </AppText>
-            </View>
-          </Link>
-        );
-      })}
-      <Button
-        label="Sair"
-        variant="ghost"
-        size="sm"
-        isLoading={logout.isPending}
-        onPress={() => logout.mutate()}
-        testID="logout"
-      />
-    </View>
+    <SideNavigation
+      ariaLabel="Minha conta"
+      header={{ title: user?.name ?? 'Minha conta', subtitle: user?.email }}
+      groups={groups}
+      actions={[
+        {
+          label: 'Sair',
+          icon: LogOut,
+          isLoading: logout.isPending,
+          onPress: () => logout.mutate(),
+          testID: 'logout',
+        },
+      ]}
+    />
   );
 }
 
@@ -89,15 +93,6 @@ export function AccountShell({
 const styles = StyleSheet.create({
   layout: { gap: spacing.xl },
   layoutDesktop: { flexDirection: 'row', alignItems: 'flex-start' },
-  sidebar: { width: 240 },
+  sidebar: { width: 264 },
   content: { flex: 1, gap: spacing.lg, minWidth: 0 },
-  nav: { gap: spacing.xs, flexDirection: 'row', flexWrap: 'wrap' },
-  navItem: {
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderRadius: radius.md,
-    minHeight: 40,
-    justifyContent: 'center',
-  },
-  navItemActive: { backgroundColor: colors.dark },
 });

@@ -7,6 +7,10 @@ tem versões publicadas; as entradas são agrupadas por entrega em `staging`.
 
 ### Adicionado
 
+- Menu lateral único para as áreas logadas (cliente, parceiro e administração): avatar com nome e
+  e-mail, ícones, grupos, destaque da seção atual (inclusive em páginas internas, como o detalhe
+  do pedido) e “Sair”. No celular e no tablet o menu recolhe e mostra a seção atual. O portal do
+  parceiro ganhou atalhos para a conta e a loja, e o admin agrupa os itens por área.
 - Compra pelo WhatsApp no carrinho: o cliente envia o pedido (itens, quantidades, preços, código,
   cupom e total estimado sem frete) para um número de vendas e recebe um modelo para preencher o
   endereço de entrega. Os destaques (desconto, entrega e condições especiais) e os números ficam no

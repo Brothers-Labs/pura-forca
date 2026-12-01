@@ -33,6 +33,7 @@ Screen → Hook → Service → Repository (interface) → Mock, HTTP ou Supabas
 | Demonstração na Vercel                            | Integração Git ativa; aguarda merge em `main`      |
 | SEO técnico (pré-renderização, sitemap, robots)   | Concluída (`feat/seo-foundation`); ver SEO.md      |
 | Compra pelo WhatsApp (carrinho, admin, banco)     | Implementada (`feat/whatsapp-order`); migration pendente |
+| Menu lateral das áreas logadas                    | Concluída (`feat/account-sidebar`)                 |
 
 ## Funcionalidades
 
