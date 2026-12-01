@@ -8,5 +8,25 @@
     "featured": true,
     "position": 1,
     "active": true
+  },
+  {
+    "id": "brand_nutra_gold",
+    "slug": "nutra-gold",
+    "name": "Nutra Gold",
+    "manufacturerId": "manufacturer_nutra_gold",
+    "logoUrl": null,
+    "featured": true,
+    "position": 2,
+    "active": true
+  },
+  {
+    "id": "brand_true",
+    "slug": "true",
+    "name": "True",
+    "manufacturerId": "manufacturer_true",
+    "logoUrl": null,
+    "featured": true,
+    "position": 3,
+    "active": true
   }
 ]

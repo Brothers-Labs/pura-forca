@@ -53,12 +53,18 @@ de creatina viraram um produto com variações de sabor), 8 categorias e 96 foto
 descrição, tabela nutricional, ingredientes, modo de uso, advertências e fotos vêm das páginas
 oficiais da marca, consultadas em 30/11/2026.
 
+Em 01/12/2026 entraram as marcas **Nutra Gold** (Whey DUO Protein 900g em 5 sabores e Creatina
+Monohidratada 300g) e **True** (True Whey Protein Dark Chocolate e Coconut Ice Cream 837g e True
+Protein Vanilla Ice Cream 900g): 9 produtos, 10 fotos e o mesmo nível de detalhe, vindos das páginas
+oficiais de cada marca. Total: 41 produtos de 3 marcas. A Creatina Nutra Gold não tem tabela
+nutricional publicada pela marca, então a página do produto não mostra a tabela.
+
 Pendente de validação pela Pura Força:
 
 - **Preços**: preço cheio publicado pela marca, sem os descontos de campanha dela.
-- **Estoque**: fictício (30 unidades; Red Berry Whey e o sabor Laranja das gomas esgotados para testes).
+- **Estoque**: fictício (30 unidades; 20 nos produtos Nutra Gold e True; Red Berry Whey e o sabor Laranja das gomas esgotados para testes).
 - **Peso e medidas para frete**: estimados pelo tipo e conteúdo da embalagem.
-- **Autorização** de uso das fotos e textos da marca. A procedência continua como não verificada
+- **Autorização** de uso das fotos e textos das marcas (Essential Nutrition, Nutra Gold e True). A procedência continua como não verificada
   (`authenticity.verified: false`) e não se afirma parceria.
 - **Avaliações**: as dos clientes da marca não foram copiadas.
 

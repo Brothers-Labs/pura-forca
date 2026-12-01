@@ -1,6 +1,6 @@
 /**
  * Product photos bundled with the app, keyed by the relative path stored in `images[].url`.
- * Generated from the official Essential Nutrition product pages; keep it in sync with
+ * Generated from the official brand product pages; keep it in sync with
  * src/mocks/data/products.json. See docs/DESIGN_SYSTEM.md › "Como substituir imagens".
  */
 export const productImageAssets: Readonly<Record<string, number>> = {
@@ -100,4 +100,14 @@ export const productImageAssets: Readonly<Record<string, number>> = {
   'products/essential-nutrition/creatine-action-gummy-creatina-em-gomas-60-unidades-4.webp': require('../../../assets/products/essential-nutrition/creatine-action-gummy-creatina-em-gomas-60-unidades-4.webp'),
   'products/essential-nutrition/omega-golden-curcumina-e-astaxantina-60-capsulas-1.webp': require('../../../assets/products/essential-nutrition/omega-golden-curcumina-e-astaxantina-60-capsulas-1.webp'),
   'products/essential-nutrition/collagen-bones-chocolate-555g-1.webp': require('../../../assets/products/essential-nutrition/collagen-bones-chocolate-555g-1.webp'),
+  'products/nutra-gold/whey-duo-protein-acai-900g-1.webp': require('../../../assets/products/nutra-gold/whey-duo-protein-acai-900g-1.webp'),
+  'products/nutra-gold/whey-duo-protein-chocolate-900g-1.webp': require('../../../assets/products/nutra-gold/whey-duo-protein-chocolate-900g-1.webp'),
+  'products/nutra-gold/whey-duo-protein-banana-com-canela-900g-1.webp': require('../../../assets/products/nutra-gold/whey-duo-protein-banana-com-canela-900g-1.webp'),
+  'products/nutra-gold/whey-duo-protein-doce-de-leite-900g-1.webp': require('../../../assets/products/nutra-gold/whey-duo-protein-doce-de-leite-900g-1.webp'),
+  'products/nutra-gold/whey-duo-protein-leitinho-900g-1.webp': require('../../../assets/products/nutra-gold/whey-duo-protein-leitinho-900g-1.webp'),
+  'products/nutra-gold/creatina-monohidratada-300g-1.webp': require('../../../assets/products/nutra-gold/creatina-monohidratada-300g-1.webp'),
+  'products/true/true-whey-protein-dark-chocolate-837g-1.webp': require('../../../assets/products/true/true-whey-protein-dark-chocolate-837g-1.webp'),
+  'products/true/true-whey-protein-dark-chocolate-837g-2.webp': require('../../../assets/products/true/true-whey-protein-dark-chocolate-837g-2.webp'),
+  'products/true/true-protein-vanilla-ice-cream-900g-1.webp': require('../../../assets/products/true/true-protein-vanilla-ice-cream-900g-1.webp'),
+  'products/true/true-whey-protein-coconut-ice-cream-837g-1.webp': require('../../../assets/products/true/true-whey-protein-coconut-ice-cream-837g-1.webp'),
 };
