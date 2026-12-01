@@ -13,6 +13,8 @@ export const colors = {
   dark: '#202529',
   darkSurface: '#2B3035',
   darkBorder: '#3A4046',
+  /** Edge color of the original logo artwork, so the logo blends into the surface behind it. */
+  brandBackground: '#0B090B',
   brandRed: '#C8102E',
   success: '#1E7B3A',
   successSurface: '#E6F2E9',
