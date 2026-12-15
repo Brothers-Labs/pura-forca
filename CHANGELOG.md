@@ -44,11 +44,16 @@ tem versões publicadas; as entradas são agrupadas por entrega em `staging`.
   logo abaixo de “Finalizar compra”; o card separado com os destaques do canal foi removido.
 - Barra de avisos e cabeçalho com o preto da logo; atalhos (Atendimento, Minha conta, Favoritos e
   Carrinho) e o botão de menu em branco.
+- Listas do admin (recursos do catálogo e da loja, pedidos e comissões) com um botão “Ações” que
+  abre as opções da linha em um menu, no lugar dos botões soltos que ficavam cortados na tabela.
 - Produtos demonstrativos de outras marcas removidos do Mock Mode; banners, pedidos de exemplo e
   testes passam a usar o catálogo Essential Nutrition. Cupom `DUX5` substituído por `ESSENTIAL5`.
 
 ### Corrigido
 
+- Botões “Aplicar” (cupom) e “Calcular” (frete) alinhados à linha do campo, inclusive com mensagem
+  de erro; “Assinar” da newsletter centralizado no campo de e-mail.
+- Campos “Mínimo” e “Máximo” da faixa de preço cortados na barra lateral do catálogo.
 - Erro de hidratação do React (#418) ao abrir por link direto a busca (`/busca?q=`) e o catálogo com
   filtros (`/produtos?marca=`), que descartava o HTML pré-renderizado.
 - Links da documentação para um arquivo de status inexistente.
