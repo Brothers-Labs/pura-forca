@@ -166,5 +166,29 @@
     "active": true,
     "startsAt": "2025-11-20T00:00:00Z",
     "expiresAt": "2025-11-30T23:59:59Z"
+  },
+  {
+    "id": "coupon_008",
+    "code": "WHATSAPP-AMIGOS",
+    "description": "10% de desconto para amigos que compram pelo WhatsApp.",
+    "type": "percentage",
+    "origin": "campaign",
+    "discount": { "percentage": 10, "fixedAmountInCents": null },
+    "minimumOrderInCents": null,
+    "maximumDiscountInCents": null,
+    "usageLimit": null,
+    "usageCount": 0,
+    "usageLimitPerCustomer": null,
+    "firstPurchaseOnly": false,
+    "partnerId": null,
+    "campaignName": "WhatsApp Amigos",
+    "eligibleCategoryIds": [],
+    "eligibleProductIds": [],
+    "eligibleManufacturerIds": [],
+    "combinableWithPromotions": true,
+    "stackable": false,
+    "active": true,
+    "startsAt": null,
+    "expiresAt": null
   }
 ]

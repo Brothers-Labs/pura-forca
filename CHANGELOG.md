@@ -7,6 +7,8 @@ tem versões publicadas; as entradas são agrupadas por entrega em `staging`.
 
 ### Adicionado
 
+- Cupom `WHATSAPP-AMIGOS` no Mock Mode: 10% de desconto, sem pedido mínimo nem teto, uso ilimitado,
+  sem validade e aplicável também a produtos em promoção. Aceito em minúsculas (`whatsapp-amigos`).
 - Marcas Nutra Gold e True no catálogo do Mock Mode, com 9 produtos: Whey DUO Protein 900g (Açaí,
   Chocolate, Banana com Canela, Doce de Leite e Leitinho), Creatina Monohidratada 300g, True Whey
   Protein Dark Chocolate 837g, True Whey Protein Coconut Ice Cream 837g e True Protein Vanilla Ice
