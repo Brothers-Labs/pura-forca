@@ -22,7 +22,7 @@ import { useCartStore } from '../store/cart.store';
 
 export function CartScreen() {
   const { isDesktop } = useBreakpoint();
-  const { items, totals, shipping, couponCode } = useCartSummary();
+  const { items, totals, shipping } = useCartSummary();
   const selectShipping = useCartStore((state) => state.selectShipping);
 
   return (
@@ -75,7 +75,7 @@ export function CartScreen() {
                 onPress={() => router.push('/checkout')}
                 testID="cart-checkout"
               />
-              <WhatsAppOrderButton items={items} totals={totals} couponCode={couponCode} />
+              <WhatsAppOrderButton />
               <Button
                 label="Continuar comprando"
                 variant="ghost"

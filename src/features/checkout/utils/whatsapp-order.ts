@@ -1,7 +1,8 @@
-import { onlyDigits } from '@/shared/utils/document';
+import type { CartItem, CartTotals } from '@/features/cart/models/cart.types';
+import { formatCpf, formatPhone, onlyDigits } from '@/shared/utils/document';
 import { formatCurrency } from '@/shared/utils/money';
 
-import type { CartItem, CartTotals } from '../models/cart.types';
+import type { IdentificationForm } from '../models/checkout.schema';
 
 const WHATSAPP_BASE_URL = 'https://wa.me';
 
@@ -9,9 +10,21 @@ const PAYMENT_METHODS: readonly string[] = ['Pix', 'Pix parcelado (até 3x)', 'L
 
 export interface WhatsAppOrderDraft {
   readonly storeName: string;
+  readonly customer: IdentificationForm;
   readonly items: readonly CartItem[];
   readonly totals: Pick<CartTotals, 'subtotalInCents' | 'discountInCents'>;
+  /** Only a coupon the store already validated; an invalid code must not reach the message. */
   readonly couponCode: string | null;
+}
+
+function describeCustomer(customer: IdentificationForm): string[] {
+  return [
+    '*Dados do cliente*',
+    `Nome: ${customer.name}`,
+    `E-mail: ${customer.email}`,
+    `Telefone: ${formatPhone(customer.phone)}`,
+    `CPF: ${formatCpf(customer.cpf)}`,
+  ];
 }
 
 function describeItem(item: CartItem, index: number): string {
@@ -25,8 +38,11 @@ function describeItem(item: CartItem, index: number): string {
 
 function describeTotals({ totals, couponCode }: WhatsAppOrderDraft): string[] {
   const lines = [`*Subtotal:* ${formatCurrency(totals.subtotalInCents)}`];
-  if (couponCode && totals.discountInCents > 0) {
-    lines.push(`*Cupom ${couponCode}:* - ${formatCurrency(totals.discountInCents)}`);
+  if (couponCode) {
+    // A free-shipping coupon grants no item discount, but the team still needs to see it.
+    const benefit =
+      totals.discountInCents > 0 ? `- ${formatCurrency(totals.discountInCents)}` : 'aplicado';
+    lines.push(`*Cupom ${couponCode}:* ${benefit}`);
   }
   // Shipping and the WhatsApp discount are confirmed by the sales team, so they stay out.
   const estimatedTotal = totals.subtotalInCents - totals.discountInCents;
@@ -48,6 +64,8 @@ export function buildWhatsAppOrderMessage(draft: WhatsAppOrderDraft): string {
   }
   return [
     `Olá! Você está no canal exclusivo da ${draft.storeName}. Tabela de preço especial para amigos!`,
+    '',
+    ...describeCustomer(draft.customer),
     '',
     '*Itens do pedido*',
     '',

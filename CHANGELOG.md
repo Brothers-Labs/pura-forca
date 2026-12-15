@@ -44,6 +44,10 @@ tem versões publicadas; as entradas são agrupadas por entrega em `staging`.
   logo abaixo de “Finalizar compra”; o card separado com os destaques do canal foi removido.
 - Barra de avisos e cabeçalho com o preto da logo; atalhos (Atendimento, Minha conta, Favoritos e
   Carrinho) e o botão de menu em branco.
+- Compra pelo WhatsApp passa pela identificação: o botão do carrinho abre `/checkout/whatsapp`, que
+  pede nome completo, e-mail, telefone e CPF (obrigatórios e validados) e mostra o resumo com cupom
+  de desconto. Ao continuar, a conversa abre com os dados do cliente no início da mensagem e o cupom
+  validado nos totais; com vários números de vendas, o cliente escolhe com quem falar.
 - Listas do admin (recursos do catálogo e da loja, pedidos e comissões) com um botão “Ações” que
   abre as opções da linha em um menu, no lugar dos botões soltos que ficavam cortados na tabela.
 - Produtos demonstrativos de outras marcas removidos do Mock Mode; banners, pedidos de exemplo e
