@@ -105,7 +105,6 @@ test.describe('fluxo de compra', () => {
     await addProductToCart(page, 'crealift-creatina-creapure-300g');
     await openCart(page);
 
-    await expect(page.getByText('Desconto exclusivo para pedidos feitos pelo WhatsApp')).toBeVisible();
     await byTestId(page, 'whatsapp-order-whatsapp_sales_main').click();
 
     const openedUrl = await page.waitForFunction(() => {

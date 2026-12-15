@@ -34,7 +34,13 @@ export function TopBar() {
 }
 
 const styles = StyleSheet.create({
-  bar: { backgroundColor: colors.dark, minHeight: 32, justifyContent: 'center' },
+  bar: {
+    backgroundColor: colors.brandBackground,
+    minHeight: 32,
+    justifyContent: 'center',
+    borderBottomWidth: 1,
+    borderBottomColor: colors.darkBorder,
+  },
   row: {
     flexDirection: 'row',
     justifyContent: 'space-between',
