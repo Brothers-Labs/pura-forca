@@ -105,6 +105,12 @@ describe('mock commerce flows', () => {
     const valid = await dependencies.coupons.validate('creatina20', [toCartItem(creatine, 1)]);
     expect(valid).toMatchObject({ valid: true, discountInCents: 2000 });
 
+    // The WhatsApp channel coupon is shared in lowercase; codes are normalized before lookup.
+    const whatsApp = await dependencies.coupons.validate('whatsapp-amigos', [
+      toCartItem(creatine, 1),
+    ]);
+    expect(whatsApp).toMatchObject({ valid: true, discountInCents: 3200 });
+
     const invalid = await dependencies.coupons.validate('NAOEXISTE', [toCartItem(creatine, 1)]);
     expect(invalid).toMatchObject({ valid: false, reason: 'not_found' });
 
