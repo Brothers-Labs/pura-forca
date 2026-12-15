@@ -40,6 +40,10 @@ tem versões publicadas; as entradas são agrupadas por entrega em `staging`.
 - Mensagem da compra pelo WhatsApp simplificada a pedido da loja: nova saudação do canal exclusivo,
   itens sem código e separados por linha em branco, sem o modelo de endereço de entrega e com as
   formas de pagamento (Pix, Pix parcelado em até 3x e link de pagamento).
+- Botão “Comprar pelo WhatsApp”, no verde do WhatsApp, passa para o card de resumo do carrinho,
+  logo abaixo de “Finalizar compra”; o card separado com os destaques do canal foi removido.
+- Barra de avisos e cabeçalho com o preto da logo; atalhos (Atendimento, Minha conta, Favoritos e
+  Carrinho) e o botão de menu em branco.
 - Produtos demonstrativos de outras marcas removidos do Mock Mode; banners, pedidos de exemplo e
   testes passam a usar o catálogo Essential Nutrition. Cupom `DUX5` substituído por `ESSENTIAL5`.
 

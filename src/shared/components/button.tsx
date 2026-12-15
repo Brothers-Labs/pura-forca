@@ -6,7 +6,7 @@ import { colors, layout, radius, spacing, typography } from '@/shared/theme';
 
 import { AppText } from './app-text';
 
-type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
+type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'whatsapp';
 type ButtonSize = 'sm' | 'md';
 
 export interface IconComponentProps {
@@ -51,6 +51,13 @@ const variantStyles: Readonly<
     hover: colors.dangerSurface,
     text: colors.danger,
     border: colors.danger,
+  },
+  whatsapp: {
+    background: colors.whatsapp,
+    hover: colors.whatsappHover,
+    // White on WhatsApp green fails WCAG contrast; dark text keeps the label readable.
+    text: colors.textPrimary,
+    border: colors.whatsapp,
   },
 };
 
