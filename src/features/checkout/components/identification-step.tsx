@@ -19,9 +19,12 @@ import {
 export function IdentificationStep({
   initialValue,
   onSubmit,
+  loginRedirect = '/checkout',
 }: {
   initialValue: IdentificationForm | null;
   onSubmit: (value: IdentificationForm) => void;
+  /** Where the "Entrar" link brings the customer back to after signing in. */
+  loginRedirect?: string;
 }) {
   const { user } = useSession();
   const { control, handleSubmit } = useForm<IdentificationFormInput, unknown, IdentificationForm>({
@@ -39,7 +42,7 @@ export function IdentificationStep({
       {!user ? (
         <AppText variant="small" color="textSecondary">
           Já tem conta?{' '}
-          <Link href={{ pathname: '/entrar', params: { redirect: '/checkout' } }}>
+          <Link href={{ pathname: '/entrar', params: { redirect: loginRedirect } }}>
             <AppText variant="small" style={styles.link}>
               Entrar
             </AppText>

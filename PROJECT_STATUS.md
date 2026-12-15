@@ -1,6 +1,6 @@
 # Status do projeto — Pura Força
 
-Atualizado em 30/11/2026. Branch de homologação: `staging`.
+Atualizado em 15/12/2026. Branch de homologação: `staging`.
 
 ## Objetivo
 
@@ -103,14 +103,15 @@ Pendente de validação pela Pura Força:
 
 ## Quality gates da última entrega
 
-`feat/whatsapp-order` (30/11/2026): lint, typecheck, 195 testes unitários/integração, build web e
-245 testes E2E (4 viewports) aprovados localmente, incluindo o envio do pedido pelo WhatsApp e a rota
-`/admin/whatsapp`.
+`feat/whatsapp-checkout-identification` (15/12/2026): lint, typecheck, 202 testes
+unitários/integração, build web e 251 testes E2E (4 viewports) aprovados localmente, incluindo a
+identificação, o cupom e a mensagem da compra pelo WhatsApp.
 
 ## Último commit relevante
 
-`feat/whatsapp-order`: compra pelo WhatsApp no carrinho, com números de venda e destaques editáveis
-pelo admin, tabela `whatsapp_channels` (RLS) e contrato REST.
+`feat/whatsapp-checkout-identification`: compra pelo WhatsApp passa pela tela de identificação
+(`/checkout/whatsapp`), com cupom de desconto e os dados do cliente no início da mensagem. Os
+destaques do canal editáveis no admin deixaram de aparecer na loja desde que o painel virou botão.
 
 ## Próxima tarefa recomendada
 
