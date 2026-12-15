@@ -30,7 +30,6 @@ interface WhatsAppOrderPanelProps {
   readonly items: readonly CartItem[];
   readonly totals: CartTotals;
   readonly couponCode: string | null;
-  readonly postalCode: string | null;
 }
 
 /**
@@ -38,12 +37,7 @@ interface WhatsAppOrderPanelProps {
  * channel, so while settings or numbers are loading, disabled or unavailable nothing is shown
  * and the regular checkout stays the only path.
  */
-export function WhatsAppOrderPanel({
-  items,
-  totals,
-  couponCode,
-  postalCode,
-}: WhatsAppOrderPanelProps) {
+export function WhatsAppOrderPanel({ items, totals, couponCode }: WhatsAppOrderPanelProps) {
   const settings = useStoreSettings();
   const channels = useWhatsAppChannels();
 
@@ -55,7 +49,7 @@ export function WhatsAppOrderPanel({
   const hasSeveralChannels = activeChannels.length > 1;
 
   const openChat = (channel: WhatsAppChannel) => {
-    const message = buildWhatsAppOrderMessage({ storeName, items, totals, couponCode, postalCode });
+    const message = buildWhatsAppOrderMessage({ storeName, items, totals, couponCode });
     Linking.openURL(buildWhatsAppUrl(channel.phoneNumber, message)).catch((error: unknown) => {
       console.error('Failed to open WhatsApp chat.', error);
       toast.error(
@@ -82,8 +76,7 @@ export function WhatsAppOrderPanel({
         })}
       </View>
       <AppText variant="caption" color="textSecondary">
-        Enviamos seu pedido pronto na conversa. Complete o endereço de entrega antes de enviar a
-        mensagem.
+        Enviamos seu pedido pronto na conversa. Frete e pagamento são combinados com nossa equipe.
       </AppText>
       {hasSeveralChannels ? <AppText variant="label">Escolha com quem falar:</AppText> : null}
       {activeChannels.map((channel) => (

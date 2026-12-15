@@ -21,36 +21,42 @@ function buildDraft(overrides: Partial<WhatsAppOrderDraft> = {}): WhatsAppOrderD
     ],
     totals: { subtotalInCents: 38970, discountInCents: 0 },
     couponCode: null,
-    postalCode: null,
     ...overrides,
   };
 }
 
 describe('buildWhatsAppOrderMessage', () => {
-  it('lists every item with quantity, unit price, line total and SKU', () => {
+  it('builds the simplified order summary with the payment methods', () => {
     const message = buildWhatsAppOrderMessage(buildDraft());
 
-    expect(message).toContain('Pura Força Suplementos');
-    expect(message).toContain(
-      '1. Whey Isolado (Chocolate)\n   2 x R$ 149,90 = R$ 299,80\n   Código: PF-WHEY-CHOC',
+    expect(message).toBe(
+      [
+        'Olá! Você está no canal exclusivo da Pura Força Suplementos. Tabela de preço especial para amigos!',
+        '',
+        '*Itens do pedido*',
+        '',
+        '1. Whey Isolado (Chocolate)',
+        '   2 x R$ 149,90 = R$ 299,80',
+        '',
+        '2. Creatina',
+        '   1 x R$ 89,90 = R$ 89,90',
+        '',
+        '*Subtotal:* R$ 389,70',
+        '*Total estimado (sem frete):* R$ 389,70',
+        '',
+        'Forma de pagamento:',
+        '1. Pix',
+        '2. Pix parcelado (até 3x)',
+        '3. Link de pagamento',
+      ].join('\n'),
     );
-    expect(message).toContain('2. Creatina\n   1 x R$ 89,90 = R$ 89,90\n   Código: PF-CREA');
-    expect(message).toContain('*Subtotal:* R$ 389,70');
-    expect(message).toContain('*Total estimado (sem frete):* R$ 389,70');
   });
 
-  it('asks the customer to fill in the delivery address', () => {
+  it('leaves out the SKU and the delivery address', () => {
     const message = buildWhatsAppOrderMessage(buildDraft());
 
-    expect(message).toContain('*Endereço de entrega* (por favor, complete antes de enviar)');
-    expect(message).toContain('Rua e número: ');
-    expect(message).toContain('CEP: ');
-  });
-
-  it('pre-fills the postal code typed in the shipping calculator', () => {
-    const message = buildWhatsAppOrderMessage(buildDraft({ postalCode: '89201000' }));
-
-    expect(message).toContain('CEP: 89201-000');
+    expect(message).not.toContain('PF-WHEY-CHOC');
+    expect(message).not.toContain('Endereço de entrega');
   });
 
   it('deducts a validated coupon from the estimated total', () => {

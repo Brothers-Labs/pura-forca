@@ -82,12 +82,7 @@ export function CartScreen() {
                 onPress={() => router.push('/produtos')}
               />
             </Surface>
-            <WhatsAppOrderPanel
-              items={items}
-              totals={totals}
-              couponCode={couponCode}
-              postalCode={shipping?.postalCode ?? null}
-            />
+            <WhatsAppOrderPanel items={items} totals={totals} couponCode={couponCode} />
           </View>
         </View>
       )}

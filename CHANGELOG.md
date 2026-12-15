@@ -37,6 +37,9 @@ tem versões publicadas; as entradas são agrupadas por entrega em `staging`.
 
 ### Alterado
 
+- Mensagem da compra pelo WhatsApp simplificada a pedido da loja: nova saudação do canal exclusivo,
+  itens sem código e separados por linha em branco, sem o modelo de endereço de entrega e com as
+  formas de pagamento (Pix, Pix parcelado em até 3x e link de pagamento).
 - Produtos demonstrativos de outras marcas removidos do Mock Mode; banners, pedidos de exemplo e
   testes passam a usar o catálogo Essential Nutrition. Cupom `DUX5` substituído por `ESSENTIAL5`.
 

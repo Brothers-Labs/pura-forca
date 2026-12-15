@@ -1,17 +1,17 @@
-import { formatPostalCode, onlyDigits } from '@/shared/utils/document';
+import { onlyDigits } from '@/shared/utils/document';
 import { formatCurrency } from '@/shared/utils/money';
 
 import type { CartItem, CartTotals } from '../models/cart.types';
 
 const WHATSAPP_BASE_URL = 'https://wa.me';
 
+const PAYMENT_METHODS: readonly string[] = ['Pix', 'Pix parcelado (até 3x)', 'Link de pagamento'];
+
 export interface WhatsAppOrderDraft {
   readonly storeName: string;
   readonly items: readonly CartItem[];
   readonly totals: Pick<CartTotals, 'subtotalInCents' | 'discountInCents'>;
   readonly couponCode: string | null;
-  /** Postal code already typed in the shipping calculator, if any. */
-  readonly postalCode: string | null;
 }
 
 function describeItem(item: CartItem, index: number): string {
@@ -20,7 +20,6 @@ function describeItem(item: CartItem, index: number): string {
   return [
     `${index + 1}. ${name}`,
     `   ${item.quantity} x ${formatCurrency(item.unitPriceInCents)} = ${lineTotal}`,
-    `   Código: ${item.sku}`,
   ].join('\n');
 }
 
@@ -35,17 +34,10 @@ function describeTotals({ totals, couponCode }: WhatsAppOrderDraft): string[] {
   return lines;
 }
 
-/** Blank address template: the customer completes it before sending the message. */
-function describeDeliveryAddress(postalCode: string | null): string[] {
-  const formattedPostalCode = postalCode ? formatPostalCode(postalCode) : '';
+function describePaymentMethods(): string[] {
   return [
-    '*Endereço de entrega* (por favor, complete antes de enviar)',
-    'Nome de quem recebe: ',
-    'Rua e número: ',
-    'Complemento: ',
-    'Bairro: ',
-    'Cidade/UF: ',
-    `CEP: ${formattedPostalCode}`,
+    'Forma de pagamento:',
+    ...PAYMENT_METHODS.map((method, index) => `${index + 1}. ${method}`),
   ];
 }
 
@@ -55,16 +47,16 @@ export function buildWhatsAppOrderMessage(draft: WhatsAppOrderDraft): string {
     throw new Error('A WhatsApp order message needs at least one cart item.');
   }
   return [
-    `Olá! Quero fazer este pedido na ${draft.storeName} pelo WhatsApp, com as condições especiais desse canal.`,
+    `Olá! Você está no canal exclusivo da ${draft.storeName}. Tabela de preço especial para amigos!`,
     '',
     '*Itens do pedido*',
-    ...draft.items.map(describeItem),
+    '',
+    // A blank line between items keeps long orders readable in the chat bubble.
+    draft.items.map(describeItem).join('\n\n'),
     '',
     ...describeTotals(draft),
     '',
-    ...describeDeliveryAddress(draft.postalCode),
-    '',
-    'Aguardo a confirmação do desconto, do frete e da forma de pagamento.',
+    ...describePaymentMethods(),
   ].join('\n');
 }
 
