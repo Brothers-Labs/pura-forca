@@ -57,23 +57,22 @@ export function CouponInput() {
   };
 
   return (
-    <View style={styles.form}>
-      <TextField
-        label="Cupom de desconto"
-        value={code}
-        onChangeText={setCode}
-        autoCapitalize="characters"
-        placeholder="Digite o código"
-        onSubmitEditing={submit}
-        testID="coupon-input"
-      />
-      <Button label="Aplicar" variant="secondary" onPress={submit} testID="coupon-submit" />
-    </View>
+    <TextField
+      label="Cupom de desconto"
+      value={code}
+      onChangeText={setCode}
+      autoCapitalize="characters"
+      placeholder="Digite o código"
+      onSubmitEditing={submit}
+      testID="coupon-input"
+      trailingAction={
+        <Button label="Aplicar" variant="secondary" onPress={submit} testID="coupon-submit" />
+      }
+    />
   );
 }
 
 const styles = StyleSheet.create({
-  form: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.sm },
   applied: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   appliedText: { flex: 1, gap: spacing.xxs },
 });

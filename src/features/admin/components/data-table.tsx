@@ -11,6 +11,8 @@ export interface DataTableColumn<TRow> {
 }
 
 const DEFAULT_COLUMN_WIDTH = 160;
+/** Fits the compact ActionMenu trigger, so the row actions never fall off the visible area. */
+export const ACTIONS_COLUMN_WIDTH = 130;
 
 /** Horizontally scrollable table so wide admin data never breaks small viewports. */
 export function DataTable<TRow>({

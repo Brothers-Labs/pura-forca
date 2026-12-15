@@ -1,15 +1,14 @@
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
 
+import { ActionMenu } from '@/shared/components/action-menu';
 import { Button } from '@/shared/components/button';
 import { ConfirmDialog } from '@/shared/components/modal-dialog';
 import { EmptyState, ErrorState, LoadingIndicator } from '@/shared/components/state-views';
 import { Surface } from '@/shared/components/surface';
 import { toast } from '@/shared/components/toast';
-import { spacing } from '@/shared/theme';
 
 import { AdminShell } from '../components/admin-shell';
-import { DataTable, type DataTableColumn } from '../components/data-table';
+import { ACTIONS_COLUMN_WIDTH, DataTable, type DataTableColumn } from '../components/data-table';
 import { EntityForm, type FieldSection } from '../components/entity-form';
 import { adminResourceDefinitions, type ListedAdminResource } from '../config/resource-definitions';
 import { useAdminRemove, useAdminResource, useAdminSave } from '../hooks/use-admin';
@@ -37,16 +36,26 @@ export function AdminResourceScreen<Resource extends ListedAdminResource>({
   const [editing, setEditing] = useState<Entity | null>(null);
   const [pendingRemoval, setPendingRemoval] = useState<Entity | null>(null);
 
+  // The first column holds the row title (name, code…), which identifies the row's actions.
+  const describeEntity = (entity: Entity): string => {
+    const title = definition.columns[0]?.render(entity);
+    return typeof title === 'string' ? title : `${definition.singular} ${entity.id}`;
+  };
+
   const columns: readonly DataTableColumn<Entity>[] = [
     ...definition.columns,
     {
       label: 'Ações',
-      width: 200,
+      width: ACTIONS_COLUMN_WIDTH,
       render: (entity: Entity) => (
-        <View style={styles.actions}>
-          <Button label="Editar" size="sm" variant="secondary" onPress={() => setEditing(entity)} testID={`edit-${entity.id}`} />
-          <Button label="Excluir" size="sm" variant="ghost" onPress={() => setPendingRemoval(entity)} />
-        </View>
+        <ActionMenu
+          accessibilityLabel={describeEntity(entity)}
+          testID={`actions-${entity.id}`}
+          items={[
+            { label: 'Editar', onPress: () => setEditing(entity), testID: `edit-${entity.id}` },
+            { label: 'Excluir', onPress: () => setPendingRemoval(entity), isDestructive: true },
+          ]}
+        />
       ),
     },
   ];
@@ -105,7 +114,3 @@ export function AdminResourceScreen<Resource extends ListedAdminResource>({
     </AdminShell>
   );
 }
-
-const styles = StyleSheet.create({
-  actions: { flexDirection: 'row', gap: spacing.xs },
-});
