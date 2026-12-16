@@ -10,6 +10,7 @@ import {
 import { buildWhatsAppUrl } from '@/features/checkout/utils/whatsapp-order';
 import {
   getNextWhatsAppOrderStatuses,
+  isWhatsAppOrderOpen,
   WHATSAPP_ORDER_EXPIRATION_IN_DAYS,
 } from '@/features/checkout/utils/whatsapp-order-lifecycle';
 import type { HomeSection } from '@/features/home/models/home.schema';
@@ -50,6 +51,7 @@ import {
   useUpdateOrderStatus,
   useUpdateWhatsAppOrderStatus,
 } from '../hooks/use-admin';
+import type { QuickFilter } from '../utils/table-query';
 import { AdminResourceScreen } from './admin-resource-screen';
 
 function Metric({ label, value }: { label: string; value: string }) {
@@ -154,8 +156,20 @@ export function AdminInventoryScreen() {
   return <AdminResourceScreen resource="products" title="Estoque" sections={inventorySections} allowCreate={false} />;
 }
 
-export function AdminOrdersScreen() {
-  const orders = useAdminOrders();
+const inProgressOrderStatuses: ReadonlySet<OrderStatus> = new Set(['payment_approved', 'in_separation', 'shipped']);
+
+const orderQuickFilters: readonly QuickFilter<Order>[] = [
+  { key: 'aguardando-pagamento', label: 'Aguardando pagamento', matches: (order) => order.status === 'awaiting_payment' },
+  { key: 'em-andamento', label: 'Em andamento', matches: (order) => inProgressOrderStatuses.has(order.status) },
+  { key: 'entregues', label: 'Entregues', matches: (order) => order.status === 'delivered' },
+  {
+    key: 'cancelados',
+    label: 'Cancelados ou estornados',
+    matches: (order) => order.status === 'cancelled' || order.status === 'refunded',
+  },
+];
+
+export function AdminOrdersScreen() {  const orders = useAdminOrders();
   const updateStatus = useUpdateOrderStatus();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selected = orders.data?.find((order) => order.id === selectedId) ?? null;
@@ -193,6 +207,7 @@ export function AdminOrdersScreen() {
         <DataTable
           rows={orders.data}
           getKey={(order) => order.id}
+          quickFilters={orderQuickFilters}
           columns={[
             { label: 'Pedido', render: (order) => order.number },
             { label: 'Data', render: (order) => formatDate(order.createdAt), sortValue: (order) => order.createdAt },
@@ -232,6 +247,16 @@ const whatsAppOrderStatusTones: Readonly<Record<WhatsAppOrderStatus, BadgeTone>>
   lost: 'neutral',
   expired: 'danger',
 };
+
+const whatsAppOrderQuickFilters: readonly QuickFilter<WhatsAppOrder>[] = [
+  { key: 'em-aberto', label: 'Em aberto', matches: (order) => isWhatsAppOrderOpen(order.status) },
+  { key: 'convertidos', label: 'Convertidos', matches: (order) => order.status === 'converted' },
+  {
+    key: 'sem-venda',
+    label: 'Perdidos ou expirados',
+    matches: (order) => order.status === 'lost' || order.status === 'expired',
+  },
+];
 
 function openCustomerChat(phone: string) {
   // Customer phones are stored as Brazilian national digits; wa.me needs the country code.
@@ -282,6 +307,7 @@ export function AdminWhatsAppOrdersScreen() {
         <DataTable
           rows={orders.data}
           getKey={(order) => order.id}
+          quickFilters={whatsAppOrderQuickFilters}
           columns={[
             { label: 'Pedido', render: (order) => order.number },
             { label: 'Data', render: (order) => formatDate(order.createdAt), sortValue: (order) => order.createdAt },
@@ -355,8 +381,19 @@ export function AdminCustomersScreen() {
   );
 }
 
-export function AdminCommissionsScreen() {
-  const commissions = useAdminCommissions();
+const commissionQuickFilters: readonly QuickFilter<PartnerCommission>[] = [
+  // Same rule as the dashboard's "Comissões a liberar", so the counts match.
+  {
+    key: 'a-liberar',
+    label: 'A liberar',
+    matches: (commission) => commission.status === 'pending' || commission.status === 'approved',
+  },
+  { key: 'disponiveis', label: 'Disponíveis', matches: (commission) => commission.status === 'available' },
+  { key: 'pagas', label: 'Pagas', matches: (commission) => commission.status === 'paid' },
+  { key: 'estornadas', label: 'Estornadas', matches: (commission) => commission.status === 'reversed' },
+];
+
+export function AdminCommissionsScreen() {  const commissions = useAdminCommissions();
   const update = useUpdateCommissionStatus();
   return (
     <AdminShell title="Comissões">
@@ -370,6 +407,7 @@ export function AdminCommissionsScreen() {
         <DataTable
           rows={commissions.data}
           getKey={(commission) => commission.id}
+          quickFilters={commissionQuickFilters}
           columns={[
             { label: 'Pedido', render: (commission) => commission.orderNumber },
             { label: 'Parceiro', render: (commission) => commission.partnerId },
