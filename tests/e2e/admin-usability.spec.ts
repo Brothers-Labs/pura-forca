@@ -122,6 +122,8 @@ test.describe('usabilidade do admin', () => {
     // Typing highlights the first match; Enter picks it.
     await byTestId(page, 'field-categoryId').click();
     await byTestId(page, 'field-categoryId-search').fill('whey');
+    // The options load with the form; Enter needs the highlighted match to be listed.
+    await expect(page.getByRole('option', { name: /Whey/ }).first()).toBeVisible();
     await byTestId(page, 'field-categoryId-search').press('Enter');
     await expect(byTestId(page, 'field-categoryId')).toContainText('Whey');
 
@@ -249,6 +251,64 @@ test.describe('usabilidade do admin', () => {
     await expect(page).toHaveURL(/\/admin\/marcas$/);
     await expect(leaveDialog).toHaveCount(0);
     await expect(sameDocument).toHaveCount(1);
+  });
+
+  test('salvar valida o formulário e leva ao primeiro campo com erro', async ({ page }) => {
+    await login(page, 'admin@demo.puraforca.com.br');
+    await gotoApp(page, '/admin/marcas');
+    await page.getByRole('button', { name: 'Nova marca' }).click();
+    await byTestId(page, 'field-position').fill('abc');
+    await byTestId(page, 'entity-save').click();
+
+    // Nothing is sent: every problem shows on its field and the first one gets the focus.
+    const summary = byTestId(page, 'entity-form-errors');
+    await expect(summary).toContainText(
+      'Revise os campos destacados: 4 campos precisam de ajuste.',
+    );
+    const name = byTestId(page, 'field-name');
+    await expect(name).toBeFocused();
+    await expect(name).toBeInViewport();
+    await expect(name).toHaveAttribute('aria-invalid', 'true');
+    await expect(page.getByText('Informe um número inteiro.')).toBeVisible();
+
+    // Once shown, the messages follow the edits.
+    await name.fill('Marca Validada');
+    await expect(name).toHaveAttribute('aria-invalid', 'false');
+    await expect(summary).toContainText('3 campos precisam de ajuste.');
+    await byTestId(page, 'field-slug').fill('Marca Validada');
+    await expect(page.getByText('Use apenas letras minúsculas, números e hífens.')).toBeVisible();
+
+    await byTestId(page, 'field-slug').fill('marca-validada');
+    await byTestId(page, 'field-position').fill('5');
+    await byTestId(page, 'field-manufacturerId').click();
+    await byTestId(page, 'field-manufacturerId-search').fill('Nutra Gold');
+    await byTestId(page, 'field-manufacturerId-search').press('Enter');
+    await expect(summary).toHaveCount(0);
+    await byTestId(page, 'entity-save').click();
+    await expect(page.getByText('Alterações salvas.')).toBeVisible();
+    await expect(page.getByText('Marca Validada')).toBeVisible();
+  });
+
+  test('dashboard compara o período escolhido com o anterior', async ({ page }) => {
+    // 18/11/2026, 12:00 in São Paulo: the demo order PF-100489 (15/11) falls in the last 7 days.
+    await page.clock.setFixedTime(new Date('2026-11-18T15:00:00.000Z'));
+    await login(page, 'admin@demo.puraforca.com.br');
+    await gotoApp(page, '/admin');
+
+    const performance = byTestId(page, 'dashboard-period');
+    await expect(page.getByText('Comparado com os 7 dias anteriores.')).toBeVisible();
+    await expect(performance).toContainText('R$ 149,40');
+    await expect(performance).toContainText('Sem base anterior');
+
+    await byTestId(page, 'dashboard-period-hoje').click();
+    await expect(page).toHaveURL(/\/admin\?periodo=hoje$/);
+    await expect(page.getByText('Comparado com ontem até este horário.')).toBeVisible();
+    await expect(performance).toContainText('R$ 0,00');
+    await expect(performance).not.toContainText('Sem base anterior');
+
+    // The period is part of the link, so reloading keeps it.
+    await page.reload();
+    await expect(page.getByText('Comparado com ontem até este horário.')).toBeVisible();
   });
 
   test('menu lembra os grupos abertos depois de recarregar', async ({ page }) => {

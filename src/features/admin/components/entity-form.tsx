@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { StyleSheet, View, type ViewInstance } from 'react-native';
+import type { z } from 'zod';
 
 import { AppError, getErrorMessage } from '@/core/errors/app-error';
 import { AppText } from '@/shared/components/app-text';
@@ -11,12 +12,15 @@ import { TextField } from '@/shared/components/text-field';
 import { toast } from '@/shared/components/toast';
 import { useUnsavedChangesWarning } from '@/shared/hooks/use-unsaved-changes-warning';
 import { colors, radius, spacing } from '@/shared/theme';
+import { focusFirstInvalidField } from '@/shared/utils/focus-first-invalid-field';
 import { formatCentsForInput, parseCurrencyInputToCents } from '@/shared/utils/money';
 
 import { adminResourceDefinitions } from '../config/resource-definitions';
+import { adminResourceSchemas } from '../models/admin-resources';
 import { useAdminSave, useReferenceOptions } from '../hooks/use-admin';
 import type { ReferenceOption, ReferenceResource } from '../models/reference-option';
 import type { AdminEntityMap } from '../repositories/admin.repository';
+import { assignErrorsToFields, validateDraft, type FieldErrors } from '../utils/form-validation';
 import { getAtPath, setAtPath } from '../utils/object-path';
 import { ReferenceField } from './reference-field';
 
@@ -184,6 +188,7 @@ function InlineCreateDialog<Resource extends ReferenceResource>({
       <EntityForm<AdminEntityMap[Resource]>
         initialValue={initialValue}
         sections={definition.sections}
+        schema={adminResourceSchemas[resource]}
         isSaving={save.isPending}
         error={save.error}
         onCancel={onClose}
@@ -206,9 +211,30 @@ function issuesByPath(error: unknown): Record<string, string> {
   return details?.path ? { [details.path]: error.message } : {};
 }
 
+/** Typed text the draft cannot hold faithfully (a money or integer field that does not parse). */
+function inputTextErrors(fields: readonly FieldDescriptor[], texts: Readonly<Record<string, string>>): FieldErrors {
+  const errors: Record<string, string> = {};
+  for (const field of fields) {
+    const text = texts[field.path]?.trim();
+    if (!text) continue;
+    if (isMoneyField(field) && parseCurrencyInputToCents(text) === null) {
+      errors[field.path] = 'Informe um valor em reais (ex.: 149,90).';
+    } else if (isIntegerField(field) && !/^-?\d+$/.test(text)) {
+      errors[field.path] = 'Informe um número inteiro.';
+    }
+  }
+  return errors;
+}
+
+function describeErrorCount(count: number): string {
+  return count === 1 ? '1 campo precisa de ajuste.' : `${count} campos precisam de ajuste.`;
+}
+
 interface EntityFormProps<TEntity> {
   readonly initialValue: TEntity;
   readonly sections: readonly FieldSection[];
+  /** The schema the service enforces, checked here first so every problem shows on its field. */
+  readonly schema: z.ZodType;
   readonly onSave: (entity: TEntity) => void;
   readonly onCancel: () => void;
   readonly isSaving: boolean;
@@ -216,12 +242,14 @@ interface EntityFormProps<TEntity> {
 }
 
 /**
- * Descriptor-driven editor shared by every admin resource. Validation happens in the
- * service with the same Zod schemas used by the repositories.
+ * Descriptor-driven editor shared by every admin resource. Saving first validates the draft
+ * with the same Zod schema the service uses: invalid fields are marked with their messages and
+ * the first one is brought into view; once shown, the messages follow the edits.
  */
 export function EntityForm<TEntity>({
   initialValue,
   sections,
+  schema,
   onSave,
   onCancel,
   isSaving,
@@ -230,9 +258,39 @@ export function EntityForm<TEntity>({
   const [draft, setDraft] = useState(initialValue);
   const [texts, setTexts] = useState<Record<string, string>>({});
   const [isConfirmingDiscard, setIsConfirmingDiscard] = useState(false);
-  const fieldErrors = issuesByPath(error);
+  const [hasTriedSaving, setHasTriedSaving] = useState(false);
+  const [focusRequest, setFocusRequest] = useState(0);
+  const formRef = useRef<ViewInstance>(null);
+  const fields = useMemo(() => sections.flatMap((section) => section.fields), [sections]);
+  // Checkboxes cannot show a message, so their (unlikely) errors go to the summary instead.
+  const errorFieldPaths = useMemo(
+    () => fields.filter((field) => field.kind !== 'boolean').map((field) => field.path),
+    [fields],
+  );
+  const collectClientErrors = (): FieldErrors => ({ ...validateDraft(schema, draft), ...inputTextErrors(fields, texts) });
+  const clientErrors = hasTriedSaving ? collectClientErrors() : {};
+  const clientErrorCount = Object.keys(clientErrors).length;
+  const { byField: fieldErrors, unassigned: unassignedErrors } = assignErrorsToFields(
+    { ...issuesByPath(error), ...clientErrors },
+    errorFieldPaths,
+  );
   const isDirty = useMemo(() => JSON.stringify(draft) !== JSON.stringify(initialValue), [draft, initialValue]);
   useUnsavedChangesWarning(isDirty);
+
+  // Runs after the messages render, so the invalid fields are already marked; a rejection from
+  // the service (a field error found only there) lands on its field the same way.
+  useEffect(() => {
+    if (focusRequest > 0 || error) focusFirstInvalidField(formRef.current);
+  }, [focusRequest, error]);
+
+  const save = () => {
+    setHasTriedSaving(true);
+    if (Object.keys(collectClientErrors()).length > 0) {
+      setFocusRequest((request) => request + 1);
+      return;
+    }
+    onSave(draft);
+  };
 
   const cancel = () => (isDirty ? setIsConfirmingDiscard(true) : onCancel());
 
@@ -283,7 +341,7 @@ export function EntityForm<TEntity>({
         ? field.options.filter((option) => filterOptions(option, draft) || option.value === value)
         : field.options;
       return (
-        <View key={field.path} style={styles.select}>
+        <View key={field.path} style={styles.select} aria-invalid={Boolean(errorMessage)}>
           <AppText variant="label">{field.label}</AppText>
           <View style={styles.chips}>
             {visibleOptions.map((option) => (
@@ -313,14 +371,23 @@ export function EntityForm<TEntity>({
   };
 
   return (
-    <View style={styles.form}>
+    <View ref={formRef} style={styles.form}>
       {sections.map((section) => (
         <View key={section.title} style={styles.section}>
           <AppText variant="heading3">{section.title}</AppText>
           <View style={styles.grid}>{section.fields.map(renderField)}</View>
         </View>
       ))}
-      {error ? (
+      {clientErrorCount > 0 ? (
+        <View style={styles.error} role="alert" testID="entity-form-errors">
+          <AppText color="danger">Revise os campos destacados: {describeErrorCount(clientErrorCount)}</AppText>
+          {unassignedErrors.map((message) => (
+            <AppText key={message} variant="small" color="danger">
+              {message}
+            </AppText>
+          ))}
+        </View>
+      ) : error ? (
         <View style={styles.error} role="alert">
           <AppText color="danger">{getErrorMessage(error)}</AppText>
         </View>
@@ -332,7 +399,7 @@ export function EntityForm<TEntity>({
           </AppText>
         ) : null}
         <Button label="Cancelar" variant="ghost" onPress={cancel} testID="entity-cancel" />
-        <Button label="Salvar" isLoading={isSaving} onPress={() => onSave(draft)} testID="entity-save" />
+        <Button label="Salvar" isLoading={isSaving} onPress={save} testID="entity-save" />
       </StickyFooter>
       <ConfirmDialog
         isVisible={isConfirmingDiscard}
@@ -356,7 +423,7 @@ const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
   select: { gap: spacing.xs, flexBasis: '100%' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
-  error: { padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.dangerSurface },
+  error: { gap: spacing.xs, padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.dangerSurface },
   // Long forms keep Save in reach: the bar sticks to the bottom of the screen until the form ends.
   actions: {
     flexDirection: 'row',
