@@ -188,6 +188,69 @@ test.describe('usabilidade do admin', () => {
     await expect(leaveDialog).toHaveCount(0);
   });
 
+  test('logo do cabeçalho pede confirmação antes de sair com alterações não salvas', async ({
+    page,
+  }) => {
+    await login(page, 'admin@demo.puraforca.com.br');
+    await gotoApp(page, '/admin/marcas');
+    await page.evaluate(() => {
+      document.documentElement.dataset.e2eDocument = 'kept';
+    });
+    await page.getByRole('button', { name: 'Nova marca' }).click();
+    await byTestId(page, 'field-name').fill('Marca em edição');
+
+    const homeLink = page.getByRole('link', { name: 'Pura Força Suplementos — página inicial' });
+    const leaveDialog = page.getByRole('dialog', { name: 'Sair sem salvar?' });
+
+    await homeLink.click();
+    await expect(leaveDialog).toBeVisible();
+    await leaveDialog.getByRole('button', { name: 'Cancelar' }).click();
+    await expect(page).toHaveURL(/\/admin\/marcas$/);
+    await expect(byTestId(page, 'field-name')).toHaveValue('Marca em edição');
+
+    await homeLink.click();
+    await leaveDialog.getByRole('button', { name: 'Sair sem salvar' }).click();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.locator('html[data-e2e-document="kept"]')).toHaveCount(1);
+  });
+
+  test('botão voltar do navegador pede confirmação com alterações não salvas', async ({ page }) => {
+    await login(page, 'admin@demo.puraforca.com.br');
+    await gotoApp(page, '/admin/fabricantes');
+    // A mark on the document proves the menu navigates inside the app instead of reloading it.
+    await page.evaluate(() => {
+      document.documentElement.dataset.e2eDocument = 'kept';
+    });
+    const sameDocument = page.locator('html[data-e2e-document="kept"]');
+    const menu = page.getByRole('navigation', { name: 'Administração' }).filter({ visible: true });
+    await menu.getByRole('link', { name: 'Marcas', exact: true }).click();
+    await expect(page).toHaveURL(/\/admin\/marcas$/);
+    await expect(sameDocument).toHaveCount(1);
+    await page.getByRole('button', { name: 'Nova marca' }).click();
+    await byTestId(page, 'field-name').fill('Marca em edição');
+
+    const leaveDialog = page.getByRole('dialog', { name: 'Sair sem salvar?' });
+    const pressBrowserBack = () => page.evaluate(() => window.history.back());
+
+    // Staying returns to the page that holds the edits.
+    await pressBrowserBack();
+    await expect(leaveDialog).toBeVisible();
+    await leaveDialog.getByRole('button', { name: 'Cancelar' }).click();
+    await expect(page).toHaveURL(/\/admin\/marcas$/);
+    await expect(byTestId(page, 'field-name')).toHaveValue('Marca em edição');
+
+    await pressBrowserBack();
+    await leaveDialog.getByRole('button', { name: 'Sair sem salvar' }).click();
+    await expect(page).toHaveURL(/\/admin\/fabricantes$/);
+    await expect(page.getByRole('heading', { name: 'Fabricantes', level: 1 })).toBeVisible();
+
+    // With nothing unsaved, the history moves freely again.
+    await page.evaluate(() => window.history.forward());
+    await expect(page).toHaveURL(/\/admin\/marcas$/);
+    await expect(leaveDialog).toHaveCount(0);
+    await expect(sameDocument).toHaveCount(1);
+  });
+
   test('menu lembra os grupos abertos depois de recarregar', async ({ page }) => {
     await login(page, 'admin@demo.puraforca.com.br');
     await gotoApp(page, '/admin');

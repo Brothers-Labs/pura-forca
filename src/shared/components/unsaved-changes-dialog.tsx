@@ -1,3 +1,4 @@
+import { useHistoryBackGuard } from '@/shared/hooks/use-history-back-guard';
 import { useUnsavedChangesStore } from '@/shared/store/unsaved-changes.store';
 
 import { ConfirmDialog } from './modal-dialog';
@@ -7,6 +8,7 @@ import { ConfirmDialog } from './modal-dialog';
  * the root, because the router keeps previous screens (and their dialogs) mounted.
  */
 export function UnsavedChangesDialogHost() {
+  useHistoryBackGuard();
   const isVisible = useUnsavedChangesStore((state) => state.pendingLeave !== null);
   const confirmLeave = useUnsavedChangesStore((state) => state.confirmLeave);
   const cancelLeave = useUnsavedChangesStore((state) => state.cancelLeave);

@@ -1,9 +1,10 @@
-import { Link, router, usePathname, type Href } from 'expo-router';
+import { Link, usePathname, type Href } from 'expo-router';
 import { ChevronDown, ChevronRight, ChevronUp } from 'lucide-react-native';
 import { useState, type ComponentType } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import { useBreakpoint } from '@/shared/hooks/use-breakpoint';
+import { useGuardedLinkPress } from '@/shared/hooks/use-guarded-link-press';
 import { useInteractionState } from '@/shared/hooks/use-interaction-state';
 import { colors, radius, spacing } from '@/shared/theme';
 import { findActiveHref } from '@/shared/utils/active-route';
@@ -55,21 +56,15 @@ function NavigationLink({ item, isActive }: { item: SideNavigationItem; isActive
   const { isHovered, isFocused, handlers } = useInteractionState();
   const Icon = item.icon;
   const foreground = isActive ? colors.textInverse : colors.textPrimary;
-  const hasUnsavedChanges = useUnsavedChangesStore((state) => state.dirtySourceIds.length > 0);
-  const requestLeave = useUnsavedChangesStore((state) => state.requestLeave);
+  const guardedPress = useGuardedLinkPress(item.href);
   return (
-    <Link
-      href={item.href}
-      asChild
-      onPress={(event) => {
-        if (!hasUnsavedChanges) return;
-        // Prevented events are not followed by the Link; navigation resumes once confirmed.
-        event.preventDefault();
-        requestLeave(() => router.push(item.href));
-      }}
-    >
+    <Link href={item.href} asChild>
       <Pressable
         {...handlers}
+        // On the child, not the Link: the Slot runs it before the Link's own handler, which skips
+        // navigating once it is prevented. An `onPress` on the Link would replace that handler and
+        // let the browser follow the anchor with a full page load.
+        onPress={guardedPress}
         role="link"
         aria-current={isActive ? 'page' : undefined}
         // Link's Slot merges styles into a nested array that React Native Web cannot apply to
