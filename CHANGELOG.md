@@ -7,6 +7,14 @@ tem versões publicadas; as entradas são agrupadas por entrega em `staging`.
 
 ### Adicionado
 
+- Ações em lote nos cadastros do admin: caixas de seleção por linha (e por cartão no celular),
+  “Selecionar todos desta página” e “Selecionar todos os N” da lista filtrada; Ativar, Desativar
+  (Suspender nos parceiros) e Excluir com confirmação. Os registros são gravados um a um e uma
+  falha não interrompe os demais: o aviso diz quantos foram concluídos e o motivo da falha.
+- Exportação em CSV em todas as listagens do admin: exporta a seleção ou, sem seleção, a lista
+  filtrada, buscada e ordenada (todas as páginas). Arquivo `lista-AAAA-MM-DD.csv` em UTF-8 com BOM e
+  separado por ponto e vírgula, pronto para planilhas em português; células que começam como
+  fórmula são neutralizadas.
 - Menu do admin mostra quantos pedidos WhatsApp estão em aberto (aguardando contato ou em
   negociação), no item “Pedidos WhatsApp”, no grupo “Vendas” quando recolhido e no botão do menu
   no celular.
