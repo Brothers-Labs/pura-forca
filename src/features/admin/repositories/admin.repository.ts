@@ -3,6 +3,7 @@ import type {
   WhatsAppOrder,
   WhatsAppOrderStatus,
 } from '@/features/checkout/models/whatsapp-order.schema';
+import type { WhatsAppOrdersSummary } from '@/features/checkout/utils/whatsapp-order-lifecycle';
 import type { Coupon } from '@/features/coupons/models/coupon.schema';
 import type { Customer } from '@/features/customers/models/customer.schema';
 import type { Banner, Benefit, HomeSection } from '@/features/home/models/home.schema';
@@ -48,6 +49,7 @@ export interface AdminDashboardSummary {
   readonly activeProductsCount: number;
   readonly customersCount: number;
   readonly pendingCommissionsInCents: number;
+  readonly whatsApp: WhatsAppOrdersSummary;
 }
 
 export interface AdminRepository {

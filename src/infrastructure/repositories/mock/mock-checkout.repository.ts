@@ -7,7 +7,6 @@ import type { Order } from '@/features/orders/models/order.schema';
 import type { Partner, PartnerCommission } from '@/features/partners/models/partner.schema';
 import type { Payment } from '@/features/payments/models/payment.schema';
 import type { PaymentProvider } from '@/features/payments/repositories/payment-provider';
-import type { ProductRecord } from '@/features/products/models/product.schema';
 import type { ShippingProvider } from '@/features/shipping/repositories/shipping-provider';
 import { calculateInstallmentPlan, calculatePercentageOf } from '@/shared/utils/money';
 import { nowIso } from '@/shared/utils/date';
@@ -15,6 +14,7 @@ import { generateId } from '@/shared/utils/id';
 
 import { validateCouponAgainstDatabase } from './mock-coupon.repository';
 import type { MockDatabase } from './mock-database';
+import { deductStock } from './mock-inventory';
 import { priceLines, sumLineTotals, toCouponLines, type PricedLine } from './mock-order-pricing';
 import type { MockRuntime } from './mock-runtime';
 import type { CurrentUserReader } from './mock-session';
@@ -27,16 +27,6 @@ function nextOrderNumber(orders: readonly Order[]): string {
     return Number.isFinite(numeric) ? Math.max(max, numeric) : max;
   }, FIRST_ORDER_NUMBER);
   return `PF-${highest + 1}`;
-}
-
-function decrementInventory<TEntity extends { id: string; inventory: ProductRecord['inventory'] }>(
-  entity: TEntity,
-  quantity: number,
-): TEntity {
-  const availableQuantity = Math.max(0, entity.inventory.availableQuantity - quantity);
-  const status =
-    availableQuantity === 0 ? 'out_of_stock' : availableQuantity < 10 ? 'low_stock' : 'in_stock';
-  return { ...entity, inventory: { availableQuantity, status } };
 }
 
 /**
@@ -217,25 +207,14 @@ export class MockCheckoutRepository implements CheckoutRepository {
     partner: Partner | null,
     idempotencyKey: string,
   ): Promise<void> {
-    const quantityByProduct = new Map<string, number>();
-    const quantityByVariant = new Map<string, number>();
-    for (const { product, variant, item } of lines) {
-      const target = variant ? quantityByVariant : quantityByProduct;
-      const key = variant?.id ?? product.id;
-      target.set(key, (target.get(key) ?? 0) + item.quantity);
-    }
-
-    await this.database.update('products', (products) =>
-      products.map((product) => {
-        const quantity = quantityByProduct.get(product.id);
-        return quantity ? decrementInventory(product, quantity) : product;
-      }),
-    );
-    await this.database.update('productVariants', (variants) =>
-      variants.map((variant) => {
-        const quantity = quantityByVariant.get(variant.id);
-        return quantity ? decrementInventory(variant, quantity) : variant;
-      }),
+    await deductStock(
+      this.database,
+      lines.map(({ item }) => ({
+        productId: item.productId,
+        variantId: item.variantId,
+        name: item.name,
+        quantity: item.quantity,
+      })),
     );
     if (coupon) {
       await this.database.update('coupons', (coupons) =>

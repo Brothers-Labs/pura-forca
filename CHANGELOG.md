@@ -7,6 +7,18 @@ tem versões publicadas; as entradas são agrupadas por entrega em `staging`.
 
 ### Adicionado
 
+- Ciclo de vida dos pedidos WhatsApp: só as mudanças de situação válidas aparecem no menu (um pedido
+  convertido é final; perdido ou expirado pode voltar à negociação). Converter pede confirmação e
+  baixa o estoque dos itens uma única vez; sem estoque, a conversão é recusada e o pedido continua
+  aberto. Pedidos em aberto sem atualização por 7 dias passam a “Expirado”.
+- Dashboard do admin com o canal WhatsApp: pedidos recebidos, em aberto, convertidos, taxa de
+  conversão (sobre os encerrados) e receita convertida.
+- Backend dos pedidos WhatsApp no Supabase (proposto, não aplicado): tabelas `whatsapp_orders` e
+  `whatsapp_order_items`, coluna `coupons.sales_channel` e funções que reprecificam os itens,
+  revalidam o cupom no canal WhatsApp, numeram sem buracos (`WA-1001`…), controlam as transições e
+  baixam o estoque com `inventory_movements`. Dados do cliente visíveis só para administradores.
+  Validado num Postgres local com `supabase/tests/whatsapp_orders.sql`; no modo Supabase o app usa
+  essas funções em vez do contrato REST.
 - Campos que ligam registros por ID viram seleção pelo nome, com busca por nome, código ou ID:
   categoria, subcategoria, marca e fabricante do produto; categoria pai; fabricante da marca;
   parceiro, categorias, produtos e fabricantes elegíveis do cupom; produtos e categorias da

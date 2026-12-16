@@ -6,13 +6,15 @@ import { checkoutItemSchema, identificationFormSchema } from './checkout.schema'
 
 /**
  * Lifecycle of an order sent through WhatsApp. It is a sales lead until the team closes the
- * deal in the conversation, so it never reserves stock nor charges the customer.
+ * deal in the conversation: it never charges the customer, and its stock is deducted only when
+ * it is converted. Open orders idle for too long expire (see whatsapp-order-lifecycle.ts).
  */
 export const whatsAppOrderStatusSchema = z.enum([
   'awaiting_contact',
   'in_negotiation',
   'converted',
   'lost',
+  'expired',
 ]);
 export type WhatsAppOrderStatus = z.infer<typeof whatsAppOrderStatusSchema>;
 
