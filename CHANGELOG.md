@@ -12,6 +12,9 @@ tem versões publicadas; as entradas são agrupadas por entrega em `staging`.
   parceiro, categorias, produtos e fabricantes elegíveis do cupom; produtos e categorias da
   promoção. A subcategoria lista só as filhas da categoria escolhida e é limpa quando a categoria
   muda. Um ID sem registro aparece como “(não encontrado)” em vez de sumir.
+- “Modalidades autorizadas” do parceiro vira um select múltiplo com os nomes das modalidades
+  (Comissão financeira, Crédito para compras, Desconto exclusivo para alunos e Modelo híbrido),
+  em vez dos códigos digitados separados por vírgula.
 - Menu do admin com grupos recolhíveis: Dashboard fixo no topo e Catálogo, Vendas, Parceiros,
   Conteúdo da loja, Sistema e Minha conta (por último) abrindo e fechando pelo título. O grupo da
   página atual já vem aberto. Administradores veem o mesmo menu em Minha conta. No celular, o

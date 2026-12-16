@@ -108,6 +108,28 @@ test.describe('acesso e administração', () => {
     await expect(byTestId(page, 'field-categoryId')).toContainText('Whey Protein');
   });
 
+  test('modalidades autorizadas do parceiro são um select múltiplo', async ({ page }) => {
+    await login(page, 'admin@demo.puraforca.com.br');
+    await gotoApp(page, '/admin/parceiros');
+    await byTestId(page, 'actions-partner_003').click();
+    await byTestId(page, 'edit-partner_003').click();
+
+    const models = byTestId(page, 'field-allowedBenefitModels');
+    await expect(models).toHaveText(/Crédito para compras/);
+    await models.click();
+    await byTestId(page, 'field-allowedBenefitModels-option-commission').click();
+    await byTestId(page, 'field-allowedBenefitModels-done').click();
+    await expect(models).toHaveText(/Crédito para compras, Comissão financeira/);
+
+    await byTestId(page, 'entity-save').click();
+    await expect(page.getByText('Alterações salvas.')).toBeVisible();
+    await byTestId(page, 'actions-partner_003').click();
+    await byTestId(page, 'edit-partner_003').click();
+    await expect(byTestId(page, 'field-allowedBenefitModels')).toHaveText(
+      /Crédito para compras, Comissão financeira/,
+    );
+  });
+
   test('alteração administrativa de produto reflete na loja', async ({ page }) => {
     await login(page, 'admin@demo.puraforca.com.br');
     await gotoApp(page, '/admin/produtos');
