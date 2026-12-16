@@ -41,6 +41,7 @@ export function StoreHeader() {
           {!isDesktop ? (
             <IconButton
               icon={Menu}
+              color={colors.textInverse}
               accessibilityLabel="Abrir menu"
               onPress={() => setIsMenuOpen(true)}
             />
@@ -103,7 +104,8 @@ export function StoreHeader() {
 
 const styles = StyleSheet.create({
   wrapper: { zIndex: 10 },
-  header: { backgroundColor: colors.surface, paddingVertical: spacing.sm },
+  // Same black as the logo artwork, so the logo blends into the header.
+  header: { backgroundColor: colors.brandBackground, paddingVertical: spacing.sm },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg, minHeight: 64 },
   search: { flex: 1, maxWidth: 520, marginHorizontal: 'auto' },
   spacer: { flex: 1 },

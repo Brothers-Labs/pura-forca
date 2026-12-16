@@ -9,6 +9,12 @@ import {
 function buildDraft(overrides: Partial<WhatsAppOrderDraft> = {}): WhatsAppOrderDraft {
   return {
     storeName: 'Pura Força Suplementos',
+    customer: {
+      name: 'Maria da Silva',
+      email: 'maria@example.com',
+      phone: '47999658995',
+      cpf: '52998224725',
+    },
     items: [
       buildCartItem({
         name: 'Whey Isolado',
@@ -26,12 +32,18 @@ function buildDraft(overrides: Partial<WhatsAppOrderDraft> = {}): WhatsAppOrderD
 }
 
 describe('buildWhatsAppOrderMessage', () => {
-  it('builds the simplified order summary with the payment methods', () => {
+  it('builds the order summary with the customer data, items and payment methods', () => {
     const message = buildWhatsAppOrderMessage(buildDraft());
 
     expect(message).toBe(
       [
         'Olá! Você está no canal exclusivo da Pura Força Suplementos. Tabela de preço especial para amigos!',
+        '',
+        '*Dados do cliente*',
+        'Nome: Maria da Silva',
+        'E-mail: maria@example.com',
+        'Telefone: (47) 99965-8995',
+        'CPF: 529.982.247-25',
         '',
         '*Itens do pedido*',
         '',
@@ -71,8 +83,15 @@ describe('buildWhatsAppOrderMessage', () => {
     expect(message).toContain('*Total estimado (sem frete):* R$ 350,73');
   });
 
-  it('omits a coupon that grants no discount', () => {
-    const message = buildWhatsAppOrderMessage(buildDraft({ couponCode: 'INVALIDO' }));
+  it('keeps a validated coupon that grants no item discount, such as free shipping', () => {
+    const message = buildWhatsAppOrderMessage(buildDraft({ couponCode: 'FRETEGRATIS' }));
+
+    expect(message).toContain('*Cupom FRETEGRATIS:* aplicado');
+    expect(message).toContain('*Total estimado (sem frete):* R$ 389,70');
+  });
+
+  it('omits the coupon line when no coupon was validated', () => {
+    const message = buildWhatsAppOrderMessage(buildDraft());
 
     expect(message).not.toContain('Cupom');
   });

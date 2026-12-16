@@ -42,12 +42,16 @@ export function HeaderShortcut({
     <Link href={href} accessibilityLabel={accessibleLabel} testID={testID} {...handlers}>
       <View style={[styles.shortcut, isHovered && styles.hovered]}>
         <View>
-          <Icon size={24} color={colors.textPrimary} strokeWidth={1.5} />
+          <Icon size={24} color={colors.textInverse} strokeWidth={1.5} />
           <View style={styles.badgeAnchor}>
             <CountBadge count={count} />
           </View>
         </View>
-        {showLabel ? <AppText variant="caption">{label}</AppText> : null}
+        {showLabel ? (
+          <AppText variant="caption" color="textInverse">
+            {label}
+          </AppText>
+        ) : null}
       </View>
     </Link>
   );
@@ -63,7 +67,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.sm,
     borderRadius: radius.md,
   },
-  hovered: { backgroundColor: 'rgba(0, 0, 0, 0.05)' },
+  hovered: { backgroundColor: 'rgba(255, 255, 255, 0.1)' },
   badgeAnchor: { position: 'absolute', top: -6, right: -10 },
   countBadge: {
     minWidth: 18,

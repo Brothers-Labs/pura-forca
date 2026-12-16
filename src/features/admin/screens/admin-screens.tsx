@@ -8,6 +8,7 @@ import { OrderStatusBadge, orderStatusLabels } from '@/features/orders/component
 import { orderStatusSchema, type OrderStatus } from '@/features/orders/models/order.schema';
 import { commissionStatusLabels, commissionStatusTones } from '@/features/partners/components/partner-labels';
 import { commissionStatusSchema } from '@/features/partners/models/partner.schema';
+import { ActionMenu } from '@/shared/components/action-menu';
 import { AppText } from '@/shared/components/app-text';
 import { Badge } from '@/shared/components/badge';
 import { Button } from '@/shared/components/button';
@@ -22,7 +23,7 @@ import { maskCpf } from '@/shared/utils/document';
 import { formatCurrency } from '@/shared/utils/money';
 
 import { AdminShell } from '../components/admin-shell';
-import { DataTable } from '../components/data-table';
+import { ACTIONS_COLUMN_WIDTH, DataTable } from '../components/data-table';
 import { EntityForm, type FieldSection } from '../components/entity-form';
 import {
   useAdminCommissions,
@@ -171,7 +172,16 @@ export function AdminOrdersScreen() {
             { label: 'Cliente', render: (order) => order.customer.name },
             { label: 'Total', render: (order) => formatCurrency(order.totals.totalInCents) },
             { label: 'Situação', width: 200, render: (order) => <OrderStatusBadge status={order.status} /> },
-            { label: 'Ações', render: (order) => <Button label="Gerenciar" size="sm" variant="secondary" onPress={() => setSelectedId(order.id)} /> },
+            {
+              label: 'Ações',
+              width: ACTIONS_COLUMN_WIDTH,
+              render: (order) => (
+                <ActionMenu
+                  accessibilityLabel={`pedido ${order.number}`}
+                  items={[{ label: 'Gerenciar pedido', onPress: () => setSelectedId(order.id) }]}
+                />
+              ),
+            },
           ]}
         />
       ) : null}
@@ -228,21 +238,18 @@ export function AdminCommissionsScreen() {
               ),
             },
             {
-              label: 'Alterar para',
-              width: 420,
+              label: 'Ações',
+              width: ACTIONS_COLUMN_WIDTH,
               render: (commission) => (
-                <View style={styles.chips}>
-                  {commissionStatusSchema.options
+                <ActionMenu
+                  accessibilityLabel={`comissão do pedido ${commission.orderNumber}`}
+                  items={commissionStatusSchema.options
                     .filter((status) => status !== commission.status)
-                    .map((status) => (
-                      <Chip
-                        key={status}
-                        label={commissionStatusLabels[status]}
-                        isSelected={false}
-                        onToggle={() => update.mutate({ commissionId: commission.id, status })}
-                      />
-                    ))}
-                </View>
+                    .map((status) => ({
+                      label: `Marcar como ${commissionStatusLabels[status].toLowerCase()}`,
+                      onPress: () => update.mutate({ commissionId: commission.id, status }),
+                    }))}
+                />
               ),
             },
           ]}

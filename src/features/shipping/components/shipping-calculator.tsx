@@ -42,29 +42,29 @@ export function ShippingCalculator({
 
   return (
     <View style={styles.container}>
-      <View style={styles.form}>
-        <TextField
-          label="Calcular frete"
-          value={postalCode}
-          onChangeText={setPostalCode}
-          formatValue={formatPostalCode}
-          keyboardType="number-pad"
-          placeholder="00000-000"
-          maxLength={9}
-          error={validationError}
-          onSubmitEditing={calculate}
-          autoComplete="postal-code"
-          testID="shipping-postal-code"
-        />
-        <Button
-          label="Calcular"
-          variant="secondary"
-          onPress={calculate}
-          isLoading={quote.isPending}
-          disabled={items.length === 0}
-          testID="shipping-calculate"
-        />
-      </View>
+      <TextField
+        label="Calcular frete"
+        value={postalCode}
+        onChangeText={setPostalCode}
+        formatValue={formatPostalCode}
+        keyboardType="number-pad"
+        placeholder="00000-000"
+        maxLength={9}
+        error={validationError}
+        onSubmitEditing={calculate}
+        autoComplete="postal-code"
+        testID="shipping-postal-code"
+        trailingAction={
+          <Button
+            label="Calcular"
+            variant="secondary"
+            onPress={calculate}
+            isLoading={quote.isPending}
+            disabled={items.length === 0}
+            testID="shipping-calculate"
+          />
+        }
+      />
       <View accessibilityLiveRegion="polite">
         {quote.isError ? (
           <AppText variant="small" color="danger" role="alert" testID="shipping-error">
@@ -85,5 +85,4 @@ export function ShippingCalculator({
 
 const styles = StyleSheet.create({
   container: { gap: spacing.md },
-  form: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
 });

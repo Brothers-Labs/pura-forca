@@ -3,7 +3,9 @@ import { expect, test } from '@playwright/test';
 import { gotoApp, byTestId, addProductToCart, fillCheckoutUntilPayment, openCart } from './helpers';
 
 test.describe('fluxo de compra', () => {
-  test('home → catálogo → produto → carrinho → cupom → frete → checkout → pedido', async ({ page }) => {
+  test('home → catálogo → produto → carrinho → cupom → frete → checkout → pedido', async ({
+    page,
+  }) => {
     await gotoApp(page, '/');
     await expect(byTestId(page, 'home-screen')).toBeVisible();
 
@@ -90,7 +92,7 @@ test.describe('fluxo de compra', () => {
     await expect(byTestId(page, 'cart-item-crealift-creatina-creapure-300g')).toBeVisible();
   });
 
-  test('compra pelo WhatsApp abre a conversa com o pedido e as formas de pagamento', async ({
+  test('compra pelo WhatsApp identifica o cliente, aceita cupom e abre a conversa com o pedido', async ({
     page,
   }) => {
     // Captures the link instead of leaving the site, so the test does not depend on wa.me.
@@ -105,8 +107,24 @@ test.describe('fluxo de compra', () => {
     await addProductToCart(page, 'crealift-creatina-creapure-300g');
     await openCart(page);
 
-    await expect(page.getByText('Desconto exclusivo para pedidos feitos pelo WhatsApp')).toBeVisible();
-    await byTestId(page, 'whatsapp-order-whatsapp_sales_main').click();
+    await byTestId(page, 'cart-whatsapp-checkout').click();
+    await expect(byTestId(page, 'whatsapp-checkout-screen')).toBeVisible();
+
+    await byTestId(page, 'coupon-input').fill('CREATINA20');
+    await byTestId(page, 'coupon-submit').click();
+    await expect(byTestId(page, 'coupon-applied')).toContainText('Desconto de R$ 20,00');
+
+    // Identification is required before the chat opens.
+    await byTestId(page, 'checkout-identification-next').click();
+    await expect(
+      page.getByText('Informe o nome completo.').filter({ visible: true }),
+    ).toBeVisible();
+
+    await byTestId(page, 'checkout-name').fill('Cliente E2E');
+    await byTestId(page, 'checkout-email').fill('cliente.e2e@example.com');
+    await byTestId(page, 'checkout-phone').fill('11999990000');
+    await byTestId(page, 'checkout-cpf').fill('52998224725');
+    await byTestId(page, 'checkout-identification-next').click();
 
     const openedUrl = await page.waitForFunction(() => {
       const urls = (window as unknown as { __openedUrls: string[] }).__openedUrls;
@@ -115,7 +133,12 @@ test.describe('fluxo de compra', () => {
     const url = new URL(String(await openedUrl.jsonValue()));
     expect(`${url.origin}${url.pathname}`).toBe('https://wa.me/5547999658995');
     const message = url.searchParams.get('text') ?? '';
+    expect(message).toContain('*Dados do cliente*\nNome: Cliente E2E');
+    expect(message).toContain('Telefone: (11) 99999-0000');
+    expect(message).toContain('CPF: 529.982.247-25');
     expect(message).toContain('Crealift');
+    expect(message).toContain('*Cupom CREATINA20:* - R$ 20,00');
     expect(message).toContain('Forma de pagamento:');
+    await expect(byTestId(page, 'whatsapp-order-whatsapp_sales_main')).toBeVisible();
   });
 });

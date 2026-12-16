@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
 import { colors, fontFamilies, layout, radius, spacing } from '@/shared/theme';
@@ -12,6 +12,11 @@ export interface TextFieldProps extends Omit<TextInputProps, 'style'> {
   readonly isRequired?: boolean;
   /** Applied on every change, e.g. CPF or CEP masks. */
   readonly formatValue?: (value: string) => string;
+  /**
+   * Control placed on the input's own line (e.g. "Aplicar"), so it lines up with the input
+   * instead of the label, while the helper or error message stays below both.
+   */
+  readonly trailingAction?: ReactNode;
 }
 
 export function TextField({
@@ -20,6 +25,7 @@ export function TextField({
   helperText,
   isRequired = false,
   formatValue,
+  trailingAction,
   onChangeText,
   editable = true,
   ...props
@@ -28,36 +34,47 @@ export function TextField({
   const inputId = useId();
   const message = error ?? helperText;
 
+  const input = (
+    <TextInput
+      {...props}
+      editable={editable}
+      accessibilityLabel={label}
+      accessibilityLabelledBy={`${inputId}-label`}
+      accessibilityHint={message ?? undefined}
+      aria-invalid={Boolean(error)}
+      placeholderTextColor={colors.textMuted}
+      onFocus={(event) => {
+        setIsFocused(true);
+        props.onFocus?.(event);
+      }}
+      onBlur={(event) => {
+        setIsFocused(false);
+        props.onBlur?.(event);
+      }}
+      onChangeText={(value) => onChangeText?.(formatValue ? formatValue(value) : value)}
+      style={[
+        styles.input,
+        isFocused && styles.inputFocused,
+        error ? styles.inputError : null,
+        !editable && styles.inputDisabled,
+      ]}
+    />
+  );
+
   return (
     <View style={styles.container}>
       <AppText variant="label" nativeID={`${inputId}-label`}>
         {label}
         {isRequired ? <AppText color="danger"> *</AppText> : null}
       </AppText>
-      <TextInput
-        {...props}
-        editable={editable}
-        accessibilityLabel={label}
-        accessibilityLabelledBy={`${inputId}-label`}
-        accessibilityHint={message ?? undefined}
-        aria-invalid={Boolean(error)}
-        placeholderTextColor={colors.textMuted}
-        onFocus={(event) => {
-          setIsFocused(true);
-          props.onFocus?.(event);
-        }}
-        onBlur={(event) => {
-          setIsFocused(false);
-          props.onBlur?.(event);
-        }}
-        onChangeText={(value) => onChangeText?.(formatValue ? formatValue(value) : value)}
-        style={[
-          styles.input,
-          isFocused && styles.inputFocused,
-          error ? styles.inputError : null,
-          !editable && styles.inputDisabled,
-        ]}
-      />
+      {trailingAction ? (
+        <View style={styles.inputRow}>
+          <View style={styles.inputSlot}>{input}</View>
+          {trailingAction}
+        </View>
+      ) : (
+        input
+      )}
       {message ? (
         <AppText
           variant="caption"
@@ -87,6 +104,8 @@ const styles = StyleSheet.create({
     fontFamily: fontFamilies.regular,
     fontSize: 15,
   },
+  inputRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  inputSlot: { flex: 1, minWidth: 0 },
   inputFocused: { borderColor: colors.textPrimary },
   inputError: { borderColor: colors.danger },
   inputDisabled: { backgroundColor: colors.backgroundSecondary, color: colors.textSecondary },

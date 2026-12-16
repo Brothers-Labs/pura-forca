@@ -177,5 +177,6 @@ export function FilterPanel({
 const styles = StyleSheet.create({
   panel: { gap: spacing.lg },
   group: { gap: spacing.xs },
-  priceRow: { flexDirection: 'row', gap: spacing.sm },
+  // Wraps when the panel is narrower than two fields (e.g. the 250px catalog sidebar).
+  priceRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
 });

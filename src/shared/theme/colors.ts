@@ -16,6 +16,9 @@ export const colors = {
   /** Edge color of the original logo artwork, so the logo blends into the surface behind it. */
   brandBackground: '#0B090B',
   brandRed: '#C8102E',
+  /** WhatsApp brand green, reserved for the actions that open a WhatsApp chat. */
+  whatsapp: '#25D366',
+  whatsappHover: '#1EBE5A',
   success: '#1E7B3A',
   successSurface: '#E6F2E9',
   warning: '#8A5A00',

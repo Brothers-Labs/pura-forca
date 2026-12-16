@@ -8,6 +8,9 @@ import { colors, fontFamilies, layout, radius, spacing } from '@/shared/theme';
 
 import { useNewsletterSubscription } from '../hooks/use-store';
 
+/** (row height 44 − small button height 36) / 2 */
+const NEWSLETTER_ROW_PADDING = 4;
+
 export function NewsletterForm() {
   const [email, setEmail] = useState('');
   const subscription = useNewsletterSubscription();
@@ -64,11 +67,14 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
     borderRadius: radius.pill,
     paddingLeft: spacing.lg,
-    paddingRight: spacing.xxs,
+    // Even padding around children as tall as the small button keeps it centered in the pill:
+    // the shared Button pins itself to the top of a row (alignSelf: flex-start).
+    paddingRight: NEWSLETTER_ROW_PADDING,
+    paddingVertical: NEWSLETTER_ROW_PADDING,
   },
   input: {
     flex: 1,
-    minHeight: layout.minTouchTarget,
+    minHeight: layout.minTouchTarget - NEWSLETTER_ROW_PADDING * 2,
     minWidth: 0,
     fontFamily: fontFamilies.regular,
     color: colors.textPrimary,

@@ -40,11 +40,24 @@ tem versões publicadas; as entradas são agrupadas por entrega em `staging`.
 - Mensagem da compra pelo WhatsApp simplificada a pedido da loja: nova saudação do canal exclusivo,
   itens sem código e separados por linha em branco, sem o modelo de endereço de entrega e com as
   formas de pagamento (Pix, Pix parcelado em até 3x e link de pagamento).
+- Botão “Comprar pelo WhatsApp”, no verde do WhatsApp, passa para o card de resumo do carrinho,
+  logo abaixo de “Finalizar compra”; o card separado com os destaques do canal foi removido.
+- Barra de avisos e cabeçalho com o preto da logo; atalhos (Atendimento, Minha conta, Favoritos e
+  Carrinho) e o botão de menu em branco.
+- Compra pelo WhatsApp passa pela identificação: o botão do carrinho abre `/checkout/whatsapp`, que
+  pede nome completo, e-mail, telefone e CPF (obrigatórios e validados) e mostra o resumo com cupom
+  de desconto. Ao continuar, a conversa abre com os dados do cliente no início da mensagem e o cupom
+  validado nos totais; com vários números de vendas, o cliente escolhe com quem falar.
+- Listas do admin (recursos do catálogo e da loja, pedidos e comissões) com um botão “Ações” que
+  abre as opções da linha em um menu, no lugar dos botões soltos que ficavam cortados na tabela.
 - Produtos demonstrativos de outras marcas removidos do Mock Mode; banners, pedidos de exemplo e
   testes passam a usar o catálogo Essential Nutrition. Cupom `DUX5` substituído por `ESSENTIAL5`.
 
 ### Corrigido
 
+- Botões “Aplicar” (cupom) e “Calcular” (frete) alinhados à linha do campo, inclusive com mensagem
+  de erro; “Assinar” da newsletter centralizado no campo de e-mail.
+- Campos “Mínimo” e “Máximo” da faixa de preço cortados na barra lateral do catálogo.
 - Erro de hidratação do React (#418) ao abrir por link direto a busca (`/busca?q=`) e o catálogo com
   filtros (`/produtos?marca=`), que descartava o HTML pré-renderizado.
 - Links da documentação para um arquivo de status inexistente.

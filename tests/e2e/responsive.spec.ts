@@ -23,6 +23,7 @@ const publicRoutes: readonly RouteCheck[] = [
   { path: '/carrinho' },
   { path: '/favoritos' },
   { path: '/checkout' },
+  { path: '/checkout/whatsapp' },
   { path: '/atendimento' },
   { path: '/parceiros' },
   { path: '/pedidos/rastrear' },
