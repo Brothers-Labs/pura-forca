@@ -7,6 +7,15 @@ tem versões publicadas; as entradas são agrupadas por entrega em `staging`.
 
 ### Adicionado
 
+- Botão Salvar sempre à vista nos formulários do admin: a barra com Cancelar, Salvar e o aviso de
+  alterações não salvas acompanha a rolagem até o fim do formulário (web).
+- Listagens do admin guardam busca, ordenação, página e filtro na URL (`?busca=`, `?ordem=-preco`,
+  `?pagina=`, `?filtro=`): recarregar, voltar ou abrir um link reabre a lista no mesmo ponto.
+- Filtros rápidos com contagem: produtos (ativos, inativos, estoque baixo ou esgotado, em oferta),
+  cupons (ativos, inativos, expirados), parceiros (ativos, em análise, suspensos), pedidos
+  (aguardando pagamento, em andamento, entregues, cancelados ou estornados), pedidos WhatsApp (em
+  aberto, convertidos, perdidos ou expirados) e comissões (a liberar, disponíveis, pagas,
+  estornadas). Estoque baixo e comissões a liberar seguem a mesma regra do dashboard.
 - O menu lateral (admin, conta e parceiro) pergunta “Sair sem salvar?” antes de deixar uma página
   com alterações não salvas, inclusive no “Sair”; ficar mantém a página e as alterações.
 - Admin no celular: ordenação dos cartões por chips “Ordenar por” e métricas do dashboard em duas
