@@ -65,6 +65,25 @@ test.describe('acesso e administração', () => {
     await expect(page.getByText('Acesso não autorizado')).toBeVisible();
   });
 
+  test('listagens do admin ocupam toda a largura do card', async ({ page }) => {
+    await login(page, 'admin@demo.puraforca.com.br');
+    await gotoApp(page, '/admin/marcas');
+    await expect(page.getByRole('button', { name: 'Nova marca' })).toBeVisible();
+
+    const table = page.getByRole('table').filter({ visible: true });
+    await expect(table).toBeVisible();
+    const widths = await table.evaluate((element) => {
+      // ScrollView renders the scroll area, then its content container, then the table.
+      const scrollArea = element.parentElement?.parentElement;
+      return {
+        table: element.getBoundingClientRect().width,
+        card: scrollArea?.clientWidth ?? 0,
+      };
+    });
+    expect(widths.card).toBeGreaterThan(0);
+    expect(widths.table).toBeGreaterThanOrEqual(widths.card - 1);
+  });
+
   test('ligações por ID são escolhidas pelo nome em uma lista com busca', async ({ page }) => {
     await login(page, 'admin@demo.puraforca.com.br');
     await gotoApp(page, '/admin/produtos');

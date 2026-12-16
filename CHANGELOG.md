@@ -81,6 +81,12 @@ tem versões publicadas; as entradas são agrupadas por entrega em `staging`.
 
 ### Corrigido
 
+- Listagens do admin ocupam toda a largura do card; as colunas se distribuem na proporção da
+  largura base e, em telas estreitas, a tabela continua rolando na horizontal.
+- Botão de cadastro com o gênero correto (“Nova marca”, “Nova categoria”, “Nova promoção”), em
+  vez de “Novo” para todas as entidades.
+- GitHub Actions voltou a passar no typecheck: `src/shared/types/expo-env.d.ts` era ignorado pelo
+  `.gitignore` e não chegava ao CI.
 - Botões “Aplicar” (cupom) e “Calcular” (frete) alinhados à linha do campo, inclusive com mensagem
   de erro; “Assinar” da newsletter centralizado no campo de e-mail.
 - Campos “Mínimo” e “Máximo” da faixa de preço cortados na barra lateral do catálogo.

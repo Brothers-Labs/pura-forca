@@ -29,6 +29,8 @@ export interface AdminResourceDefinition<Resource extends AdminResource> {
   readonly resource: Resource;
   readonly title: string;
   readonly singular: string;
+  /** Explicit because Portuguese gender varies: "Nova marca", "Novo produto". */
+  readonly createLabel: string;
   readonly columns: readonly ResourceColumn<AdminEntityMap[Resource]>[];
   readonly sections: readonly FieldSection[];
   readonly createEmpty: () => AdminEntityMap[Resource];
@@ -50,6 +52,7 @@ const products: AdminResourceDefinition<'products'> = {
   resource: 'products',
   title: 'Produtos',
   singular: 'produto',
+  createLabel: 'Novo produto',
   columns: [
     { label: 'Produto', render: (product) => product.name },
     { label: 'SKU', render: (product) => product.sku },
@@ -182,6 +185,7 @@ const categories: AdminResourceDefinition<'categories'> = {
   resource: 'categories',
   title: 'Categorias',
   singular: 'categoria',
+  createLabel: 'Nova categoria',
   columns: [
     { label: 'Nome', render: (category) => category.name },
     { label: 'Slug', render: (category) => category.slug },
@@ -227,6 +231,7 @@ const brands: AdminResourceDefinition<'brands'> = {
   resource: 'brands',
   title: 'Marcas',
   singular: 'marca',
+  createLabel: 'Nova marca',
   columns: [
     { label: 'Nome', render: (brand) => brand.name },
     { label: 'Slug', render: (brand) => brand.slug },
@@ -262,6 +267,7 @@ const manufacturers: AdminResourceDefinition<'manufacturers'> = {
   resource: 'manufacturers',
   title: 'Fabricantes',
   singular: 'fabricante',
+  createLabel: 'Novo fabricante',
   columns: [
     { label: 'Nome', render: (manufacturer) => manufacturer.name },
     { label: 'País', render: (manufacturer) => manufacturer.country },
@@ -302,6 +308,7 @@ const banners: AdminResourceDefinition<'banners'> = {
   resource: 'banners',
   title: 'Banners',
   singular: 'banner',
+  createLabel: 'Novo banner',
   columns: [
     { label: 'Título', render: (banner) => banner.title },
     { label: 'Posição', render: (banner) => (banner.placement === 'hero' ? 'Carrossel' : 'Secundário') },
@@ -362,6 +369,7 @@ const benefits: AdminResourceDefinition<'benefits'> = {
   resource: 'benefits',
   title: 'Benefícios',
   singular: 'benefício',
+  createLabel: 'Novo benefício',
   columns: [
     { label: 'Título', render: (benefit) => benefit.title },
     { label: 'Descrição', render: (benefit) => benefit.description },
@@ -425,6 +433,7 @@ const coupons: AdminResourceDefinition<'coupons'> = {
   resource: 'coupons',
   title: 'Cupons',
   singular: 'cupom',
+  createLabel: 'Novo cupom',
   columns: [
     { label: 'Código', render: (coupon) => coupon.code },
     { label: 'Tipo', render: (coupon) => couponTypeOptions.find((option) => option.value === coupon.type)?.label ?? coupon.type },
@@ -497,6 +506,7 @@ const promotions: AdminResourceDefinition<'promotions'> = {
   resource: 'promotions',
   title: 'Promoções',
   singular: 'promoção',
+  createLabel: 'Nova promoção',
   columns: [
     { label: 'Nome', render: (promotion) => promotion.name },
     { label: 'Produtos', render: (promotion) => String(promotion.productIds.length) },
@@ -534,6 +544,7 @@ const partners: AdminResourceDefinition<'partners'> = {
   resource: 'partners',
   title: 'Parceiros',
   singular: 'parceiro',
+  createLabel: 'Novo parceiro',
   columns: [
     { label: 'Nome', render: (partner) => partner.name },
     { label: 'Tipo', render: (partner) => partnerTypeLabels[partner.type] },
@@ -602,6 +613,7 @@ const whatsAppChannels: AdminResourceDefinition<'whatsAppChannels'> = {
   resource: 'whatsAppChannels',
   title: 'WhatsApp de vendas',
   singular: 'número de WhatsApp',
+  createLabel: 'Novo número de WhatsApp',
   columns: [
     { label: 'Identificação', render: (channel) => channel.label },
     { label: 'Número', render: (channel) => formatInternationalPhone(channel.phoneNumber) },

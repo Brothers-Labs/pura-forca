@@ -85,7 +85,7 @@ export function AdminResourceScreen<Resource extends ListedAdminResource>({
           />
         </Surface>
       ) : allowCreate ? (
-        <Button label={`Novo ${definition.singular}`} onPress={() => setEditing(definition.createEmpty())} />
+        <Button label={definition.createLabel} onPress={() => setEditing(definition.createEmpty())} />
       ) : null}
       {list.isPending ? <LoadingIndicator /> : null}
       {list.isError ? <ErrorState error={list.error} onRetry={() => void list.refetch()} /> : null}
