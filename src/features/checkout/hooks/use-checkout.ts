@@ -5,6 +5,7 @@ import { useDependencies } from '@/core/providers/dependencies-context';
 import { useCartStore } from '@/features/cart/store/cart.store';
 
 import type { CheckoutRequestInput } from '../models/checkout.schema';
+import type { WhatsAppOrderRequestInput } from '../models/whatsapp-order.schema';
 
 export function useConfirmCheckout() {
   const { checkout } = useDependencies();
@@ -21,5 +22,16 @@ export function useConfirmCheckout() {
       void queryClient.invalidateQueries({ queryKey: queryKeys.home });
       clearCart();
     },
+  });
+}
+
+/** Registers the order sent through WhatsApp; the cart stays intact until the deal is closed. */
+export function useCreateWhatsAppOrder() {
+  const { whatsAppOrders } = useDependencies();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (request: WhatsAppOrderRequestInput) => whatsAppOrders.create(request),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.admin.whatsAppOrders }),
   });
 }

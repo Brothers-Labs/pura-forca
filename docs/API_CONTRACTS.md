@@ -31,7 +31,7 @@ estes endpoints e validam as respostas com os mesmos schemas Zod do domínio.
 | Home | `GET /home` (seções, banners, benefícios, marcas e vitrines em uma chamada) | `HttpHomeRepository` |
 | Catálogo | `GET /categories`, `GET /brands`, `GET /manufacturers` | `HttpCatalogRepository` |
 | Produtos | `GET /products`, `GET /search`, `GET /products/:slug`, `GET /products/:id/related`, `GET /products/:id/reviews` | `HttpProductRepository` |
-| Carrinho | `POST /cart/coupon` (validação autoritativa) · `GET/POST/PATCH/DELETE /cart…`, `POST /cart/merge` (sincronização planejada) | `HttpCouponRepository` |
+| Carrinho | `POST /cart/coupon` (validação autoritativa; corpo com `channel`: `site` ou `whatsapp`) · `GET/POST/PATCH/DELETE /cart…`, `POST /cart/merge` (sincronização planejada) | `HttpCouponRepository` |
 | Frete | `POST /shipping/quote`, `GET /shipping/tracking/:orderId`, `GET /addresses/lookup/:cep` | `BackendShippingProvider`, `HttpAddressLookupAdapter` |
 | Checkout | `POST /checkout/confirm` (cria pedido e pagamento) · `validate`, `session` planejados | `HttpCheckoutRepository` |
 | Pagamentos | `GET /payment-methods`, `POST /payments`, `GET /payments/:id` | `BackendPaymentProvider` |
@@ -39,7 +39,7 @@ estes endpoints e validam as respostas com os mesmos schemas Zod do domínio.
 | Cliente | `GET/PATCH /customers/me`, `GET/POST /customers/me/addresses`, `PATCH/DELETE /customers/me/addresses/:id`, `GET /customers/me/orders`, `GET /customers/me/favorites`, `POST /customers/me/password` | `HttpCustomerRepository`, `HttpOrderRepository` |
 | Pedidos | `GET /orders/:id`, `POST /orders/tracking`, `POST /orders/:id/reorder` | `HttpOrderRepository` |
 | Parceiros | `GET /partners/me`, `/dashboard`, `/coupons`, `/commissions`, `/wallet`, `/transactions`, `/benefit-requests`; `POST /withdrawals`, `/credit-conversions`, `/benefit-requests`; `POST /partners/applications` | `HttpPartnerRepository` |
-| Admin | `GET/PUT/DELETE /admin/{products,categories,brands,manufacturers,banners,benefits,home-sections,coupons,promotions,partners,whatsapp-channels}[/:id]`, `GET /admin/dashboard`, `GET /admin/orders`, `PATCH /admin/orders/:id/status`, `GET /admin/customers`, `GET /admin/commissions`, `PATCH /admin/commissions/:id/status`, `GET/PUT /admin/settings` | `HttpAdminRepository` |
+| Admin | `GET/PUT/DELETE /admin/{products,categories,brands,manufacturers,banners,benefits,home-sections,coupons,promotions,partners,whatsapp-channels}[/:id]`, `GET /admin/dashboard`, `GET /admin/orders`, `PATCH /admin/orders/:id/status`, `GET /admin/customers`, `GET /admin/commissions`, `PATCH /admin/commissions/:id/status`, `GET /admin/whatsapp-orders`, `PATCH /admin/whatsapp-orders/:id/status`, `GET/PUT /admin/settings` | `HttpAdminRepository` |
 
 ### `GET /products` — parâmetros
 
@@ -54,3 +54,19 @@ Recebe apenas identificadores (`items[].productId/variantId/quantity`, `shipping
 `couponCode`, dados do cliente e endereço, método de pagamento, token do cartão) e `idempotencyKey`.
 O servidor reprecifica, revalida cupom/estoque/frete, reserva estoque, cria o pedido e a cobrança de
 forma atômica e responde com o `Order`. Chaves repetidas retornam o mesmo pedido.
+
+### `POST /whatsapp-orders`
+
+Recebe `customer` (nome, e-mail, telefone e CPF), `channelId`, `items[].productId/variantId/quantity`,
+`couponCode` e `idempotencyKey` (também no cabeçalho). O servidor exige a compra pelo WhatsApp
+habilitada e o número ativo, reprecifica os itens, valida o cupom com `channel: whatsapp` (inválido
+responde `COUPON_INVALID`), numera o pedido (`WA-<n>`) com situação `awaiting_contact` e responde
+com o `WhatsAppOrder`. Não reserva estoque nem cria cobrança. Chaves repetidas retornam o mesmo
+pedido. O admin muda a situação (`awaiting_contact`, `in_negotiation`, `converted`, `lost`) por
+`PATCH /admin/whatsapp-orders/:id/status` com `{ status }`.
+
+### Cupons e configurações do WhatsApp
+
+`Coupon.salesChannel` (`all` | `site` | `whatsapp`, padrão `all`) restringe o canal; fora dele a
+validação responde `reason: sales_channel_not_allowed`. `StoreSettings.whatsAppOrder` tem
+`enabled`, `greeting` (texto ou `null`) e `paymentMethods` (até 10 textos, na ordem da mensagem).

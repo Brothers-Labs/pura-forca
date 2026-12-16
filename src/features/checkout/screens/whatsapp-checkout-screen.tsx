@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { MessageCircle, Pencil, ShoppingBag } from 'lucide-react-native';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Linking, StyleSheet, View } from 'react-native';
 
 import { CartItemRow } from '@/features/cart/components/cart-item-row';
@@ -19,12 +19,24 @@ import { Surface } from '@/shared/components/surface';
 import { toast } from '@/shared/components/toast';
 import { useBreakpoint } from '@/shared/hooks/use-breakpoint';
 import { colors, spacing } from '@/shared/theme';
+import { generateId } from '@/shared/utils/id';
 
 import { IdentificationStep } from '../components/identification-step';
+import { useCreateWhatsAppOrder } from '../hooks/use-checkout';
 import type { IdentificationForm } from '../models/checkout.schema';
+import type { WhatsAppOrderRequest } from '../models/whatsapp-order.schema';
 import { buildWhatsAppOrderMessage, buildWhatsAppUrl } from '../utils/whatsapp-order';
 
 const SCREEN_PATH = '/checkout/whatsapp';
+
+type OrderDetails = Omit<WhatsAppOrderRequest, 'idempotencyKey'>;
+
+/** Remembers the last registration so resending the same order never creates a duplicate. */
+interface OrderRegistration {
+  readonly signature: string;
+  readonly idempotencyKey: string;
+  readonly orderNumber: string | null;
+}
 
 function WhatsAppCheckoutSeo() {
   return (
@@ -45,9 +57,12 @@ export function WhatsAppCheckoutScreen() {
   const { isDesktop } = useBreakpoint();
   const settings = useStoreSettings();
   const channels = useWhatsAppChannels();
-  const { items, totals, couponCode, couponValidation } = useCartSummary();
+  const { items, totals, couponCode, couponValidation } = useCartSummary({ channel: 'whatsapp' });
+  const createWhatsAppOrder = useCreateWhatsAppOrder();
   const [customer, setCustomer] = useState<IdentificationForm | null>(null);
   const [isEditingCustomer, setIsEditingCustomer] = useState(true);
+  const [orderNumber, setOrderNumber] = useState<string | null>(null);
+  const registration = useRef<OrderRegistration | null>(null);
 
   if (items.length === 0) {
     return (
@@ -102,23 +117,57 @@ export function WhatsAppCheckoutScreen() {
     );
   }
 
-  const storeName = settings.data.name;
+  const { name: storeName, whatsAppOrder } = settings.data;
   const hasSeveralChannels = activeChannels.length > 1;
+  const appliedCouponCode = couponValidation?.valid ? couponCode : null;
 
-  const openChat = (channel: WhatsAppChannel, identifiedCustomer: IdentificationForm) => {
+  /** Returns the order number, or null when registration failed and the chat opens without it. */
+  const registerOrder = async (details: OrderDetails): Promise<string | null> => {
+    const signature = JSON.stringify(details);
+    const previous = registration.current?.signature === signature ? registration.current : null;
+    if (previous?.orderNumber) return previous.orderNumber;
+
+    // A retry of the same order keeps its key, so a request that reached the store is not doubled.
+    const idempotencyKey = previous?.idempotencyKey ?? generateId('whatsapp-order');
+    registration.current = { signature, idempotencyKey, orderNumber: null };
+    try {
+      const order = await createWhatsAppOrder.mutateAsync({ ...details, idempotencyKey });
+      registration.current = { signature, idempotencyKey, orderNumber: order.number };
+      setOrderNumber(order.number);
+      return order.number;
+    } catch (error) {
+      // The sale matters more than the record: the team still receives the order in the chat.
+      console.error('Failed to register the WhatsApp order.', error);
+      setOrderNumber(null);
+      return null;
+    }
+  };
+
+  const openChat = async (channel: WhatsAppChannel, identifiedCustomer: IdentificationForm) => {
+    const registeredNumber = await registerOrder({
+      customer: identifiedCustomer,
+      channelId: channel.id,
+      items: items.map(({ productId, variantId, quantity }) => ({ productId, variantId, quantity })),
+      couponCode: appliedCouponCode,
+    });
     const message = buildWhatsAppOrderMessage({
       storeName,
+      greeting: whatsAppOrder.greeting,
+      paymentMethods: whatsAppOrder.paymentMethods,
+      orderNumber: registeredNumber,
       customer: identifiedCustomer,
       items,
       totals,
-      couponCode: couponValidation?.valid ? couponCode : null,
+      couponCode: appliedCouponCode,
     });
-    Linking.openURL(buildWhatsAppUrl(channel.phoneNumber, message)).catch((error: unknown) => {
+    try {
+      await Linking.openURL(buildWhatsAppUrl(channel.phoneNumber, message));
+    } catch (error) {
       console.error('Failed to open WhatsApp chat.', error);
       toast.error(
         'Não foi possível abrir o WhatsApp. Verifique se ele está instalado e tente novamente.',
       );
-    });
+    }
   };
 
   const confirmIdentification = (value: IdentificationForm) => {
@@ -126,7 +175,7 @@ export function WhatsAppCheckoutScreen() {
     setIsEditingCustomer(false);
     // With a single sales number there is nothing to choose: the chat opens right away.
     const [onlyChannel] = activeChannels;
-    if (!hasSeveralChannels && onlyChannel) openChat(onlyChannel, value);
+    if (!hasSeveralChannels && onlyChannel) void openChat(onlyChannel, value);
   };
 
   return (
@@ -162,6 +211,11 @@ export function WhatsAppCheckoutScreen() {
                   testID="whatsapp-checkout-edit-identification"
                 />
               </View>
+              {orderNumber ? (
+                <AppText variant="small" testID="whatsapp-checkout-order-number">
+                  Pedido {orderNumber} registrado. Informe este número na conversa, se precisar.
+                </AppText>
+              ) : null}
               <AppText variant="small" color="textSecondary">
                 {hasSeveralChannels
                   ? 'Escolha com quem falar. Enviamos seu pedido pronto na conversa.'
@@ -175,7 +229,8 @@ export function WhatsAppCheckoutScreen() {
                   variant="whatsapp"
                   icon={MessageCircle}
                   fullWidth
-                  onPress={() => openChat(channel, customer)}
+                  isLoading={createWhatsAppOrder.isPending}
+                  onPress={() => void openChat(channel, customer)}
                   testID={`whatsapp-order-${channel.id}`}
                 />
               ))}
@@ -187,7 +242,7 @@ export function WhatsAppCheckoutScreen() {
             {items.map((item) => (
               <CartItemRow key={item.id} item={item} isCompact />
             ))}
-            <CouponInput />
+            <CouponInput channel="whatsapp" />
             <CartSummary totals={totals} hasShipping={false} />
             <AppText variant="caption" color="textSecondary">
               Frete, desconto do canal e forma de pagamento são confirmados na conversa.

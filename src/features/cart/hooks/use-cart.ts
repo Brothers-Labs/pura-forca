@@ -4,6 +4,7 @@ import { useShallow } from 'zustand/react/shallow';
 
 import { queryKeys } from '@/core/api/query-keys';
 import { useDependencies } from '@/core/providers/dependencies-context';
+import type { SalesChannel } from '@/features/coupons/models/coupon.schema';
 import type { Product, ProductVariant } from '@/features/products/models/product.schema';
 import { getVariantPrice } from '@/features/products/utils/product-pricing';
 import { toast } from '@/shared/components/toast';
@@ -19,7 +20,8 @@ function buildItemsSignature(
   return items.map((item) => `${item.id}x${item.quantity}@${item.unitPriceInCents}`).join('|');
 }
 
-export function useCouponValidation() {
+/** The coupon is validated for the channel the purchase goes through (site or WhatsApp). */
+export function useCouponValidation(channel: SalesChannel) {
   const { coupons } = useDependencies();
   const { items, couponCode } = useCartStore(
     useShallow((state) => ({ items: state.items, couponCode: state.couponCode })),
@@ -27,15 +29,23 @@ export function useCouponValidation() {
   const signature = buildItemsSignature(items);
 
   return useQuery({
-    queryKey: queryKeys.coupon(couponCode ?? '', signature),
-    queryFn: () => coupons.validate(couponCode ?? '', items),
+    queryKey: queryKeys.coupon(couponCode ?? '', signature, channel),
+    queryFn: () => coupons.validate(couponCode ?? '', items, channel),
     enabled: Boolean(couponCode) && items.length > 0,
     staleTime: 0,
   });
 }
 
+interface CartSummaryOptions {
+  readonly paymentDiscountPercentage?: number;
+  readonly channel?: SalesChannel;
+}
+
 /** Cart state plus totals derived from the validated coupon and selected shipping. */
-export function useCartSummary(paymentDiscountPercentage = 0) {
+export function useCartSummary({
+  paymentDiscountPercentage = 0,
+  channel = 'site',
+}: CartSummaryOptions = {}) {
   const cart = useCartStore(
     useShallow((state) => ({
       items: state.items,
@@ -43,7 +53,7 @@ export function useCartSummary(paymentDiscountPercentage = 0) {
       shipping: state.shipping,
     })),
   );
-  const couponQuery = useCouponValidation();
+  const couponQuery = useCouponValidation(channel);
   const couponValidation = cart.couponCode ? (couponQuery.data ?? null) : null;
 
   const totals = useMemo(

@@ -27,6 +27,7 @@ export async function validateCouponAgainstDatabase(
     customerOrderCount: customerOrders?.length ?? null,
     customerCouponUsageCount:
       customerOrders?.filter((order) => order.coupon?.code === code).length ?? null,
+    channel: request.channel,
     now: new Date(),
   });
 }

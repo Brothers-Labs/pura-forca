@@ -23,6 +23,7 @@ export function buildCoupon(overrides: Partial<Coupon> = {}): Coupon {
     eligibleManufacturerIds: [],
     combinableWithPromotions: true,
     stackable: false,
+    salesChannel: 'all',
     active: true,
     startsAt: null,
     expiresAt: null,

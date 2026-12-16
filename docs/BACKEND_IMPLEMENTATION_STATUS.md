@@ -26,7 +26,7 @@ de dados (`EXPO_PUBLIC_DATA_SOURCE`).
 | Pagamentos (Asaas) | Simulado | Contrato REST; bloqueado por credenciais sandbox | 15% |
 | Portal de parceiros | Completo | Contrato REST | 30% |
 | Painel administrativo | Completo | Contrato REST; sem upload no Storage | 30% |
-| Compra pelo WhatsApp | Completo | Leitura pronta; tabela `whatsapp_channels` proposta (migration não aplicada); edição pelo admin via contrato REST | 60% |
+| Compra pelo WhatsApp | Completo | Leitura pronta; tabela `whatsapp_channels` proposta (migration não aplicada); edição pelo admin, registro de pedidos (`/whatsapp-orders`) e canal do cupom via contrato REST, sem tabela `whatsapp_orders` nem coluna `coupons.sales_channel` | 50% |
 | Banco (schema, RLS, baseline) | n/a | Baseline versionado e auditado | 90% |
 | Deploy web (Vercel) | `vercel.json` pronto; integração Git ativa | Aguarda merge em `main` | 70% |
 

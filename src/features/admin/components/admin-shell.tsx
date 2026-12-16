@@ -10,6 +10,7 @@ import {
   LayoutTemplate,
   LogOut,
   MessageCircle,
+  MessageSquareText,
   Package,
   Percent,
   Settings,
@@ -52,6 +53,7 @@ const adminGroups: readonly SideNavigationGroup[] = [
     title: 'Vendas',
     items: [
       { href: '/admin/pedidos', label: 'Pedidos', icon: ShoppingBag },
+      { href: '/admin/pedidos-whatsapp', label: 'Pedidos WhatsApp', icon: MessageSquareText },
       { href: '/admin/clientes', label: 'Clientes', icon: Users },
       { href: '/admin/cupons', label: 'Cupons', icon: TicketPercent },
       { href: '/admin/promocoes', label: 'Promoções', icon: Percent },

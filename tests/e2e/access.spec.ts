@@ -19,7 +19,7 @@ test.describe('acesso e administração', () => {
     await expect(activeLink()).toHaveText('Estoque');
     await page
       .getByRole('navigation', { name: 'Administração' })
-      .getByRole('link', { name: 'Pedidos' })
+      .getByRole('link', { name: 'Pedidos', exact: true })
       .click();
     await expect(page).toHaveURL(/\/admin\/pedidos/);
     await expect(activeLink()).toHaveText('Pedidos');

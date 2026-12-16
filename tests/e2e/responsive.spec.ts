@@ -60,6 +60,7 @@ const privateRoutes: readonly RouteCheck[] = [
     '/fabricantes',
     '/estoque',
     '/pedidos',
+    '/pedidos-whatsapp',
     '/clientes',
     '/cupons',
     '/promocoes',

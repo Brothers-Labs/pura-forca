@@ -102,14 +102,85 @@ describe('mock commerce flows', () => {
 
   it('validates coupons against the cart', async () => {
     const creatine = await dependencies.products.getBySlug('crealift-creatina-creapure-300g');
-    const valid = await dependencies.coupons.validate('creatina20', [toCartItem(creatine, 1)]);
+    const cart = [toCartItem(creatine, 1)];
+    const valid = await dependencies.coupons.validate('creatina20', cart, 'site');
     expect(valid).toMatchObject({ valid: true, discountInCents: 2000 });
 
-    const invalid = await dependencies.coupons.validate('NAOEXISTE', [toCartItem(creatine, 1)]);
+    // The WhatsApp channel coupon is shared in lowercase; codes are normalized before lookup.
+    const whatsApp = await dependencies.coupons.validate('whatsapp-amigos', cart, 'whatsapp');
+    expect(whatsApp).toMatchObject({ valid: true, discountInCents: 3200 });
+
+    const whatsAppOnSite = await dependencies.coupons.validate('WHATSAPP-AMIGOS', cart, 'site');
+    expect(whatsAppOnSite).toMatchObject({
+      valid: false,
+      reason: 'sales_channel_not_allowed',
+      message: 'Este cupom é válido somente para compras pelo WhatsApp.',
+    });
+
+    const invalid = await dependencies.coupons.validate('NAOEXISTE', cart, 'site');
     expect(invalid).toMatchObject({ valid: false, reason: 'not_found' });
 
-    const expired = await dependencies.coupons.validate('BLACK2025', [toCartItem(creatine, 1)]);
+    const expired = await dependencies.coupons.validate('BLACK2025', cart, 'site');
     expect(expired).toMatchObject({ valid: false, reason: 'expired' });
+  });
+
+  it('registers a WhatsApp order priced by the store, idempotently, for the admin', async () => {
+    const creatine = await dependencies.products.getBySlug('crealift-creatina-creapure-300g');
+    const request = {
+      customer: {
+        name: 'Cliente Teste',
+        email: 'cliente.teste@example.com',
+        phone: '(11) 99999-0000',
+        cpf: '529.982.247-25',
+      },
+      channelId: 'whatsapp_sales_main',
+      items: [{ productId: creatine.id, variantId: null, quantity: 2 }],
+      couponCode: 'whatsapp-amigos',
+      idempotencyKey: 'whatsapp-order-test-1',
+    };
+
+    const order = await dependencies.whatsAppOrders.create(request);
+    expect(order).toMatchObject({
+      number: 'WA-1001',
+      status: 'awaiting_contact',
+      coupon: { code: 'WHATSAPP-AMIGOS', discountInCents: 6400 },
+      totals: {
+        subtotalInCents: creatine.pricing.priceInCents * 2,
+        discountInCents: 6400,
+        estimatedTotalInCents: creatine.pricing.priceInCents * 2 - 6400,
+      },
+    });
+    expect(order.customer.phone).toBe('11999990000');
+
+    // A retried submission returns the same order instead of registering a duplicate.
+    await expect(dependencies.whatsAppOrders.create(request)).resolves.toMatchObject({
+      id: order.id,
+    });
+    const next = await dependencies.whatsAppOrders.create({
+      ...request,
+      couponCode: null,
+      idempotencyKey: 'whatsapp-order-test-2',
+    });
+    expect(next).toMatchObject({ number: 'WA-1002', coupon: null });
+
+    // A site-only coupon is refused on the WhatsApp channel.
+    await expect(
+      dependencies.whatsAppOrders.create({
+        ...request,
+        couponCode: 'NAOEXISTE',
+        idempotencyKey: 'whatsapp-order-test-3',
+      }),
+    ).rejects.toMatchObject({ code: 'COUPON_INVALID' });
+
+    await expect(dependencies.admin.listWhatsAppOrders()).rejects.toMatchObject({
+      code: 'UNAUTHORIZED',
+    });
+    await dependencies.auth.login({ email: 'admin@demo.puraforca.com.br', password: DEMO_PASSWORD });
+    const listed = await dependencies.admin.listWhatsAppOrders();
+    expect(listed.map((item) => item.number)).toEqual(['WA-1002', 'WA-1001']);
+
+    const updated = await dependencies.admin.updateWhatsAppOrderStatus(order.id, 'converted');
+    expect(updated).toMatchObject({ id: order.id, status: 'converted' });
   });
 
   it('quotes shipping with free shipping above the store threshold', async () => {

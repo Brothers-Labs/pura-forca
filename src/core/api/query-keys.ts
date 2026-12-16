@@ -1,4 +1,5 @@
 import type { AdminResource } from '@/features/admin/repositories/admin.repository';
+import type { SalesChannel } from '@/features/coupons/models/coupon.schema';
 import type { ProductQuery } from '@/features/products/models/product.schema';
 
 /** Centralized query keys keep cache invalidation consistent across features. */
@@ -19,7 +20,8 @@ export const queryKeys = {
     related: (productId: string) => ['products', 'related', productId] as const,
     reviews: (productId: string) => ['products', 'reviews', productId] as const,
   },
-  coupon: (code: string, signature: string) => ['coupon', code, signature] as const,
+  coupon: (code: string, signature: string, channel: SalesChannel) =>
+    ['coupon', code, signature, channel] as const,
   paymentMethods: ['payments', 'methods'] as const,
   account: {
     all: ['account'] as const,
@@ -44,6 +46,7 @@ export const queryKeys = {
     orders: ['admin', 'orders'] as const,
     customers: ['admin', 'customers'] as const,
     commissions: ['admin', 'commissions'] as const,
+    whatsAppOrders: ['admin', 'whatsapp-orders'] as const,
     settings: ['admin', 'settings'] as const,
   },
 } as const;

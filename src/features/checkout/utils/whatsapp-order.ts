@@ -6,10 +6,14 @@ import type { IdentificationForm } from '../models/checkout.schema';
 
 const WHATSAPP_BASE_URL = 'https://wa.me';
 
-const PAYMENT_METHODS: readonly string[] = ['Pix', 'Pix parcelado (até 3x)', 'Link de pagamento'];
-
 export interface WhatsAppOrderDraft {
   readonly storeName: string;
+  /** Opening line configured in the admin; a neutral one is used when it is not set. */
+  readonly greeting: string | null;
+  /** Payment options configured in the admin, in display order; empty omits the section. */
+  readonly paymentMethods: readonly string[];
+  /** Number of the order registered in the store; null when registration was not possible. */
+  readonly orderNumber: string | null;
   readonly customer: IdentificationForm;
   readonly items: readonly CartItem[];
   readonly totals: Pick<CartTotals, 'subtotalInCents' | 'discountInCents'>;
@@ -50,10 +54,18 @@ function describeTotals({ totals, couponCode }: WhatsAppOrderDraft): string[] {
   return lines;
 }
 
-function describePaymentMethods(): string[] {
+function describeGreeting({ greeting, storeName, orderNumber }: WhatsAppOrderDraft): string[] {
+  const lines = [greeting ?? `Olá! Segue meu pedido na ${storeName}.`];
+  if (orderNumber) lines.push('', `*Pedido:* ${orderNumber}`);
+  return lines;
+}
+
+function describePaymentMethods(paymentMethods: readonly string[]): string[] {
+  if (paymentMethods.length === 0) return [];
   return [
+    '',
     'Forma de pagamento:',
-    ...PAYMENT_METHODS.map((method, index) => `${index + 1}. ${method}`),
+    ...paymentMethods.map((method, index) => `${index + 1}. ${method}`),
   ];
 }
 
@@ -63,7 +75,7 @@ export function buildWhatsAppOrderMessage(draft: WhatsAppOrderDraft): string {
     throw new Error('A WhatsApp order message needs at least one cart item.');
   }
   return [
-    `Olá! Você está no canal exclusivo da ${draft.storeName}. Tabela de preço especial para amigos!`,
+    ...describeGreeting(draft),
     '',
     ...describeCustomer(draft.customer),
     '',
@@ -73,8 +85,7 @@ export function buildWhatsAppOrderMessage(draft: WhatsAppOrderDraft): string {
     draft.items.map(describeItem).join('\n\n'),
     '',
     ...describeTotals(draft),
-    '',
-    ...describePaymentMethods(),
+    ...describePaymentMethods(draft.paymentMethods),
   ].join('\n');
 }
 
