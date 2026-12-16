@@ -7,6 +7,10 @@ tem versões publicadas; as entradas são agrupadas por entrega em `staging`.
 
 ### Adicionado
 
+- O menu lateral (admin, conta e parceiro) pergunta “Sair sem salvar?” antes de deixar uma página
+  com alterações não salvas, inclusive no “Sair”; ficar mantém a página e as alterações.
+- Admin no celular: ordenação dos cartões por chips “Ordenar por” e métricas do dashboard em duas
+  colunas. Ao editar ou gerenciar um registro, a página volta ao topo para mostrar o formulário.
 - Listagens do admin com busca (sem diferenciar acentos e maiúsculas), ordenação pelo cabeçalho
   das colunas (preço, estoque, datas e valores pelo número, não pelo texto) e paginação de 20 em
   20. No celular, cada registro vira um cartão com as ações ao lado do título.
@@ -105,6 +109,8 @@ tem versões publicadas; as entradas são agrupadas por entrega em `staging`.
 
 ### Corrigido
 
+- Menu “Ações”: a ação escolhida só roda depois que o menu fecha. Antes, o foco devolvido ao botão
+  rolava a página de volta para a lista e tirava o foco de diálogos abertos pela ação.
 - Admin: mudar a situação de um pedido WhatsApp atualiza também o estoque, o dashboard e a loja.
 - Admin: a modalidade vigente do parceiro precisa estar entre as modalidades autorizadas; o
   formulário só oferece as autorizadas como vigente.
