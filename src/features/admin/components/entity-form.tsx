@@ -21,7 +21,7 @@ export type FieldDescriptor =
   | { readonly kind: 'boolean'; readonly path: string; readonly label: string }
   | { readonly kind: 'list'; readonly path: string; readonly label: string; readonly helper?: string }
   | {
-      readonly kind: 'select';
+      readonly kind: 'select' | 'multiSelect';
       readonly path: string;
       readonly label: string;
       readonly options: readonly { readonly value: string; readonly label: string }[];
@@ -180,6 +180,21 @@ export function EntityForm<TEntity>({
               return (field.clearsPaths ?? []).reduce((entity, path) => setAtPath(entity, path, null), updated);
             })
           }
+        />
+      );
+    }
+    if (field.kind === 'multiSelect') {
+      return (
+        <ReferenceField
+          key={field.path}
+          label={field.label}
+          options={field.options.map((option) => ({ ...option, description: null, parentId: null }))}
+          isLoading={false}
+          error={errorMessage}
+          testID={`field-${field.path}`}
+          isMultiple
+          value={toIdList(value)}
+          onChange={(next) => update(field, next)}
         />
       );
     }

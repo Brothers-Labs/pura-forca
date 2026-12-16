@@ -20,6 +20,8 @@ const isSubcategoryOfDraftCategory = (option: ReferenceOption, draft: unknown): 
 const isPossibleParentCategory = (option: ReferenceOption, draft: unknown): boolean =>
   option.parentId === null && option.value !== getAtPath(draft, 'id');
 
+const benefitModelOptions = Object.entries(benefitModelLabels).map(([value, label]) => ({ value, label }));
+
 export interface ResourceColumn<TEntity> {
   readonly label: string;
   readonly render: (entity: TEntity) => string;
@@ -586,9 +588,9 @@ const partners: AdminResourceDefinition<'partners'> = {
           kind: 'select',
           path: 'benefitModel',
           label: 'Modalidade vigente',
-          options: Object.entries(benefitModelLabels).map(([value, label]) => ({ value, label })),
+          options: benefitModelOptions,
         },
-        { kind: 'list', path: 'allowedBenefitModels', label: 'Modalidades autorizadas', helper: 'commission, store_credit, student_discount, hybrid' },
+        { kind: 'multiSelect', path: 'allowedBenefitModels', label: 'Modalidades autorizadas', options: benefitModelOptions },
         { kind: 'integer', path: 'commissionPercentage', label: 'Comissão (%)' },
       ],
     },
