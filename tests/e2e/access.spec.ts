@@ -65,7 +65,8 @@ test.describe('acesso e administração', () => {
     await expect(page.getByText('Acesso não autorizado')).toBeVisible();
   });
 
-  test('listagens do admin ocupam toda a largura do card', async ({ page }) => {
+  test('listagens do admin ocupam toda a largura do card', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'No celular a listagem vira cartões (ver admin-usability.spec.ts).');
     await login(page, 'admin@demo.puraforca.com.br');
     await gotoApp(page, '/admin/marcas');
     await expect(page.getByRole('button', { name: 'Nova marca' })).toBeVisible();

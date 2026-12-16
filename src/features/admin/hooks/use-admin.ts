@@ -114,7 +114,8 @@ export function useUpdateWhatsAppOrderStatus() {
       whatsAppOrderId: string;
       status: WhatsAppOrderStatus;
     }) => admin.updateWhatsAppOrderStatus(whatsAppOrderId, status),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.admin.whatsAppOrders }),
+    // Converting deducts stock, so the dashboard, the stock screens and the storefront refresh too.
+    onSuccess: () => invalidateStorefront(queryClient),
   });
 }
 

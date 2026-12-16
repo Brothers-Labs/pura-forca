@@ -8,6 +8,10 @@ import { useInteractionState } from '@/shared/hooks/use-interaction-state';
 import { colors, radius, spacing } from '@/shared/theme';
 import { findActiveHref } from '@/shared/utils/active-route';
 import { getInitials, slugify } from '@/shared/utils/text';
+import {
+  navigationGroupKey,
+  useNavigationPreferencesStore,
+} from '@/shared/store/navigation-preferences.store';
 
 import { AppText } from './app-text';
 import type { IconComponentProps } from './button';
@@ -234,8 +238,9 @@ export function SideNavigation({ ariaLabel, header, groups, actions }: SideNavig
   const pathname = usePathname();
   const { isDesktop } = useBreakpoint();
   const [isExpanded, setIsExpanded] = useState(false);
-  // Only groups the user toggled are stored; the others follow the current page.
-  const [groupOverrides, setGroupOverrides] = useState<Readonly<Record<string, boolean>>>({});
+  // Only groups the user toggled are remembered (between sessions); the others follow the page.
+  const expandedGroups = useNavigationPreferencesStore((state) => state.expandedGroups);
+  const setGroupExpanded = useNavigationPreferencesStore((state) => state.setGroupExpanded);
   const toggle = useInteractionState();
 
   const items = groups.flatMap((group) => group.items);
@@ -250,13 +255,12 @@ export function SideNavigation({ ariaLabel, header, groups, actions }: SideNavig
   const ActiveIcon = activeItem?.icon;
 
   const isGroupExpanded = (group: SideNavigationGroup) =>
-    (group.title ? groupOverrides[group.title] : undefined) ?? group === activeGroup;
+    (group.title ? expandedGroups[navigationGroupKey(ariaLabel, group.title)] : undefined) ??
+    group === activeGroup;
 
   const toggleGroup = (group: SideNavigationGroup) => {
-    const { title } = group;
-    if (!title) return;
-    const nextValue = !isGroupExpanded(group);
-    setGroupOverrides((current) => ({ ...current, [title]: nextValue }));
+    if (!group.title) return;
+    setGroupExpanded(ariaLabel, group.title, !isGroupExpanded(group));
   };
 
   return (

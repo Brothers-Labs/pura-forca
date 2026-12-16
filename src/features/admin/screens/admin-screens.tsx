@@ -14,9 +14,9 @@ import {
 } from '@/features/checkout/utils/whatsapp-order-lifecycle';
 import type { HomeSection } from '@/features/home/models/home.schema';
 import { OrderStatusBadge, orderStatusLabels } from '@/features/orders/components/order-status';
-import { orderStatusSchema, type OrderStatus } from '@/features/orders/models/order.schema';
+import { orderStatusSchema, type Order, type OrderStatus } from '@/features/orders/models/order.schema';
 import { commissionStatusLabels, commissionStatusTones } from '@/features/partners/components/partner-labels';
-import { commissionStatusSchema } from '@/features/partners/models/partner.schema';
+import { commissionStatusSchema, type PartnerCommission } from '@/features/partners/models/partner.schema';
 import { ActionMenu } from '@/shared/components/action-menu';
 import { AppText } from '@/shared/components/app-text';
 import { Badge, type BadgeTone } from '@/shared/components/badge';
@@ -32,7 +32,7 @@ import { formatPhone, maskCpf } from '@/shared/utils/document';
 import { formatCurrency } from '@/shared/utils/money';
 
 import { AdminShell } from '../components/admin-shell';
-import { ACTIONS_COLUMN_WIDTH, DataTable } from '../components/data-table';
+import { actionsColumn, DataTable } from '../components/data-table';
 import { EntityForm, type FieldSection } from '../components/entity-form';
 import {
   useAdminCommissions,
@@ -193,20 +193,21 @@ export function AdminOrdersScreen() {
           getKey={(order) => order.id}
           columns={[
             { label: 'Pedido', render: (order) => order.number },
-            { label: 'Data', render: (order) => formatDate(order.createdAt) },
+            { label: 'Data', render: (order) => formatDate(order.createdAt), sortValue: (order) => order.createdAt },
             { label: 'Cliente', render: (order) => order.customer.name },
-            { label: 'Total', render: (order) => formatCurrency(order.totals.totalInCents) },
-            { label: 'Situação', width: 200, render: (order) => <OrderStatusBadge status={order.status} /> },
+            { label: 'Total', render: (order) => formatCurrency(order.totals.totalInCents), sortValue: (order) => order.totals.totalInCents },
             {
-              label: 'Ações',
-              width: ACTIONS_COLUMN_WIDTH,
-              render: (order) => (
+              label: 'Situação',
+              width: 200,
+              render: (order) => <OrderStatusBadge status={order.status} />,
+              sortValue: (order) => orderStatusLabels[order.status],
+            },
+            actionsColumn((order: Order) => (
                 <ActionMenu
                   accessibilityLabel={`pedido ${order.number}`}
                   items={[{ label: 'Gerenciar pedido', onPress: () => setSelectedId(order.id) }]}
                 />
-              ),
-            },
+              )),
           ]}
         />
       ) : null}
@@ -281,22 +282,24 @@ export function AdminWhatsAppOrdersScreen() {
           getKey={(order) => order.id}
           columns={[
             { label: 'Pedido', render: (order) => order.number },
-            { label: 'Data', render: (order) => formatDate(order.createdAt) },
+            { label: 'Data', render: (order) => formatDate(order.createdAt), sortValue: (order) => order.createdAt },
             { label: 'Cliente', width: 220, render: (order) => order.customer.name },
             { label: 'Telefone', render: (order) => formatPhone(order.customer.phone) },
             { label: 'Cupom', render: (order) => order.coupon?.code ?? '—' },
-            { label: 'Total estimado', render: (order) => formatCurrency(order.totals.estimatedTotalInCents) },
+            {
+              label: 'Total estimado',
+              render: (order) => formatCurrency(order.totals.estimatedTotalInCents),
+              sortValue: (order) => order.totals.estimatedTotalInCents,
+            },
             {
               label: 'Situação',
               width: 180,
+              sortValue: (order) => whatsAppOrderStatusLabels[order.status],
               render: (order) => (
                 <Badge label={whatsAppOrderStatusLabels[order.status]} tone={whatsAppOrderStatusTones[order.status]} />
               ),
             },
-            {
-              label: 'Ações',
-              width: ACTIONS_COLUMN_WIDTH,
-              render: (order) => (
+            actionsColumn((order: WhatsAppOrder) => (
                 <ActionMenu
                   accessibilityLabel={`pedido ${order.number}`}
                   testID={`whatsapp-order-actions-${order.number}`}
@@ -308,8 +311,7 @@ export function AdminWhatsAppOrdersScreen() {
                     })),
                   ]}
                 />
-              ),
-            },
+              )),
           ]}
         />
       ) : null}
@@ -343,7 +345,7 @@ export function AdminCustomersScreen() {
             { label: 'E-mail', width: 260, render: (customer) => customer.email },
             { label: 'CPF', render: (customer) => (customer.cpf ? maskCpf(customer.cpf) : '—') },
             { label: 'Perfil', render: (customer) => customer.role },
-            { label: 'Desde', render: (customer) => formatDate(customer.createdAt) },
+            { label: 'Desde', render: (customer) => formatDate(customer.createdAt), sortValue: (customer) => customer.createdAt },
           ]}
         />
       ) : null}
@@ -369,17 +371,19 @@ export function AdminCommissionsScreen() {
           columns={[
             { label: 'Pedido', render: (commission) => commission.orderNumber },
             { label: 'Parceiro', render: (commission) => commission.partnerId },
-            { label: 'Comissão', render: (commission) => formatCurrency(commission.commissionInCents) },
+            {
+              label: 'Comissão',
+              render: (commission) => formatCurrency(commission.commissionInCents),
+              sortValue: (commission) => commission.commissionInCents,
+            },
             {
               label: 'Situação',
+              sortValue: (commission) => commissionStatusLabels[commission.status],
               render: (commission) => (
                 <Badge label={commissionStatusLabels[commission.status]} tone={commissionStatusTones[commission.status]} />
               ),
             },
-            {
-              label: 'Ações',
-              width: ACTIONS_COLUMN_WIDTH,
-              render: (commission) => (
+            actionsColumn((commission: PartnerCommission) => (
                 <ActionMenu
                   accessibilityLabel={`comissão do pedido ${commission.orderNumber}`}
                   items={commissionStatusSchema.options
@@ -389,8 +393,7 @@ export function AdminCommissionsScreen() {
                       onPress: () => update.mutate({ commissionId: commission.id, status }),
                     }))}
                 />
-              ),
-            },
+              )),
           ]}
         />
       ) : null}

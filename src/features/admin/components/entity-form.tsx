@@ -1,16 +1,21 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { AppError, getErrorMessage } from '@/core/errors/app-error';
 import { AppText } from '@/shared/components/app-text';
 import { Button } from '@/shared/components/button';
+import { ConfirmDialog, ModalDialog } from '@/shared/components/modal-dialog';
 import { Checkbox, Chip } from '@/shared/components/selection-controls';
 import { TextField } from '@/shared/components/text-field';
+import { toast } from '@/shared/components/toast';
+import { useUnsavedChangesWarning } from '@/shared/hooks/use-unsaved-changes-warning';
 import { colors, radius, spacing } from '@/shared/theme';
 import { formatCentsForInput, parseCurrencyInputToCents } from '@/shared/utils/money';
 
-import { useReferenceOptions } from '../hooks/use-admin';
+import { adminResourceDefinitions } from '../config/resource-definitions';
+import { useAdminSave, useReferenceOptions } from '../hooks/use-admin';
 import type { ReferenceOption, ReferenceResource } from '../models/reference-option';
+import type { AdminEntityMap } from '../repositories/admin.repository';
 import { getAtPath, setAtPath } from '../utils/object-path';
 import { ReferenceField } from './reference-field';
 
@@ -114,6 +119,7 @@ function ReferenceInput({
   onChange: (value: unknown) => void;
 }) {
   const { options, isLoading } = useReferenceOptions(field.resource);
+  const [isCreating, setIsCreating] = useState(false);
   const { filterOptions } = field;
   const value = getAtPath(draft, field.path);
   const selected = field.kind === 'referenceList' ? toIdList(value) : [value];
@@ -121,19 +127,75 @@ function ReferenceInput({
   const visibleOptions = filterOptions
     ? options.filter((option) => filterOptions(option, draft) || selected.includes(option.value))
     : options;
-  const common = { label: field.label, options: visibleOptions, isLoading, error, testID: `field-${field.path}` };
+  const common = {
+    label: field.label,
+    options: visibleOptions,
+    isLoading,
+    error,
+    testID: `field-${field.path}`,
+    createAction: {
+      label: `Cadastrar ${adminResourceDefinitions[field.resource].singular}`,
+      onPress: () => setIsCreating(true),
+    },
+  };
 
-  if (field.kind === 'referenceList') {
-    return <ReferenceField {...common} isMultiple value={toIdList(value)} onChange={onChange} />;
-  }
+  // A record created from the field is linked right away: appended to lists, set on single links.
+  const linkCreated = (id: string) => {
+    setIsCreating(false);
+    onChange(field.kind === 'referenceList' ? [...toIdList(value), id] : id);
+  };
+
   return (
-    <ReferenceField
-      {...common}
-      isMultiple={false}
-      isOptional={field.isOptional === true}
-      value={typeof value === 'string' && value !== '' ? value : null}
-      onChange={onChange}
-    />
+    <>
+      {field.kind === 'referenceList' ? (
+        <ReferenceField {...common} isMultiple value={toIdList(value)} onChange={onChange} />
+      ) : (
+        <ReferenceField
+          {...common}
+          isMultiple={false}
+          isOptional={field.isOptional === true}
+          value={typeof value === 'string' && value !== '' ? value : null}
+          onChange={onChange}
+        />
+      )}
+      {isCreating ? (
+        <InlineCreateDialog resource={field.resource} onCreated={linkCreated} onClose={() => setIsCreating(false)} />
+      ) : null}
+    </>
+  );
+}
+
+/** Registers a linked record (a brand, a category…) without leaving the form being edited. */
+function InlineCreateDialog<Resource extends ReferenceResource>({
+  resource,
+  onCreated,
+  onClose,
+}: {
+  resource: Resource;
+  onCreated: (id: string) => void;
+  onClose: () => void;
+}) {
+  const definition = adminResourceDefinitions[resource];
+  const [initialValue] = useState(() => definition.createEmpty());
+  const save = useAdminSave(resource);
+  return (
+    <ModalDialog isVisible title={definition.createLabel} onClose={onClose}>
+      <EntityForm<AdminEntityMap[Resource]>
+        initialValue={initialValue}
+        sections={definition.sections}
+        isSaving={save.isPending}
+        error={save.error}
+        onCancel={onClose}
+        onSave={(entity) =>
+          save.mutate(entity, {
+            onSuccess: (saved) => {
+              toast.success('Cadastro salvo.');
+              onCreated(saved.id);
+            },
+          })
+        }
+      />
+    </ModalDialog>
   );
 }
 
@@ -166,7 +228,12 @@ export function EntityForm<TEntity>({
 }: EntityFormProps<TEntity>) {
   const [draft, setDraft] = useState(initialValue);
   const [texts, setTexts] = useState<Record<string, string>>({});
+  const [isConfirmingDiscard, setIsConfirmingDiscard] = useState(false);
   const fieldErrors = issuesByPath(error);
+  const isDirty = useMemo(() => JSON.stringify(draft) !== JSON.stringify(initialValue), [draft, initialValue]);
+  useUnsavedChangesWarning(isDirty);
+
+  const cancel = () => (isDirty ? setIsConfirmingDiscard(true) : onCancel());
 
   const update = (field: FieldDescriptor, value: unknown) => setDraft((current) => setAtPath(current, field.path, value));
 
@@ -258,9 +325,26 @@ export function EntityForm<TEntity>({
         </View>
       ) : null}
       <View style={styles.actions}>
-        <Button label="Cancelar" variant="ghost" onPress={onCancel} />
+        {isDirty ? (
+          <AppText variant="caption" color="textSecondary" style={styles.dirtyHint} testID="entity-form-dirty">
+            Alterações não salvas
+          </AppText>
+        ) : null}
+        <Button label="Cancelar" variant="ghost" onPress={cancel} testID="entity-cancel" />
         <Button label="Salvar" isLoading={isSaving} onPress={() => onSave(draft)} testID="entity-save" />
       </View>
+      <ConfirmDialog
+        isVisible={isConfirmingDiscard}
+        title="Descartar alterações?"
+        message="As alterações feitas neste formulário serão perdidas."
+        confirmLabel="Descartar"
+        isDestructive
+        onCancel={() => setIsConfirmingDiscard(false)}
+        onConfirm={() => {
+          setIsConfirmingDiscard(false);
+          onCancel();
+        }}
+      />
     </View>
   );
 }
@@ -272,5 +356,6 @@ const styles = StyleSheet.create({
   select: { gap: spacing.xs, flexBasis: '100%' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
   error: { padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.dangerSurface },
-  actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: spacing.sm },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', alignItems: 'center', gap: spacing.sm },
+  dirtyHint: { marginRight: 'auto' },
 });
