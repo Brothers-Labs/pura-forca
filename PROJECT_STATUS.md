@@ -103,9 +103,11 @@ Pendente de validação pela Pura Força:
 
 ## Quality gates da última entrega
 
-`feat/admin-partner-benefit-models-select` (15/12/2026): lint, typecheck, 211 testes
-unitários/integração, build web sem cache e 261 testes E2E (4 viewports) aprovados localmente.
-`fix/admin-full-width-tables` passou nos mesmos gates com 260 E2E.
+`feat/whatsapp-orders-lifecycle-backend` (16/12/2026): lint, typecheck, 227 testes
+unitários/integração, build web sem cache e 262 testes E2E (4 viewports) aprovados localmente.
+A migration `20261216000000_whatsapp_orders.sql` passou em `supabase/tests/whatsapp_orders.sql`
+(13 cenários) num Postgres local descartável; nada foi aplicado ao projeto remoto.
+`fix/partner-active-benefit-model` passou nos mesmos gates (214 testes, 262 E2E).
 
 ## Último commit relevante
 
@@ -119,7 +121,13 @@ unitários/integração, build web sem cache e 261 testes E2E (4 viewports) apro
   criação com gênero correto ("Nova marca").
 - `feat/admin-partner-benefit-models-select`: modalidades autorizadas do parceiro escolhidas num
   select múltiplo.
-- Pendente: o schema do parceiro não exige que a modalidade ativa esteja entre as autorizadas.
+- `fix/partner-active-benefit-model`: a modalidade vigente do parceiro precisa estar entre as
+  autorizadas (schema e formulário).
+- `feat/whatsapp-orders-lifecycle-backend`: ciclo de vida dos pedidos WhatsApp (transições,
+  conversão com baixa de estoque, expiração em 7 dias, métricas no dashboard) e backend proposto no
+  Supabase (tabelas, RPCs com reprecificação e validação do cupom no banco, RLS só para admin).
+- Pendente com autorização: aplicar as migrations `20261130000000_whatsapp_order_channels.sql` e
+  `20261216000000_whatsapp_orders.sql` em homologação/produção.
 
 ## Próxima tarefa recomendada
 
