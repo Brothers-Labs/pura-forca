@@ -9,7 +9,14 @@ import { Button } from '@/shared/components/button';
  * numbers are loading, disabled or unavailable nothing is shown and the regular checkout stays
  * the only path.
  */
-export function WhatsAppOrderButton() {
+export function WhatsAppOrderButton({
+  onNavigate,
+  testID = 'cart-whatsapp-checkout',
+}: {
+  /** Runs before leaving, e.g. to close the drawer the button sits in. */
+  readonly onNavigate?: () => void;
+  readonly testID?: string;
+}) {
   const settings = useStoreSettings();
   const channels = useWhatsAppChannels();
 
@@ -22,8 +29,11 @@ export function WhatsAppOrderButton() {
       variant="whatsapp"
       icon={MessageCircle}
       fullWidth
-      onPress={() => router.push('/checkout/whatsapp')}
-      testID="cart-whatsapp-checkout"
+      onPress={() => {
+        onNavigate?.();
+        router.push('/checkout/whatsapp');
+      }}
+      testID={testID}
     />
   );
 }

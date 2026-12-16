@@ -1,3 +1,5 @@
+import type { BackendCapabilities } from '@/core/config/backend-capabilities';
+
 import type { HomeContent, HomeRepository } from '../repositories/home.repository';
 
 export interface HomeService {
@@ -27,8 +29,24 @@ export function removeEmptySections(content: HomeContent): HomeContent {
   };
 }
 
-export function createHomeService(repository: HomeRepository): HomeService {
+/** Card installments need the online checkout; the benefit stays stored until it returns. */
+export function hideUnavailableBenefits(
+  content: HomeContent,
+  capabilities: Pick<BackendCapabilities, 'onlineCheckout'>,
+): HomeContent {
+  if (capabilities.onlineCheckout) return content;
   return {
-    getHomeContent: async () => removeEmptySections(await repository.getHomeContent()),
+    ...content,
+    benefits: content.benefits.filter((benefit) => benefit.icon !== 'installments'),
+  };
+}
+
+export function createHomeService(
+  repository: HomeRepository,
+  capabilities: Pick<BackendCapabilities, 'onlineCheckout'>,
+): HomeService {
+  return {
+    getHomeContent: async () =>
+      removeEmptySections(hideUnavailableBenefits(await repository.getHomeContent(), capabilities)),
   };
 }
