@@ -1,0 +1,270 @@
+-- Integration test for supabase/migrations/20261216000000_whatsapp_orders.sql.
+-- Runs ONLY against a disposable local database, never against the remote project:
+--   docker run -d --name pf-sqltest -e POSTGRES_PASSWORD=postgres public.ecr.aws/supabase/postgres:17.12.0.000
+--   apply supabase/migrations/*.sql in order as postgres (the baseline stops at the storage
+--   buckets, which this image lacks; nothing after that point is needed here), then:
+--   docker exec pf-sqltest psql -h localhost -U supabase_admin -d postgres -f /tmp/whatsapp_orders.sql
+-- It ends with "ALL WHATSAPP ORDER TESTS PASSED"; any failed assertion stops it with an error.
+\set ON_ERROR_STOP on
+
+-- Fixtures (as postgres) -------------------------------------------------------------------------
+INSERT INTO auth.users (id, email) VALUES
+  ('00000000-0000-0000-0000-0000000000a1', 'admin@test.local'),
+  ('00000000-0000-0000-0000-0000000000c1', 'customer@test.local')
+ON CONFLICT DO NOTHING;
+INSERT INTO public.profiles (id) VALUES
+  ('00000000-0000-0000-0000-0000000000a1'), ('00000000-0000-0000-0000-0000000000c1')
+ON CONFLICT DO NOTHING;
+INSERT INTO public.user_roles (user_id, role) VALUES ('00000000-0000-0000-0000-0000000000a1', 'admin')
+ON CONFLICT DO NOTHING;
+
+INSERT INTO public.categories (id, slug, name) VALUES ('10000000-0000-0000-0000-000000000001', 'whey', 'Whey');
+INSERT INTO public.brands (id, slug, name) VALUES ('20000000-0000-0000-0000-000000000001', 'marca', 'Marca');
+INSERT INTO public.products (id, category_id, brand_id, slug, name, active) VALUES
+  ('30000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000001', 'whey-a', 'Whey A', true),
+  ('30000000-0000-0000-0000-000000000002', '10000000-0000-0000-0000-000000000001', NULL, 'creatina', 'Creatina', true);
+INSERT INTO public.product_variants (id, product_id, sku, name, price_cents, active) VALUES
+  ('40000000-0000-0000-0000-000000000001', '30000000-0000-0000-0000-000000000001', 'WHEY-CHOC', 'Chocolate', 15000, true),
+  ('40000000-0000-0000-0000-000000000002', '30000000-0000-0000-0000-000000000001', 'WHEY-BAU', 'Baunilha', 16000, true),
+  ('40000000-0000-0000-0000-000000000003', '30000000-0000-0000-0000-000000000002', 'CREA-300', '300g', 9000, true);
+INSERT INTO public.inventory (variant_id, on_hand, reserved) VALUES
+  ('40000000-0000-0000-0000-000000000001', 5, 0),
+  ('40000000-0000-0000-0000-000000000002', 5, 0),
+  ('40000000-0000-0000-0000-000000000003', 3, 1);
+
+INSERT INTO public.store_settings (key, value, is_public) VALUES ('whatsapp_order', '{"enabled":true}', true);
+INSERT INTO public.whatsapp_channels (id, label, phone_number, active) VALUES
+  ('50000000-0000-0000-0000-000000000001', 'Vendas', '5547999658995', true),
+  ('50000000-0000-0000-0000-000000000002', 'Inativo', '5547999658996', false);
+
+INSERT INTO public.coupons (code, name, discount_type, discount_percentage, active, sales_channel) VALUES
+  ('WHATSAPP-AMIGOS', 'Amigos', 'percentage', 10, true, 'whatsapp'),
+  ('SITE10', 'Site', 'percentage', 10, true, 'site');
+INSERT INTO public.coupons (id, code, name, discount_type, discount_cents, active) VALUES
+  ('60000000-0000-0000-0000-000000000001', 'MARCA20', 'Marca', 'fixed', 2000, true);
+INSERT INTO public.coupon_brands (coupon_id, brand_id) VALUES
+  ('60000000-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000001');
+
+CREATE FUNCTION pg_temp.expect_error(p_sql text, p_code text, p_detail text) RETURNS void
+LANGUAGE plpgsql AS $$
+DECLARE v_message text; v_detail text;
+BEGIN
+  EXECUTE p_sql;
+  RAISE EXCEPTION 'expected % but the statement succeeded', p_code;
+EXCEPTION WHEN raise_exception THEN
+  GET STACKED DIAGNOSTICS v_message = MESSAGE_TEXT, v_detail = PG_EXCEPTION_DETAIL;
+  IF v_message LIKE 'expected %' THEN RAISE; END IF;
+  IF v_message <> p_code OR v_detail IS DISTINCT FROM p_detail THEN
+    RAISE EXCEPTION 'expected % / %, got % / %', p_code, p_detail, v_message, v_detail;
+  END IF;
+END;
+$$;
+GRANT EXECUTE ON FUNCTION pg_temp.expect_error(text, text, text) TO anon, authenticated;
+
+\set customer '{"name":"Maria Silva","email":"Maria@Email.com ","phone":"(47) 99999-1234","cpf":"529.982.247-25"}'
+
+-- 1. Visitor registers an order with the WhatsApp coupon ------------------------------------------
+BEGIN;
+SET LOCAL role anon;
+SET LOCAL request.jwt.claims = '{"role":"anon"}';
+SELECT set_config('test.result_1', public.create_whatsapp_order(
+  'idem-key-0001', '50000000-0000-0000-0000-000000000001', :'customer',
+  '[{"productId":"30000000-0000-0000-0000-000000000001","variantId":"40000000-0000-0000-0000-000000000002","quantity":2},
+    {"productId":"30000000-0000-0000-0000-000000000002","variantId":null,"quantity":1}]',
+  ' whatsapp-amigos ')::text, true);
+DO $$
+DECLARE o jsonb := current_setting('test.result_1')::jsonb;
+BEGIN
+  ASSERT o->>'order_number' = '1001', 'first number is 1001: ' || (o->>'order_number');
+  ASSERT (o->>'subtotal_cents')::bigint = 41000, 'subtotal 2x16000 + 9000';
+  ASSERT (o->>'discount_cents')::bigint = 4100, 'discount 10%';
+  ASSERT (o->>'estimated_total_cents')::bigint = 36900, 'total';
+  ASSERT o->>'coupon_code' = 'WHATSAPP-AMIGOS', 'normalized coupon code';
+  ASSERT o->>'customer_email' = 'maria@email.com', 'email normalized';
+  ASSERT o->>'customer_phone' = '47999991234' AND o->>'customer_cpf' = '52998224725', 'digits only';
+  ASSERT o->>'customer_id' IS NULL, 'visitor has no customer id';
+  ASSERT jsonb_array_length(o->'whatsapp_order_items') = 2, 'two items';
+  ASSERT o->'whatsapp_order_items'->1->>'variant_id' IS NULL, 'default variant is not exposed as a pick';
+  ASSERT o->'whatsapp_order_items'->1->>'stock_variant_id' = '40000000-0000-0000-0000-000000000003', 'default variant backs stock';
+  ASSERT o->'whatsapp_order_items'->0->>'variant_name' = 'Baunilha', 'picked variant name';
+END $$;
+COMMIT;
+
+-- 2. Retrying the same key returns the same order --------------------------------------------------
+BEGIN;
+SET LOCAL role anon;
+SET LOCAL request.jwt.claims = '{"role":"anon"}';
+DO $$
+DECLARE o jsonb;
+BEGIN
+  o := public.create_whatsapp_order('idem-key-0001', '50000000-0000-0000-0000-000000000001',
+    '{"name":"Outro","email":"x@y.com","phone":"4799999999","cpf":"52998224725"}',
+    '[{"productId":"30000000-0000-0000-0000-000000000002","variantId":null,"quantity":1}]', NULL);
+  ASSERT o->>'order_number' = '1001', 'idempotent retry';
+END $$;
+COMMIT;
+
+-- 3. Rejections, as a visitor ----------------------------------------------------------------------
+BEGIN;
+SET LOCAL role anon;
+SET LOCAL request.jwt.claims = '{"role":"anon"}';
+SELECT pg_temp.expect_error(
+  $q$SELECT public.create_whatsapp_order('idem-key-0002', '50000000-0000-0000-0000-000000000001',
+    '{"name":"Maria Silva","email":"m@e.com","phone":"4799999999","cpf":"52998224725"}',
+    '[{"productId":"30000000-0000-0000-0000-000000000002","variantId":null,"quantity":1}]', 'SITE10')$q$,
+  'COUPON_INVALID', 'Este cupom é válido somente para compras pelo site.');
+SELECT pg_temp.expect_error(
+  $q$SELECT public.create_whatsapp_order('idem-key-0003', '50000000-0000-0000-0000-000000000001',
+    '{"name":"Maria Silva","email":"m@e.com","phone":"4799999999","cpf":"52998224725"}',
+    '[{"productId":"30000000-0000-0000-0000-000000000002","variantId":null,"quantity":3}]', NULL)$q$,
+  'INSUFFICIENT_STOCK', 'Estoque insuficiente para Creatina. Disponível: 2.');
+SELECT pg_temp.expect_error(
+  $q$SELECT public.create_whatsapp_order('idem-key-0004', '50000000-0000-0000-0000-000000000002',
+    '{"name":"Maria Silva","email":"m@e.com","phone":"4799999999","cpf":"52998224725"}',
+    '[{"productId":"30000000-0000-0000-0000-000000000002","variantId":null,"quantity":1}]', NULL)$q$,
+  'VALIDATION_FAILED', 'A compra pelo WhatsApp está indisponível.');
+SELECT pg_temp.expect_error(
+  $q$SELECT public.create_whatsapp_order('idem-key-0005', '50000000-0000-0000-0000-000000000001',
+    '{"name":"Maria Silva","email":"m@e.com","phone":"4799999999","cpf":"52998224725"}',
+    '[{"productId":"30000000-0000-0000-0000-000000000002","variantId":null,"quantity":1}]', 'MARCA20')$q$,
+  'COUPON_INVALID', 'Nenhum produto do carrinho é elegível para este cupom.');
+SELECT pg_temp.expect_error(
+  $q$SELECT public.create_whatsapp_order('idem-key-0006', '50000000-0000-0000-0000-000000000001',
+    '{"name":"Maria Silva","email":"m@e.com","phone":"123","cpf":"52998224725"}',
+    '[{"productId":"30000000-0000-0000-0000-000000000002","variantId":null,"quantity":1}]', NULL)$q$,
+  'VALIDATION_FAILED', 'Confira os dados informados.');
+SELECT pg_temp.expect_error(
+  $q$SELECT public.create_whatsapp_order('idem-key-0007', '50000000-0000-0000-0000-000000000001',
+    '{"name":"Maria Silva","email":"m@e.com","phone":"4799999999","cpf":"52998224725"}',
+    '[{"productId":"not-a-uuid","variantId":null,"quantity":1}]', NULL)$q$,
+  'VALIDATION_FAILED', 'Confira os dados informados.');
+SELECT pg_temp.expect_error(
+  $q$SELECT public.create_whatsapp_order('idem-key-0008', '50000000-0000-0000-0000-000000000001',
+    '{"name":"Maria Silva","email":"m@e.com","phone":"4799999999","cpf":"52998224725"}',
+    '[]', NULL)$q$,
+  'VALIDATION_FAILED', 'O carrinho está vazio.');
+COMMIT;
+
+-- 4. Brand-restricted fixed coupon applies to the eligible item only, for a signed-in customer ----
+BEGIN;
+SET LOCAL role authenticated;
+SET LOCAL request.jwt.claims = '{"role":"authenticated","sub":"00000000-0000-0000-0000-0000000000c1"}';
+SET LOCAL request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000c1';
+DO $$
+DECLARE o jsonb;
+BEGIN
+  o := public.create_whatsapp_order('idem-key-0009', '50000000-0000-0000-0000-000000000001',
+    '{"name":"Cliente Teste","email":"c@e.com","phone":"4799999999","cpf":"52998224725"}',
+    '[{"productId":"30000000-0000-0000-0000-000000000001","variantId":null,"quantity":1}]', 'MARCA20');
+  ASSERT o->>'order_number' = '1002', 'second number';
+  ASSERT (o->>'subtotal_cents')::bigint = 15000 AND (o->>'discount_cents')::bigint = 2000, 'fixed discount';
+  ASSERT o->>'customer_id' = '00000000-0000-0000-0000-0000000000c1', 'signed-in customer linked';
+END $$;
+-- Customers cannot read nor change orders.
+DO $$
+BEGIN
+  ASSERT (SELECT count(*) FROM public.whatsapp_orders) = 0, 'RLS hides orders from customers';
+END $$;
+SELECT pg_temp.expect_error(
+  $q$SELECT public.update_whatsapp_order_status((SELECT id FROM public.whatsapp_orders LIMIT 1), 'lost')$q$,
+  'FORBIDDEN', 'Você não tem permissão para acessar este conteúdo.');
+COMMIT;
+
+-- Through the API the session user is authenticator, never postgres.
+BEGIN;
+SET LOCAL SESSION AUTHORIZATION authenticator;
+SET LOCAL role authenticated;
+SET LOCAL request.jwt.claims = '{"role":"authenticated","sub":"00000000-0000-0000-0000-0000000000c1"}';
+SET LOCAL request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000c1';
+SELECT pg_temp.expect_error($q$SELECT public.expire_stale_whatsapp_orders()$q$,
+  'FORBIDDEN', 'Você não tem permissão para acessar este conteúdo.');
+COMMIT;
+
+-- Visitors have no table access at all.
+BEGIN;
+SET LOCAL role anon;
+DO $$
+BEGIN
+  PERFORM 1 FROM public.whatsapp_orders;
+  RAISE EXCEPTION 'anon must not read whatsapp_orders';
+EXCEPTION WHEN insufficient_privilege THEN NULL;
+END $$;
+COMMIT;
+
+-- 5. Admin lifecycle ------------------------------------------------------------------------------
+BEGIN;
+SET LOCAL role authenticated;
+SET LOCAL request.jwt.claims = '{"role":"authenticated","sub":"00000000-0000-0000-0000-0000000000a1"}';
+SET LOCAL request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000a1';
+DO $$
+DECLARE
+  v_id uuid := (SELECT id FROM public.whatsapp_orders WHERE order_number = 1001);
+  o jsonb;
+BEGIN
+  ASSERT (SELECT count(*) FROM public.whatsapp_orders) = 2, 'admin reads every order';
+  o := public.update_whatsapp_order_status(v_id, 'in_negotiation');
+  ASSERT o->>'status' = 'in_negotiation', 'negotiation';
+  o := public.update_whatsapp_order_status(v_id, 'converted');
+  ASSERT o->>'status' = 'converted' AND o->>'converted_at' IS NOT NULL, 'converted';
+END $$;
+SELECT pg_temp.expect_error(
+  $q$SELECT public.update_whatsapp_order_status((SELECT id FROM public.whatsapp_orders WHERE order_number = 1001), 'lost')$q$,
+  'CONFLICT', 'Esta mudança de situação não é permitida para o pedido.');
+COMMIT;
+
+DO $$
+BEGIN
+  ASSERT (SELECT on_hand FROM public.inventory WHERE variant_id = '40000000-0000-0000-0000-000000000002') = 3, 'baunilha 5-2';
+  ASSERT (SELECT on_hand FROM public.inventory WHERE variant_id = '40000000-0000-0000-0000-000000000003') = 2, 'creatina 3-1';
+  ASSERT (SELECT on_hand FROM public.inventory WHERE variant_id = '40000000-0000-0000-0000-000000000001') = 5, 'untouched';
+  ASSERT (SELECT count(*) FROM public.inventory_movements WHERE reason = 'whatsapp_order:WA-1001') = 2, 'movements';
+END $$;
+
+-- Conversion fails without stock and changes nothing.
+UPDATE public.inventory SET on_hand = 0 WHERE variant_id = '40000000-0000-0000-0000-000000000001';
+BEGIN;
+SET LOCAL role authenticated;
+SET LOCAL request.jwt.claims = '{"role":"authenticated","sub":"00000000-0000-0000-0000-0000000000a1"}';
+SET LOCAL request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000a1';
+SELECT pg_temp.expect_error(
+  $q$SELECT public.update_whatsapp_order_status((SELECT id FROM public.whatsapp_orders WHERE order_number = 1002), 'converted')$q$,
+  'INSUFFICIENT_STOCK', 'Estoque insuficiente para Whey A. Disponível: 0.');
+COMMIT;
+DO $$
+BEGIN
+  ASSERT (SELECT status FROM public.whatsapp_orders WHERE order_number = 1002) = 'awaiting_contact', 'unchanged';
+END $$;
+
+-- 6. Expiration -----------------------------------------------------------------------------------
+ALTER TABLE public.whatsapp_orders DISABLE TRIGGER pura_forca_touch_updated_at;
+UPDATE public.whatsapp_orders SET updated_at = now() - interval '8 days';
+ALTER TABLE public.whatsapp_orders ENABLE TRIGGER pura_forca_touch_updated_at;
+BEGIN;
+SET LOCAL role authenticated;
+SET LOCAL request.jwt.claims = '{"role":"authenticated","sub":"00000000-0000-0000-0000-0000000000a1"}';
+SET LOCAL request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000a1';
+DO $$
+BEGIN
+  ASSERT public.expire_stale_whatsapp_orders() = 1, 'only the open order expires';
+  ASSERT (SELECT status FROM public.whatsapp_orders WHERE order_number = 1002) = 'expired', 'expired';
+  ASSERT (SELECT status FROM public.whatsapp_orders WHERE order_number = 1001) = 'converted', 'converted stays';
+END $$;
+SELECT pg_temp.expect_error(
+  $q$SELECT public.update_whatsapp_order_status((SELECT id FROM public.whatsapp_orders WHERE order_number = 1002), 'converted')$q$,
+  'CONFLICT', 'Esta mudança de situação não é permitida para o pedido.');
+DO $$
+BEGIN
+  ASSERT public.update_whatsapp_order_status((SELECT id FROM public.whatsapp_orders WHERE order_number = 1002), 'in_negotiation')->>'status' = 'in_negotiation', 'reopened';
+END $$;
+COMMIT;
+
+-- 7. Null inputs never bypass the checks ---------------------------------------------------------
+BEGIN;
+SET LOCAL role authenticated;
+SET LOCAL request.jwt.claims = '{"role":"authenticated","sub":"00000000-0000-0000-0000-0000000000a1"}';
+SET LOCAL request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000a1';
+SELECT pg_temp.expect_error(
+  $q$SELECT public.update_whatsapp_order_status((SELECT id FROM public.whatsapp_orders WHERE order_number = 1002), NULL)$q$,
+  'CONFLICT', 'Esta mudança de situação não é permitida para o pedido.');
+COMMIT;
+SELECT 'ALL WHATSAPP ORDER TESTS PASSED' AS result;

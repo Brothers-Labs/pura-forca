@@ -522,6 +522,7 @@ export type Database = {
           minimum_order_cents: number
           name: string
           partner_id: string | null
+          sales_channel: string
           stackable: boolean
           starts_at: string | null
           updated_at: string
@@ -543,6 +544,7 @@ export type Database = {
           minimum_order_cents?: number
           name: string
           partner_id?: string | null
+          sales_channel?: string
           stackable?: boolean
           starts_at?: string | null
           updated_at?: string
@@ -564,6 +566,7 @@ export type Database = {
           minimum_order_cents?: number
           name?: string
           partner_id?: string | null
+          sales_channel?: string
           stackable?: boolean
           starts_at?: string | null
           updated_at?: string
@@ -2538,6 +2541,165 @@ export type Database = {
         }
         Relationships: []
       }
+      whatsapp_order_items: {
+        Row: {
+          id: string
+          position: number
+          product_id: string
+          product_name: string
+          quantity: number
+          sku: string
+          stock_variant_id: string
+          total_cents: number
+          unit_price_cents: number
+          variant_id: string | null
+          variant_name: string | null
+          whatsapp_order_id: string
+        }
+        Insert: {
+          id?: string
+          position: number
+          product_id: string
+          product_name: string
+          quantity: number
+          sku: string
+          stock_variant_id: string
+          total_cents: number
+          unit_price_cents: number
+          variant_id?: string | null
+          variant_name?: string | null
+          whatsapp_order_id: string
+        }
+        Update: {
+          id?: string
+          position?: number
+          product_id?: string
+          product_name?: string
+          quantity?: number
+          sku?: string
+          stock_variant_id?: string
+          total_cents?: number
+          unit_price_cents?: number
+          variant_id?: string | null
+          variant_name?: string | null
+          whatsapp_order_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "whatsapp_order_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "whatsapp_order_items_stock_variant_id_fkey"
+            columns: ["stock_variant_id"]
+            isOneToOne: false
+            referencedRelation: "product_variants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "whatsapp_order_items_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "product_variants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "whatsapp_order_items_whatsapp_order_id_fkey"
+            columns: ["whatsapp_order_id"]
+            isOneToOne: false
+            referencedRelation: "whatsapp_orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      whatsapp_orders: {
+        Row: {
+          channel_id: string
+          converted_at: string | null
+          coupon_code: string | null
+          coupon_id: string | null
+          created_at: string
+          customer_cpf: string
+          customer_email: string
+          customer_id: string | null
+          customer_name: string
+          customer_phone: string
+          discount_cents: number
+          estimated_total_cents: number
+          id: string
+          idempotency_key: string
+          order_number: number
+          status: string
+          subtotal_cents: number
+          updated_at: string
+        }
+        Insert: {
+          channel_id: string
+          converted_at?: string | null
+          coupon_code?: string | null
+          coupon_id?: string | null
+          created_at?: string
+          customer_cpf: string
+          customer_email: string
+          customer_id?: string | null
+          customer_name: string
+          customer_phone: string
+          discount_cents?: number
+          estimated_total_cents: number
+          id?: string
+          idempotency_key: string
+          order_number?: number
+          status?: string
+          subtotal_cents: number
+          updated_at?: string
+        }
+        Update: {
+          channel_id?: string
+          converted_at?: string | null
+          coupon_code?: string | null
+          coupon_id?: string | null
+          created_at?: string
+          customer_cpf?: string
+          customer_email?: string
+          customer_id?: string | null
+          customer_name?: string
+          customer_phone?: string
+          discount_cents?: number
+          estimated_total_cents?: number
+          id?: string
+          idempotency_key?: string
+          order_number?: number
+          status?: string
+          subtotal_cents?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "whatsapp_orders_channel_id_fkey"
+            columns: ["channel_id"]
+            isOneToOne: false
+            referencedRelation: "whatsapp_channels"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "whatsapp_orders_coupon_id_fkey"
+            columns: ["coupon_id"]
+            isOneToOne: false
+            referencedRelation: "coupons"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "whatsapp_orders_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       partner_wallet_balances: {
@@ -2560,7 +2722,21 @@ export type Database = {
       }
     }
     Functions: {
-      [_ in never]: never
+      create_whatsapp_order: {
+        Args: {
+          p_channel_id: string
+          p_coupon_code?: string | null
+          p_customer: Json
+          p_idempotency_key: string
+          p_items: Json
+        }
+        Returns: Json
+      }
+      expire_stale_whatsapp_orders: { Args: never; Returns: number }
+      update_whatsapp_order_status: {
+        Args: { p_order_id: string; p_status: string }
+        Returns: Json
+      }
     }
     Enums: {
       [_ in never]: never

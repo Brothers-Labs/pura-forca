@@ -126,6 +126,10 @@ import {
   SupabaseHomeRepository,
   SupabaseStoreRepository,
 } from '@/infrastructure/repositories/supabase/supabase-content.repositories';
+import {
+  SupabaseAdminRepository,
+  SupabaseWhatsAppOrderRepository,
+} from '@/infrastructure/repositories/supabase/supabase-whatsapp-order.repositories';
 import { createShippingProvider } from '@/infrastructure/shipping/shipping-provider.factory';
 import {
   createAnonymousSupabaseClient,
@@ -284,7 +288,7 @@ export function createDependencies(env: AppEnvironment, storage: KeyValueStorage
   });
 
   /**
-   * Supabase serves the domains already migrated (storefront, auth and account). The remaining
+   * Supabase serves the domains already migrated (storefront, auth, account and WhatsApp orders). The remaining
    * domains stay on the REST API contract explicitly — never on mock data.
    */
   const supabaseRepositories = (): RepositorySet => {
@@ -302,6 +306,8 @@ export function createDependencies(env: AppEnvironment, storage: KeyValueStorage
       ...createSupabaseStorefrontRepositories(client),
       auth,
       customers: new SupabaseCustomerRepository(client, accounts),
+      whatsAppOrders: new SupabaseWhatsAppOrderRepository(client),
+      admin: new SupabaseAdminRepository(http, client),
     };
   };
 
