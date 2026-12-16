@@ -103,6 +103,9 @@ Pendente de validação pela Pura Força:
 
 ## Quality gates da última entrega
 
+`feat/admin-badge-dashboard-validation` (16/12/2026): lint, typecheck, 249 testes
+unitários/integração, build web sem cache, geração de SEO e 277 testes E2E (4 viewports, nenhum
+pulado) aprovados localmente.
 `feat/admin-sticky-save-url-filters` (16/12/2026): lint, typecheck, 238 testes
 unitários/integração, build web sem cache, geração de SEO e 273 testes E2E (4 viewports, nenhum
 pulado) aprovados localmente.
@@ -147,6 +150,11 @@ A migration `20261216000000_whatsapp_orders.sql` passou em `supabase/tests/whats
 - `feat/admin-guard-header-back`: logo do cabeçalho e Voltar/Avançar do navegador (e Voltar do
   Android) confirmam antes de sair com alterações não salvas; o menu lateral voltou a navegar sem
   recarregar a página.
+- `feat/admin-badge-dashboard-validation`: contador de pedidos WhatsApp em aberto no menu;
+  dashboard com comparação entre períodos (hoje, 7 e 30 dias), ticket médio e conversão do
+  WhatsApp; formulários validam antes de salvar, com erro no campo e foco no primeiro.
+  O desempenho por período é calculado no app a partir das listas de pedidos; com volume real,
+  mover a agregação para um endpoint do backend.
 - Pendente com autorização: aplicar as migrations `20261130000000_whatsapp_order_channels.sql` e
   `20261216000000_whatsapp_orders.sql` em homologação/produção.
 

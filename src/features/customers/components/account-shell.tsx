@@ -2,7 +2,7 @@ import { Handshake, LogOut } from 'lucide-react-native';
 import type { PropsWithChildren } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { adminNavigationGroups } from '@/features/admin/config/admin-navigation';
+import { useAdminNavigationGroups } from '@/features/admin/hooks/use-admin-navigation';
 import { RequireAuth } from '@/features/auth/components/require-auth';
 import { useLogout, useSession } from '@/features/auth/hooks/use-auth';
 import { StoreScreen } from '@/features/store/components/store-screen';
@@ -22,8 +22,11 @@ const partnerAccessGroup: SideNavigationGroup = {
 /** Administrators get the same menu as in the admin area, so both areas feel like one. */
 function useAccountNavigationGroups(): readonly SideNavigationGroup[] {
   const { hasRole } = useSession();
-  if (hasRole('admin')) return adminNavigationGroups;
-  return hasRole('partner') ? [accountNavigationGroup, partnerAccessGroup] : [accountNavigationGroup];
+  const adminGroups = useAdminNavigationGroups();
+  if (hasRole('admin')) return adminGroups;
+  return hasRole('partner')
+    ? [accountNavigationGroup, partnerAccessGroup]
+    : [accountNavigationGroup];
 }
 
 function AccountNavigation() {

@@ -18,6 +18,7 @@ import { OrderStatusBadge, orderStatusLabels } from '@/features/orders/component
 import { orderStatusSchema, type Order, type OrderStatus } from '@/features/orders/models/order.schema';
 import { commissionStatusLabels, commissionStatusTones } from '@/features/partners/components/partner-labels';
 import { commissionStatusSchema, type PartnerCommission } from '@/features/partners/models/partner.schema';
+import { storeSettingsSchema } from '@/features/store/models/store-settings.schema';
 import { ActionMenu } from '@/shared/components/action-menu';
 import { AppText } from '@/shared/components/app-text';
 import { Badge, type BadgeTone } from '@/shared/components/badge';
@@ -51,10 +52,24 @@ import {
   useUpdateOrderStatus,
   useUpdateWhatsAppOrderStatus,
 } from '../hooks/use-admin';
+import { useAdminPeriodComparison, useReportPeriod } from '../hooks/use-admin-period-report';
+import {
+  describeTrend,
+  reportPeriods,
+  type PeriodComparison,
+  type Trend,
+  type TrendDirection,
+} from '../utils/period-report';
 import type { QuickFilter } from '../utils/table-query';
 import { AdminResourceScreen } from './admin-resource-screen';
 
-function Metric({ label, value }: { label: string; value: string }) {
+const trendColors: Readonly<Record<TrendDirection, 'success' | 'danger' | 'textSecondary'>> = {
+  up: 'success',
+  down: 'danger',
+  steady: 'textSecondary',
+};
+
+function Metric({ label, value, trend }: { label: string; value: string; trend?: Trend | null }) {
   const { isMobile } = useBreakpoint();
   return (
     <View style={[styles.metric, isMobile && styles.metricCompact]}>
@@ -62,7 +77,94 @@ function Metric({ label, value }: { label: string; value: string }) {
         {label}
       </AppText>
       <AppText variant="price">{value}</AppText>
+      {trend ? (
+        <AppText variant="caption" color={trendColors[trend.direction]}>
+          {trend.label}
+        </AppText>
+      ) : null}
     </View>
+  );
+}
+
+function formatRate(percentage: number | null): string {
+  return percentage === null ? '—' : `${percentage}%`;
+}
+
+function PeriodPerformance() {
+  const { period, setPeriod } = useReportPeriod();
+  const report = useAdminPeriodComparison(period);
+  const selected = reportPeriods.find((option) => option.key === period) ?? reportPeriods[0];
+  const comparison = report.comparison;
+
+  return (
+    <Surface title="Desempenho">
+      <View role="group" aria-label="Período" style={styles.chips} testID="dashboard-periods">
+        {reportPeriods.map((option) => (
+          <Chip
+            key={option.key}
+            label={option.label}
+            isSelected={option.key === period}
+            onToggle={() => setPeriod(option.key)}
+            testID={`dashboard-period-${option.key}`}
+          />
+        ))}
+      </View>
+      <AppText variant="caption" color="textSecondary">
+        Comparado com {selected?.previousLabel}.
+      </AppText>
+      {report.isPending ? <LoadingIndicator /> : null}
+      {report.error ? <ErrorState error={report.error} onRetry={() => void report.refetch()} /> : null}
+      {comparison ? (
+        <View style={styles.metrics} testID="dashboard-period">
+          <PeriodMetricsList current={comparison.current} previous={comparison.previous} />
+        </View>
+      ) : null}
+    </Surface>
+  );
+}
+
+function PeriodMetricsList({ current, previous }: PeriodComparison) {
+  return (
+    <>
+      <Metric
+        label="Receita confirmada"
+        value={formatCurrency(current.revenueInCents)}
+        trend={describeTrend(current.revenueInCents, previous.revenueInCents, 'percent')}
+      />
+      <Metric
+        label="Pedidos"
+        value={String(current.ordersCount)}
+        trend={describeTrend(current.ordersCount, previous.ordersCount, 'percent')}
+      />
+      <Metric
+        label="Ticket médio"
+        value={current.averageTicketInCents === null ? '—' : formatCurrency(current.averageTicketInCents)}
+        trend={describeTrend(current.averageTicketInCents, previous.averageTicketInCents, 'percent')}
+      />
+      <Metric
+        label="Pedidos WhatsApp"
+        value={String(current.whatsApp.ordersCount)}
+        trend={describeTrend(current.whatsApp.ordersCount, previous.whatsApp.ordersCount, 'percent')}
+      />
+      <Metric
+        label="Conversão WhatsApp"
+        value={formatRate(current.whatsApp.conversionRatePercentage)}
+        trend={describeTrend(
+          current.whatsApp.conversionRatePercentage,
+          previous.whatsApp.conversionRatePercentage,
+          'points',
+        )}
+      />
+      <Metric
+        label="Receita via WhatsApp"
+        value={formatCurrency(current.whatsApp.convertedRevenueInCents)}
+        trend={describeTrend(
+          current.whatsApp.convertedRevenueInCents,
+          previous.whatsApp.convertedRevenueInCents,
+          'percent',
+        )}
+      />
+    </>
   );
 }
 
@@ -75,31 +177,18 @@ export function AdminDashboardScreen() {
 
   return (
     <AdminShell title="Dashboard">
+      <PeriodPerformance />
       {dashboard.isPending ? <LoadingIndicator /> : null}
       {dashboard.isError ? <ErrorState error={dashboard.error} onRetry={() => void dashboard.refetch()} /> : null}
       {data ? (
-        <View style={styles.metrics}>
-          <Metric label="Pedidos" value={String(data.ordersCount)} />
-          <Metric label="Receita confirmada" value={formatCurrency(data.revenueInCents)} />
-          <Metric label="Ticket médio" value={formatCurrency(data.averageTicketInCents)} />
-          <Metric label="Aguardando pagamento" value={String(data.awaitingPaymentCount)} />
-          <Metric label="Produtos ativos" value={String(data.activeProductsCount)} />
-          <Metric label="Estoque baixo ou esgotado" value={String(data.lowStockCount)} />
-          <Metric label="Clientes" value={String(data.customersCount)} />
-          <Metric label="Comissões a liberar" value={formatCurrency(data.pendingCommissionsInCents)} />
-        </View>
-      ) : null}
-      {data ? (
-        <Surface title="Pedidos WhatsApp">
-          <View style={styles.metrics} testID="dashboard-whatsapp">
-            <Metric label="Recebidos" value={String(data.whatsApp.ordersCount)} />
-            <Metric label="Em aberto" value={String(data.whatsApp.openCount)} />
-            <Metric label="Convertidos" value={String(data.whatsApp.convertedCount)} />
-            <Metric
-              label="Taxa de conversão"
-              value={data.whatsApp.conversionRatePercentage === null ? '—' : `${data.whatsApp.conversionRatePercentage}%`}
-            />
-            <Metric label="Receita convertida" value={formatCurrency(data.whatsApp.convertedRevenueInCents)} />
+        <Surface title="Situação atual">
+          <View style={styles.metrics} testID="dashboard-current">
+            <Metric label="Aguardando pagamento" value={String(data.awaitingPaymentCount)} />
+            <Metric label="WhatsApp em aberto" value={String(data.whatsApp.openCount)} />
+            <Metric label="Estoque baixo ou esgotado" value={String(data.lowStockCount)} />
+            <Metric label="Produtos ativos" value={String(data.activeProductsCount)} />
+            <Metric label="Clientes" value={String(data.customersCount)} />
+            <Metric label="Comissões a liberar" value={formatCurrency(data.pendingCommissionsInCents)} />
           </View>
         </Surface>
       ) : null}
@@ -559,6 +648,7 @@ export function AdminSettingsScreen() {
           <EntityForm
             initialValue={settings.data}
             sections={settingsSections}
+            schema={storeSettingsSchema}
             isSaving={save.isPending}
             error={save.error}
             onCancel={() => save.reset()}

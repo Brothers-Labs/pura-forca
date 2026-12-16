@@ -12,6 +12,7 @@ import { actionsColumn, DataTable, type DataTableColumn } from '../components/da
 import { EntityForm, type FieldSection } from '../components/entity-form';
 import { adminResourceDefinitions, type ListedAdminResource } from '../config/resource-definitions';
 import { useAdminRemove, useAdminResource, useAdminSave } from '../hooks/use-admin';
+import { adminResourceSchemas } from '../models/admin-resources';
 import type { AdminEntityMap } from '../repositories/admin.repository';
 
 interface AdminResourceScreenProps<Resource extends ListedAdminResource> {
@@ -68,6 +69,7 @@ export function AdminResourceScreen<Resource extends ListedAdminResource>({
             key={editing.id}
             initialValue={editing}
             sections={sections ?? definition.sections}
+            schema={adminResourceSchemas[resource]}
             isSaving={save.isPending}
             error={save.error}
             onCancel={() => {

@@ -7,6 +7,16 @@ tem versões publicadas; as entradas são agrupadas por entrega em `staging`.
 
 ### Adicionado
 
+- Menu do admin mostra quantos pedidos WhatsApp estão em aberto (aguardando contato ou em
+  negociação), no item “Pedidos WhatsApp”, no grupo “Vendas” quando recolhido e no botão do menu
+  no celular.
+- Dashboard executivo: desempenho de hoje, 7 ou 30 dias (`?periodo=`) comparado com o período
+  anterior de mesma duração (hoje contra ontem até o mesmo horário), com receita confirmada,
+  pedidos, ticket médio, pedidos WhatsApp, conversão WhatsApp (em pontos percentuais) e receita
+  via WhatsApp; “Situação atual” reúne pendências e números do catálogo.
+- Formulários do admin validam antes de salvar com o mesmo schema do serviço: cada erro aparece no
+  próprio campo, em português, a página rola até o primeiro e o foca, e as mensagens acompanham as
+  correções.
 - A proteção de alterações não salvas vale também para o logo do cabeçalho e para os botões
   Voltar/Avançar do navegador (e o Voltar do Android): “Sair sem salvar?” mantém a página e as
   alterações ao escolher ficar.
