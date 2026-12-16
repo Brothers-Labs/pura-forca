@@ -37,8 +37,7 @@ test.describe('usabilidade do admin', () => {
     await expect(byTestId(page, 'data-table-no-results')).toBeVisible();
   });
 
-  test('listagem ordena pela coluna', async ({ page, isMobile }) => {
-    test.skip(isMobile, 'No celular a listagem vira cartões, sem cabeçalho de colunas.');
+  test('listagem ordena pela coluna', async ({ page }) => {
     await login(page, 'admin@demo.puraforca.com.br');
     await gotoApp(page, '/admin/produtos');
 
@@ -50,17 +49,6 @@ test.describe('usabilidade do admin', () => {
     await byTestId(page, 'data-table-sort-2').click();
     await expect(priceHeader).toHaveAttribute('aria-sort', 'descending');
     expect(await priceOfRow(page, 0)).toBeGreaterThanOrEqual(await priceOfRow(page, 1));
-  });
-
-  test('no celular cada registro vira um cartão com as ações', async ({ page, isMobile }) => {
-    test.skip(!isMobile, 'Layout exclusivo do celular.');
-    await login(page, 'admin@demo.puraforca.com.br');
-    await gotoApp(page, '/admin/parceiros');
-
-    await expect(byTestId(page, 'data-table-cards')).toBeVisible();
-    await expect(page.getByRole('table')).toHaveCount(0);
-    await byTestId(page, 'actions-partner_003').click();
-    await expect(byTestId(page, 'edit-partner_003')).toBeVisible();
   });
 
   test('campo de referência escolhe pelo teclado e cadastra sem sair do formulário', async ({
@@ -110,6 +98,34 @@ test.describe('usabilidade do admin', () => {
     await byTestId(page, 'entity-cancel').click();
     await confirm.getByRole('button', { name: 'Descartar' }).click();
     await expect(byTestId(page, 'entity-save')).toHaveCount(0);
+  });
+
+  test('menu interno pede confirmação antes de sair com alterações não salvas', async ({
+    page,
+  }) => {
+    await login(page, 'admin@demo.puraforca.com.br');
+    await gotoApp(page, '/admin/marcas');
+    await page.getByRole('button', { name: 'Nova marca' }).click();
+    await byTestId(page, 'field-name').fill('Marca em edição');
+
+    const menu = page.getByRole('navigation', { name: 'Administração' }).filter({ visible: true });
+    const leaveDialog = page.getByRole('dialog', { name: 'Sair sem salvar?' });
+
+    // Staying keeps the page and the edits.
+    await menu.getByRole('link', { name: 'Fabricantes' }).click();
+    await expect(leaveDialog).toBeVisible();
+    await leaveDialog.getByRole('button', { name: 'Cancelar' }).click();
+    await expect(page).toHaveURL(/\/admin\/marcas$/);
+    await expect(byTestId(page, 'field-name')).toHaveValue('Marca em edição');
+
+    await menu.getByRole('link', { name: 'Fabricantes' }).click();
+    await leaveDialog.getByRole('button', { name: 'Sair sem salvar' }).click();
+    await expect(page).toHaveURL(/\/admin\/fabricantes$/);
+
+    // Nothing is unsaved on the new page, so the menu navigates right away.
+    await menu.getByRole('link', { name: 'Marcas', exact: true }).click();
+    await expect(page).toHaveURL(/\/admin\/marcas$/);
+    await expect(leaveDialog).toHaveCount(0);
   });
 
   test('menu lembra os grupos abertos depois de recarregar', async ({ page }) => {
