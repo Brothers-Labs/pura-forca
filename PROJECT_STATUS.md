@@ -103,6 +103,9 @@ Pendente de validação pela Pura Força:
 
 ## Quality gates da última entrega
 
+`feat/admin-sticky-save-url-filters` (16/12/2026): lint, typecheck, 238 testes
+unitários/integração, build web sem cache, geração de SEO e 273 testes E2E (4 viewports, nenhum
+pulado) aprovados localmente.
 `feat/admin-navigation-guard-mobile` (16/12/2026): lint, typecheck, 233 testes
 unitários/integração, build web sem cache, geração de SEO e 270 testes E2E (4 viewports, nenhum
 pulado) aprovados localmente.
@@ -138,6 +141,9 @@ A migration `20261216000000_whatsapp_orders.sql` passou em `supabase/tests/whats
 - `feat/admin-navigation-guard-mobile`: menu lateral confirma antes de sair com alterações não
   salvas; admin no celular com ordenação dos cartões, métricas em duas colunas e formulário
   sempre à vista; ações do menu “Ações” rodam depois que ele fecha.
+- `feat/admin-sticky-save-url-filters`: Salvar sempre à vista nos formulários do admin; busca,
+  ordenação, página e filtro das listagens na URL; filtros rápidos com contagem em produtos,
+  cupons, parceiros, pedidos, pedidos WhatsApp e comissões.
 - Pendente com autorização: aplicar as migrations `20261130000000_whatsapp_order_channels.sql` e
   `20261216000000_whatsapp_orders.sql` em homologação/produção.
 

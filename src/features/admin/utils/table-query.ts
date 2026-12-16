@@ -8,6 +8,14 @@ export interface TableSort {
   readonly direction: SortDirection;
 }
 
+/** Named subset of the rows, offered as a one-tap filter above an admin list. */
+export interface QuickFilter<TRow> {
+  /** Value kept in the URL (`?filtro=`): lowercase words joined by hyphens, unique per list. */
+  readonly key: string;
+  readonly label: string;
+  readonly matches: (row: TRow) => boolean;
+}
+
 export interface TablePage<TRow> {
   readonly rows: readonly TRow[];
   readonly pageIndex: number;

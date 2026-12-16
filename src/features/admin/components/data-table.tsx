@@ -1,5 +1,5 @@
 import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react-native';
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { AppText } from '@/shared/components/app-text';
@@ -9,11 +9,16 @@ import { TextField } from '@/shared/components/text-field';
 import { useBreakpoint } from '@/shared/hooks/use-breakpoint';
 import { useInteractionState } from '@/shared/hooks/use-interaction-state';
 import { colors, radius, spacing } from '@/shared/theme';
+import { slugify } from '@/shared/utils/text';
 
+import { useTableUrlState } from '../hooks/use-table-url-state';
+import { useUrlSearchInput } from '../hooks/use-url-search-input';
+import type { TableUrlState } from '../utils/table-url-state';
 import {
   filterRows,
   paginateRows,
   sortRows,
+  type QuickFilter,
   type SortValue,
   type TableSort,
 } from '../utils/table-query';
@@ -44,6 +49,11 @@ export function actionsColumn<TRow>(render: (row: TRow) => ReactNode): DataTable
 function columnSizing<TRow>(column: DataTableColumn<TRow>): ViewStyle {
   const width = column.width ?? DEFAULT_COLUMN_WIDTH;
   return { flexBasis: width, flexGrow: width, flexShrink: 0, minWidth: width };
+}
+
+/** Identifies the column in the URL (`?ordem=preco`); labels are unique within a list. */
+function columnKeyOf<TRow>(column: DataTableColumn<TRow>): string {
+  return slugify(column.label);
 }
 
 function sortKeyOf<TRow>(column: DataTableColumn<TRow>): ((row: TRow) => SortValue) | null {
@@ -112,59 +122,94 @@ interface DataTableProps<TRow> {
   readonly columns: readonly DataTableColumn<TRow>[];
   readonly getKey: (row: TRow) => string;
   readonly pageSize?: number;
+  /** One-tap subsets shown as chips above the list, each with its count. */
+  readonly quickFilters?: readonly QuickFilter<TRow>[];
 }
 
 /**
- * Admin listing with search, sorting by column and pagination. On wide screens it fills the
- * card, columns growing in proportion to their base width (scrolling horizontally when the
- * viewport is narrower than the base widths); on phones each row becomes a card.
+ * Admin listing with quick filters, search, sorting by column and pagination, all kept in the
+ * URL. On wide screens it fills the card, columns growing in proportion to their base width
+ * (scrolling horizontally when the viewport is narrower than the base widths); on phones each
+ * row becomes a card.
  */
 export function DataTable<TRow>({
   rows,
   columns,
   getKey,
   pageSize = DATA_TABLE_PAGE_SIZE,
+  quickFilters = [],
 }: DataTableProps<TRow>) {
   const { isMobile } = useBreakpoint();
-  const [search, setSearch] = useState('');
-  const [sort, setSort] = useState<TableSort | null>(null);
-  const [pageIndex, setPageIndex] = useState(0);
+  const { state, updateState } = useTableUrlState();
+  const searchInput = useUrlSearchInput(state.search, (search) =>
+    updateState({ search, page: 1 }),
+  );
+  const searchText = searchInput.text;
+  // Page, filter and sort changes write the field's text too, so a search still waiting for its
+  // delayed URL write is neither lost nor allowed to reset them afterwards.
+  const updateListState = (changes: Partial<TableUrlState>) =>
+    updateState({ ...changes, search: searchInput.takeText() });
 
+  // Keys the list does not know (an old or edited link) are ignored rather than emptying it.
+  const activeFilter = quickFilters.find((filter) => filter.key === state.filterKey);
+  const sortColumnIndex =
+    state.sortKey === null
+      ? -1
+      : columns.findIndex(
+          (column) => isSortable(column, rows[0]) && columnKeyOf(column) === state.sortKey,
+        );
+  const sort: TableSort | null =
+    sortColumnIndex >= 0 ? { columnIndex: sortColumnIndex, direction: state.sortDirection } : null;
   const sortColumn = sort ? columns[sort.columnIndex] : undefined;
-  const matchingRows = filterRows(rows, search, (row) => searchTextOf(columns, row));
+
+  const scopedRows = activeFilter ? rows.filter(activeFilter.matches) : rows;
+  const matchingRows = filterRows(scopedRows, searchText, (row) => searchTextOf(columns, row));
   const sortedRows = sortRows(
     matchingRows,
     sortColumn ? sortKeyOf(sortColumn) : null,
-    sort?.direction ?? 'ascending',
+    state.sortDirection,
   );
+  // A new search starts on the first page, even before the URL catches up with the field.
+  const pageIndex = searchText === state.search ? state.page - 1 : 0;
   const page = paginateRows(sortedRows, pageIndex, pageSize);
+  const hasSearch = searchText.trim() !== '';
 
-  const changeSearch = (value: string) => {
-    setSearch(value);
-    setPageIndex(0);
-  };
+  const changeFilter = (filterKey: string | null) => updateListState({ filterKey, page: 1 });
+  const changePage = (pageIndex: number) => updateListState({ page: pageIndex + 1 });
 
   const toggleSort = (columnIndex: number) => {
-    setSort((current) =>
-      current?.columnIndex === columnIndex && current.direction === 'ascending'
-        ? { columnIndex, direction: 'descending' }
-        : { columnIndex, direction: 'ascending' },
-    );
-    setPageIndex(0);
+    const column = columns[columnIndex];
+    if (!column) return;
+    const isAscending = sort?.columnIndex === columnIndex && sort.direction === 'ascending';
+    updateListState({
+      sortKey: columnKeyOf(column),
+      sortDirection: isAscending ? 'descending' : 'ascending',
+      page: 1,
+    });
   };
 
   return (
     <View style={styles.container}>
+      {quickFilters.length > 0 ? (
+        <QuickFilterChips
+          rows={rows}
+          filters={quickFilters}
+          activeKey={activeFilter?.key ?? null}
+          onChange={changeFilter}
+        />
+      ) : null}
       <TextField
         label="Buscar na lista"
-        value={search}
-        onChangeText={changeSearch}
-        placeholder={`Buscar em ${rows.length} ${rows.length === 1 ? 'registro' : 'registros'}`}
+        value={searchText}
+        onChangeText={searchInput.changeText}
+        placeholder={`Buscar em ${scopedRows.length} ${scopedRows.length === 1 ? 'registro' : 'registros'}`}
         testID="data-table-search"
       />
       {page.totalRows === 0 ? (
         <AppText variant="small" color="textSecondary" testID="data-table-no-results">
-          Nenhum registro encontrado para “{search.trim()}”.
+          {hasSearch
+            ? `Nenhum registro encontrado para “${searchText.trim()}”.`
+            : 'Nenhum registro neste filtro.'}
         </AppText>
       ) : isMobile ? (
         <>
@@ -221,7 +266,7 @@ export function DataTable<TRow>({
               variant="secondary"
               size="sm"
               disabled={page.pageIndex === 0}
-              onPress={() => setPageIndex(page.pageIndex - 1)}
+              onPress={() => changePage(page.pageIndex - 1)}
               testID="data-table-previous"
             />
             <Button
@@ -229,12 +274,44 @@ export function DataTable<TRow>({
               variant="secondary"
               size="sm"
               disabled={page.pageIndex >= page.pageCount - 1}
-              onPress={() => setPageIndex(page.pageIndex + 1)}
+              onPress={() => changePage(page.pageIndex + 1)}
               testID="data-table-next"
             />
           </View>
         </View>
       ) : null}
+    </View>
+  );
+}
+
+function QuickFilterChips<TRow>({
+  rows,
+  filters,
+  activeKey,
+  onChange,
+}: {
+  rows: readonly TRow[];
+  filters: readonly QuickFilter<TRow>[];
+  activeKey: string | null;
+  onChange: (filterKey: string | null) => void;
+}) {
+  return (
+    <View role="group" aria-label="Filtros rápidos" style={styles.chipRow} testID="data-table-filters">
+      <Chip
+        label={`Todos (${rows.length})`}
+        isSelected={activeKey === null}
+        onToggle={() => onChange(null)}
+        testID="data-table-filter-all"
+      />
+      {filters.map((filter) => (
+        <Chip
+          key={filter.key}
+          label={`${filter.label} (${rows.filter(filter.matches).length})`}
+          isSelected={filter.key === activeKey}
+          onToggle={() => onChange(filter.key)}
+          testID={`data-table-filter-${filter.key}`}
+        />
+      ))}
     </View>
   );
 }
@@ -258,7 +335,7 @@ function MobileSortChips<TRow>({
   return (
     <View style={styles.mobileSort} testID="data-table-mobile-sort">
       <AppText variant="label">Ordenar por</AppText>
-      <View style={styles.mobileSortChips}>
+      <View style={styles.chipRow}>
         {sortableColumns.map(({ column, columnIndex }) => {
           const direction = sort?.columnIndex === columnIndex ? sort.direction : null;
           const arrow = direction === 'ascending' ? ' ↑' : direction === 'descending' ? ' ↓' : '';
@@ -340,7 +417,7 @@ const styles = StyleSheet.create({
   },
   paginationButtons: { flexDirection: 'row', gap: spacing.sm },
   mobileSort: { gap: spacing.xs },
-  mobileSortChips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
+  chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
   cards: { gap: spacing.sm },
   card: {
     gap: spacing.xs,

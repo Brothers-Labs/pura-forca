@@ -6,6 +6,7 @@ import { AppText } from '@/shared/components/app-text';
 import { Button } from '@/shared/components/button';
 import { ConfirmDialog, ModalDialog } from '@/shared/components/modal-dialog';
 import { Checkbox, Chip } from '@/shared/components/selection-controls';
+import { StickyFooter } from '@/shared/components/sticky-footer';
 import { TextField } from '@/shared/components/text-field';
 import { toast } from '@/shared/components/toast';
 import { useUnsavedChangesWarning } from '@/shared/hooks/use-unsaved-changes-warning';
@@ -324,7 +325,7 @@ export function EntityForm<TEntity>({
           <AppText color="danger">{getErrorMessage(error)}</AppText>
         </View>
       ) : null}
-      <View style={styles.actions}>
+      <StickyFooter style={styles.actions}>
         {isDirty ? (
           <AppText variant="caption" color="textSecondary" style={styles.dirtyHint} testID="entity-form-dirty">
             Alterações não salvas
@@ -332,7 +333,7 @@ export function EntityForm<TEntity>({
         ) : null}
         <Button label="Cancelar" variant="ghost" onPress={cancel} testID="entity-cancel" />
         <Button label="Salvar" isLoading={isSaving} onPress={() => onSave(draft)} testID="entity-save" />
-      </View>
+      </StickyFooter>
       <ConfirmDialog
         isVisible={isConfirmingDiscard}
         title="Descartar alterações?"
@@ -356,6 +357,17 @@ const styles = StyleSheet.create({
   select: { gap: spacing.xs, flexBasis: '100%' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
   error: { padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.dangerSurface },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', alignItems: 'center', gap: spacing.sm },
+  // Long forms keep Save in reach: the bar sticks to the bottom of the screen until the form ends.
+  actions: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'flex-end',
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingVertical: spacing.md,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+    backgroundColor: colors.background,
+  },
   dirtyHint: { marginRight: 'auto' },
 });

@@ -51,6 +51,66 @@ test.describe('usabilidade do admin', () => {
     expect(await priceOfRow(page, 0)).toBeGreaterThanOrEqual(await priceOfRow(page, 1));
   });
 
+  test('filtro rápido e ordenação ficam na URL e sobrevivem ao recarregar', async ({ page }) => {
+    await login(page, 'admin@demo.puraforca.com.br');
+    await gotoApp(page, '/admin/produtos');
+
+    const lowStock = byTestId(page, 'data-table-filter-estoque-baixo');
+    const count = Number(/\((\d+)\)/.exec((await lowStock.textContent()) ?? '')?.[1]);
+    expect(count).toBeGreaterThan(0);
+    await lowStock.click();
+    await expect(page).toHaveURL(/filtro=estoque-baixo/);
+    // Header row plus one row per product in the filter.
+    await expect(page.getByRole('row')).toHaveCount(count + 1);
+
+    await byTestId(page, 'data-table-sort-3').click();
+    await expect(page).toHaveURL(/ordem=estoque/);
+
+    await page.reload();
+    await page.waitForSelector('html[data-hydrated="true"]', { state: 'attached' });
+    await expect(page.getByRole('row')).toHaveCount(count + 1);
+    await expect(page.getByRole('columnheader').nth(3)).toHaveAttribute('aria-sort', 'ascending');
+
+    await byTestId(page, 'data-table-filter-all').click();
+    await expect(page).not.toHaveURL(/filtro=/);
+    await expect(byTestId(page, 'data-table-pagination')).toContainText('1–20 de 41');
+  });
+
+  test('busca e página abrem pelo link e sobrevivem ao recarregar', async ({ page }) => {
+    await login(page, 'admin@demo.puraforca.com.br');
+    await gotoApp(page, '/admin/produtos?busca=crealift&ordem=-preco');
+    await expect(byTestId(page, 'data-table-search')).toHaveValue('crealift');
+    await expect(byTestId(page, 'actions-prd_001')).toBeVisible();
+    await expect(page.getByRole('columnheader').nth(2)).toHaveAttribute('aria-sort', 'descending');
+
+    // Typing key by key keeps every character while the URL follows the field.
+    await byTestId(page, 'data-table-search').clear();
+    await byTestId(page, 'data-table-search').pressSequentially('whey protein');
+    await expect(byTestId(page, 'data-table-search')).toHaveValue('whey protein');
+    await expect(page).toHaveURL(/busca=whey(\+|%20)protein/);
+
+    await byTestId(page, 'data-table-search').clear();
+    await byTestId(page, 'data-table-next').click();
+    await expect(page).toHaveURL(/pagina=2/);
+    await page.reload();
+    await page.waitForSelector('html[data-hydrated="true"]', { state: 'attached' });
+    await expect(byTestId(page, 'data-table-pagination')).toContainText('21–40 de 41');
+  });
+
+  test('botão salvar fica à vista em formulários longos', async ({ page }) => {
+    await login(page, 'admin@demo.puraforca.com.br');
+    await gotoApp(page, '/admin/produtos');
+    await byTestId(page, 'actions-prd_001').click();
+    await byTestId(page, 'edit-prd_001').click();
+
+    // The last section is below the fold, yet Save is on screen without scrolling.
+    await expect(page.getByText('Título SEO', { exact: true })).not.toBeInViewport();
+    await expect(byTestId(page, 'entity-save')).toBeInViewport();
+    await byTestId(page, 'field-name').fill('Crealift Creatina Creapure 300g (editado)');
+    await byTestId(page, 'entity-save').click();
+    await expect(page.getByText('Alterações salvas.')).toBeVisible();
+  });
+
   test('campo de referência escolhe pelo teclado e cadastra sem sair do formulário', async ({
     page,
   }) => {

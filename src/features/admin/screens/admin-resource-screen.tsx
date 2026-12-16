@@ -94,7 +94,12 @@ export function AdminResourceScreen<Resource extends ListedAdminResource>({
       {list.isError ? <ErrorState error={list.error} onRetry={() => void list.refetch()} /> : null}
       {list.data?.length === 0 ? <EmptyState title="Nenhum registro" /> : null}
       {list.data && list.data.length > 0 ? (
-        <DataTable rows={list.data} columns={columns} getKey={(entity) => entity.id} />
+        <DataTable
+          rows={list.data}
+          columns={columns}
+          getKey={(entity) => entity.id}
+          quickFilters={definition.quickFilters}
+        />
       ) : null}
       <ConfirmDialog
         isVisible={pendingRemoval !== null}
