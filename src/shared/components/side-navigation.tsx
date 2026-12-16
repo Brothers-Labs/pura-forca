@@ -4,6 +4,7 @@ import { useState, type ComponentType } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import { useBreakpoint } from '@/shared/hooks/use-breakpoint';
+import { useGuardedLinkPress } from '@/shared/hooks/use-guarded-link-press';
 import { useInteractionState } from '@/shared/hooks/use-interaction-state';
 import { colors, radius, spacing } from '@/shared/theme';
 import { findActiveHref } from '@/shared/utils/active-route';
@@ -12,16 +13,26 @@ import {
   navigationGroupKey,
   useNavigationPreferencesStore,
 } from '@/shared/store/navigation-preferences.store';
+import { useUnsavedChangesStore } from '@/shared/store/unsaved-changes.store';
 
 import { AppText } from './app-text';
+import { Badge } from './badge';
 import type { IconComponentProps } from './button';
 
 type NavigationIcon = ComponentType<IconComponentProps>;
+
+/** Items waiting for attention behind a link, e.g. 3 orders "em aberto". */
+export interface SideNavigationBadge {
+  readonly count: number;
+  /** Completes the count for screen readers: "3 em aberto". */
+  readonly description: string;
+}
 
 export interface SideNavigationItem {
   readonly href: Extract<Href, string>;
   readonly label: string;
   readonly icon: NavigationIcon;
+  readonly badge?: SideNavigationBadge;
 }
 
 export interface SideNavigationGroup {
@@ -50,14 +61,39 @@ export interface SideNavigationProps {
 
 const ICON_SIZE = 18;
 
+/** Sum of the badges among `items`, shown where the links themselves are hidden. */
+function countPending(items: readonly SideNavigationItem[]): number {
+  return items.reduce((total, item) => total + (item.badge?.count ?? 0), 0);
+}
+
+/** The count is visual only: each control states it in its accessible name. */
+function PendingCount({ count, testID }: { count: number; testID: string }) {
+  if (count <= 0) return null;
+  return (
+    <View aria-hidden testID={testID}>
+      <Badge label={String(count)} tone="danger" />
+    </View>
+  );
+}
+
 function NavigationLink({ item, isActive }: { item: SideNavigationItem; isActive: boolean }) {
   const { isHovered, isFocused, handlers } = useInteractionState();
   const Icon = item.icon;
   const foreground = isActive ? colors.textInverse : colors.textPrimary;
+  const guardedPress = useGuardedLinkPress(item.href);
+  const { badge } = item;
+  const hasBadge = badge !== undefined && badge.count > 0;
   return (
     <Link href={item.href} asChild>
       <Pressable
         {...handlers}
+        accessibilityLabel={
+          hasBadge ? `${item.label} (${badge.count} ${badge.description})` : undefined
+        }
+        // On the child, not the Link: the Slot runs it before the Link's own handler, which skips
+        // navigating once it is prevented. An `onPress` on the Link would replace that handler and
+        // let the browser follow the anchor with a full page load.
+        onPress={guardedPress}
         role="link"
         aria-current={isActive ? 'page' : undefined}
         // Link's Slot merges styles into a nested array that React Native Web cannot apply to
@@ -78,6 +114,10 @@ function NavigationLink({ item, isActive }: { item: SideNavigationItem; isActive
         >
           {item.label}
         </AppText>
+        <PendingCount
+          count={badge?.count ?? 0}
+          testID={`side-navigation-badge-${slugify(item.label)}`}
+        />
       </Pressable>
     </Link>
   );
@@ -86,13 +126,14 @@ function NavigationLink({ item, isActive }: { item: SideNavigationItem; isActive
 function NavigationActionButton({ action }: { action: SideNavigationAction }) {
   const { isHovered, isFocused, handlers } = useInteractionState();
   const Icon = action.icon;
+  const requestLeave = useUnsavedChangesStore((state) => state.requestLeave);
   return (
     <Pressable
       {...handlers}
       accessibilityRole="button"
       accessibilityState={{ busy: action.isLoading === true }}
       disabled={action.isLoading}
-      onPress={action.onPress}
+      onPress={() => requestLeave(action.onPress)}
       testID={action.testID}
       style={[styles.row, isHovered && styles.rowHovered, isFocused && styles.focused]}
     >
@@ -132,20 +173,26 @@ function NavigationHeader({ title, subtitle }: SideNavigationProps['header']) {
 
 function GroupToggle({
   title,
+  pendingCount,
   isExpanded,
   onToggle,
 }: {
   title: string;
+  /** Shown while the group is closed, so pending items stay visible. */
+  pendingCount: number;
   isExpanded: boolean;
   onToggle: () => void;
 }) {
   const { isHovered, isFocused, handlers } = useInteractionState();
   const Chevron = isExpanded ? ChevronDown : ChevronRight;
+  const visiblePendingCount = isExpanded ? 0 : pendingCount;
   return (
     <Pressable
       {...handlers}
       accessibilityRole="button"
-      accessibilityLabel={title}
+      accessibilityLabel={
+        visiblePendingCount > 0 ? `${title} (${visiblePendingCount} pendentes)` : title
+      }
       aria-expanded={isExpanded}
       onPress={onToggle}
       testID={`side-navigation-group-${slugify(title)}`}
@@ -160,6 +207,10 @@ function GroupToggle({
       >
         {title}
       </AppText>
+      <PendingCount
+        count={visiblePendingCount}
+        testID={`side-navigation-group-badge-${slugify(title)}`}
+      />
       <Chevron size={16} color={colors.textMuted} strokeWidth={1.8} />
     </Pressable>
   );
@@ -181,7 +232,12 @@ function NavigationGroupSection({
   return (
     <View style={styles.group}>
       {isCollapsible ? (
-        <GroupToggle title={title} isExpanded={isExpanded} onToggle={onToggle} />
+        <GroupToggle
+          title={title}
+          pendingCount={countPending(group.items)}
+          isExpanded={isExpanded}
+          onToggle={onToggle}
+        />
       ) : title ? (
         <AppText variant="caption" color="textMuted" uppercase style={styles.groupTitle}>
           {title}
@@ -253,6 +309,8 @@ export function SideNavigation({ ariaLabel, header, groups, actions }: SideNavig
   const isOpen = isDesktop || isExpanded;
   const ToggleIcon = isExpanded ? ChevronUp : ChevronDown;
   const ActiveIcon = activeItem?.icon;
+  const pendingCount = isExpanded ? 0 : countPending(items);
+  const toggleLabel = `${isExpanded ? 'Fechar' : 'Abrir'} menu: ${ariaLabel}`;
 
   const isGroupExpanded = (group: SideNavigationGroup) =>
     (group.title ? expandedGroups[navigationGroupKey(ariaLabel, group.title)] : undefined) ??
@@ -270,7 +328,9 @@ export function SideNavigation({ ariaLabel, header, groups, actions }: SideNavig
         <Pressable
           {...toggle.handlers}
           accessibilityRole="button"
-          accessibilityLabel={`${isExpanded ? 'Fechar' : 'Abrir'} menu: ${ariaLabel}`}
+          accessibilityLabel={
+            pendingCount > 0 ? `${toggleLabel} (${pendingCount} pendentes)` : toggleLabel
+          }
           aria-expanded={isExpanded}
           onPress={() => setIsExpanded((current) => !current)}
           testID="side-navigation-toggle"
@@ -293,6 +353,7 @@ export function SideNavigation({ ariaLabel, header, groups, actions }: SideNavig
               {activeItem?.label ?? 'Menu'}
             </AppText>
           </View>
+          <PendingCount count={pendingCount} testID="side-navigation-toggle-badge" />
           <ToggleIcon size={ICON_SIZE} color={colors.textSecondary} strokeWidth={1.8} />
         </Pressable>
       )}

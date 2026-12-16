@@ -7,6 +7,32 @@ tem versões publicadas; as entradas são agrupadas por entrega em `staging`.
 
 ### Adicionado
 
+- Menu do admin mostra quantos pedidos WhatsApp estão em aberto (aguardando contato ou em
+  negociação), no item “Pedidos WhatsApp”, no grupo “Vendas” quando recolhido e no botão do menu
+  no celular.
+- Dashboard executivo: desempenho de hoje, 7 ou 30 dias (`?periodo=`) comparado com o período
+  anterior de mesma duração (hoje contra ontem até o mesmo horário), com receita confirmada,
+  pedidos, ticket médio, pedidos WhatsApp, conversão WhatsApp (em pontos percentuais) e receita
+  via WhatsApp; “Situação atual” reúne pendências e números do catálogo.
+- Formulários do admin validam antes de salvar com o mesmo schema do serviço: cada erro aparece no
+  próprio campo, em português, a página rola até o primeiro e o foca, e as mensagens acompanham as
+  correções.
+- A proteção de alterações não salvas vale também para o logo do cabeçalho e para os botões
+  Voltar/Avançar do navegador (e o Voltar do Android): “Sair sem salvar?” mantém a página e as
+  alterações ao escolher ficar.
+- Botão Salvar sempre à vista nos formulários do admin: a barra com Cancelar, Salvar e o aviso de
+  alterações não salvas acompanha a rolagem até o fim do formulário (web).
+- Listagens do admin guardam busca, ordenação, página e filtro na URL (`?busca=`, `?ordem=-preco`,
+  `?pagina=`, `?filtro=`): recarregar, voltar ou abrir um link reabre a lista no mesmo ponto.
+- Filtros rápidos com contagem: produtos (ativos, inativos, estoque baixo ou esgotado, em oferta),
+  cupons (ativos, inativos, expirados), parceiros (ativos, em análise, suspensos), pedidos
+  (aguardando pagamento, em andamento, entregues, cancelados ou estornados), pedidos WhatsApp (em
+  aberto, convertidos, perdidos ou expirados) e comissões (a liberar, disponíveis, pagas,
+  estornadas). Estoque baixo e comissões a liberar seguem a mesma regra do dashboard.
+- O menu lateral (admin, conta e parceiro) pergunta “Sair sem salvar?” antes de deixar uma página
+  com alterações não salvas, inclusive no “Sair”; ficar mantém a página e as alterações.
+- Admin no celular: ordenação dos cartões por chips “Ordenar por” e métricas do dashboard em duas
+  colunas. Ao editar ou gerenciar um registro, a página volta ao topo para mostrar o formulário.
 - Listagens do admin com busca (sem diferenciar acentos e maiúsculas), ordenação pelo cabeçalho
   das colunas (preço, estoque, datas e valores pelo número, não pelo texto) e paginação de 20 em
   20. No celular, cada registro vira um cartão com as ações ao lado do título.
@@ -105,6 +131,10 @@ tem versões publicadas; as entradas são agrupadas por entrega em `staging`.
 
 ### Corrigido
 
+- Menu lateral: cada clique recarregava a página inteira desde a proteção de alterações não
+  salvas; a navegação volta a acontecer dentro do app, sem novo carregamento.
+- Menu “Ações”: a ação escolhida só roda depois que o menu fecha. Antes, o foco devolvido ao botão
+  rolava a página de volta para a lista e tirava o foco de diálogos abertos pela ação.
 - Admin: mudar a situação de um pedido WhatsApp atualiza também o estoque, o dashboard e a loja.
 - Admin: a modalidade vigente do parceiro precisa estar entre as modalidades autorizadas; o
   formulário só oferece as autorizadas como vigente.

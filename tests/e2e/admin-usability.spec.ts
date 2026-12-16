@@ -37,8 +37,7 @@ test.describe('usabilidade do admin', () => {
     await expect(byTestId(page, 'data-table-no-results')).toBeVisible();
   });
 
-  test('listagem ordena pela coluna', async ({ page, isMobile }) => {
-    test.skip(isMobile, 'No celular a listagem vira cartões, sem cabeçalho de colunas.');
+  test('listagem ordena pela coluna', async ({ page }) => {
     await login(page, 'admin@demo.puraforca.com.br');
     await gotoApp(page, '/admin/produtos');
 
@@ -52,15 +51,64 @@ test.describe('usabilidade do admin', () => {
     expect(await priceOfRow(page, 0)).toBeGreaterThanOrEqual(await priceOfRow(page, 1));
   });
 
-  test('no celular cada registro vira um cartão com as ações', async ({ page, isMobile }) => {
-    test.skip(!isMobile, 'Layout exclusivo do celular.');
+  test('filtro rápido e ordenação ficam na URL e sobrevivem ao recarregar', async ({ page }) => {
     await login(page, 'admin@demo.puraforca.com.br');
-    await gotoApp(page, '/admin/parceiros');
+    await gotoApp(page, '/admin/produtos');
 
-    await expect(byTestId(page, 'data-table-cards')).toBeVisible();
-    await expect(page.getByRole('table')).toHaveCount(0);
-    await byTestId(page, 'actions-partner_003').click();
-    await expect(byTestId(page, 'edit-partner_003')).toBeVisible();
+    const lowStock = byTestId(page, 'data-table-filter-estoque-baixo');
+    const count = Number(/\((\d+)\)/.exec((await lowStock.textContent()) ?? '')?.[1]);
+    expect(count).toBeGreaterThan(0);
+    await lowStock.click();
+    await expect(page).toHaveURL(/filtro=estoque-baixo/);
+    // Header row plus one row per product in the filter.
+    await expect(page.getByRole('row')).toHaveCount(count + 1);
+
+    await byTestId(page, 'data-table-sort-3').click();
+    await expect(page).toHaveURL(/ordem=estoque/);
+
+    await page.reload();
+    await page.waitForSelector('html[data-hydrated="true"]', { state: 'attached' });
+    await expect(page.getByRole('row')).toHaveCount(count + 1);
+    await expect(page.getByRole('columnheader').nth(3)).toHaveAttribute('aria-sort', 'ascending');
+
+    await byTestId(page, 'data-table-filter-all').click();
+    await expect(page).not.toHaveURL(/filtro=/);
+    await expect(byTestId(page, 'data-table-pagination')).toContainText('1–20 de 41');
+  });
+
+  test('busca e página abrem pelo link e sobrevivem ao recarregar', async ({ page }) => {
+    await login(page, 'admin@demo.puraforca.com.br');
+    await gotoApp(page, '/admin/produtos?busca=crealift&ordem=-preco');
+    await expect(byTestId(page, 'data-table-search')).toHaveValue('crealift');
+    await expect(byTestId(page, 'actions-prd_001')).toBeVisible();
+    await expect(page.getByRole('columnheader').nth(2)).toHaveAttribute('aria-sort', 'descending');
+
+    // Typing key by key keeps every character while the URL follows the field.
+    await byTestId(page, 'data-table-search').clear();
+    await byTestId(page, 'data-table-search').pressSequentially('whey protein');
+    await expect(byTestId(page, 'data-table-search')).toHaveValue('whey protein');
+    await expect(page).toHaveURL(/busca=whey(\+|%20)protein/);
+
+    await byTestId(page, 'data-table-search').clear();
+    await byTestId(page, 'data-table-next').click();
+    await expect(page).toHaveURL(/pagina=2/);
+    await page.reload();
+    await page.waitForSelector('html[data-hydrated="true"]', { state: 'attached' });
+    await expect(byTestId(page, 'data-table-pagination')).toContainText('21–40 de 41');
+  });
+
+  test('botão salvar fica à vista em formulários longos', async ({ page }) => {
+    await login(page, 'admin@demo.puraforca.com.br');
+    await gotoApp(page, '/admin/produtos');
+    await byTestId(page, 'actions-prd_001').click();
+    await byTestId(page, 'edit-prd_001').click();
+
+    // The last section is below the fold, yet Save is on screen without scrolling.
+    await expect(page.getByText('Título SEO', { exact: true })).not.toBeInViewport();
+    await expect(byTestId(page, 'entity-save')).toBeInViewport();
+    await byTestId(page, 'field-name').fill('Crealift Creatina Creapure 300g (editado)');
+    await byTestId(page, 'entity-save').click();
+    await expect(page.getByText('Alterações salvas.')).toBeVisible();
   });
 
   test('campo de referência escolhe pelo teclado e cadastra sem sair do formulário', async ({
@@ -74,6 +122,8 @@ test.describe('usabilidade do admin', () => {
     // Typing highlights the first match; Enter picks it.
     await byTestId(page, 'field-categoryId').click();
     await byTestId(page, 'field-categoryId-search').fill('whey');
+    // The options load with the form; Enter needs the highlighted match to be listed.
+    await expect(page.getByRole('option', { name: /Whey/ }).first()).toBeVisible();
     await byTestId(page, 'field-categoryId-search').press('Enter');
     await expect(byTestId(page, 'field-categoryId')).toContainText('Whey');
 
@@ -110,6 +160,155 @@ test.describe('usabilidade do admin', () => {
     await byTestId(page, 'entity-cancel').click();
     await confirm.getByRole('button', { name: 'Descartar' }).click();
     await expect(byTestId(page, 'entity-save')).toHaveCount(0);
+  });
+
+  test('menu interno pede confirmação antes de sair com alterações não salvas', async ({
+    page,
+  }) => {
+    await login(page, 'admin@demo.puraforca.com.br');
+    await gotoApp(page, '/admin/marcas');
+    await page.getByRole('button', { name: 'Nova marca' }).click();
+    await byTestId(page, 'field-name').fill('Marca em edição');
+
+    const menu = page.getByRole('navigation', { name: 'Administração' }).filter({ visible: true });
+    const leaveDialog = page.getByRole('dialog', { name: 'Sair sem salvar?' });
+
+    // Staying keeps the page and the edits.
+    await menu.getByRole('link', { name: 'Fabricantes' }).click();
+    await expect(leaveDialog).toBeVisible();
+    await leaveDialog.getByRole('button', { name: 'Cancelar' }).click();
+    await expect(page).toHaveURL(/\/admin\/marcas$/);
+    await expect(byTestId(page, 'field-name')).toHaveValue('Marca em edição');
+
+    await menu.getByRole('link', { name: 'Fabricantes' }).click();
+    await leaveDialog.getByRole('button', { name: 'Sair sem salvar' }).click();
+    await expect(page).toHaveURL(/\/admin\/fabricantes$/);
+
+    // Nothing is unsaved on the new page, so the menu navigates right away.
+    await menu.getByRole('link', { name: 'Marcas', exact: true }).click();
+    await expect(page).toHaveURL(/\/admin\/marcas$/);
+    await expect(leaveDialog).toHaveCount(0);
+  });
+
+  test('logo do cabeçalho pede confirmação antes de sair com alterações não salvas', async ({
+    page,
+  }) => {
+    await login(page, 'admin@demo.puraforca.com.br');
+    await gotoApp(page, '/admin/marcas');
+    await page.evaluate(() => {
+      document.documentElement.dataset.e2eDocument = 'kept';
+    });
+    await page.getByRole('button', { name: 'Nova marca' }).click();
+    await byTestId(page, 'field-name').fill('Marca em edição');
+
+    const homeLink = page.getByRole('link', { name: 'Pura Força Suplementos — página inicial' });
+    const leaveDialog = page.getByRole('dialog', { name: 'Sair sem salvar?' });
+
+    await homeLink.click();
+    await expect(leaveDialog).toBeVisible();
+    await leaveDialog.getByRole('button', { name: 'Cancelar' }).click();
+    await expect(page).toHaveURL(/\/admin\/marcas$/);
+    await expect(byTestId(page, 'field-name')).toHaveValue('Marca em edição');
+
+    await homeLink.click();
+    await leaveDialog.getByRole('button', { name: 'Sair sem salvar' }).click();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.locator('html[data-e2e-document="kept"]')).toHaveCount(1);
+  });
+
+  test('botão voltar do navegador pede confirmação com alterações não salvas', async ({ page }) => {
+    await login(page, 'admin@demo.puraforca.com.br');
+    await gotoApp(page, '/admin/fabricantes');
+    // A mark on the document proves the menu navigates inside the app instead of reloading it.
+    await page.evaluate(() => {
+      document.documentElement.dataset.e2eDocument = 'kept';
+    });
+    const sameDocument = page.locator('html[data-e2e-document="kept"]');
+    const menu = page.getByRole('navigation', { name: 'Administração' }).filter({ visible: true });
+    await menu.getByRole('link', { name: 'Marcas', exact: true }).click();
+    await expect(page).toHaveURL(/\/admin\/marcas$/);
+    await expect(sameDocument).toHaveCount(1);
+    await page.getByRole('button', { name: 'Nova marca' }).click();
+    await byTestId(page, 'field-name').fill('Marca em edição');
+
+    const leaveDialog = page.getByRole('dialog', { name: 'Sair sem salvar?' });
+    const pressBrowserBack = () => page.evaluate(() => window.history.back());
+
+    // Staying returns to the page that holds the edits.
+    await pressBrowserBack();
+    await expect(leaveDialog).toBeVisible();
+    await leaveDialog.getByRole('button', { name: 'Cancelar' }).click();
+    await expect(page).toHaveURL(/\/admin\/marcas$/);
+    await expect(byTestId(page, 'field-name')).toHaveValue('Marca em edição');
+
+    await pressBrowserBack();
+    await leaveDialog.getByRole('button', { name: 'Sair sem salvar' }).click();
+    await expect(page).toHaveURL(/\/admin\/fabricantes$/);
+    await expect(page.getByRole('heading', { name: 'Fabricantes', level: 1 })).toBeVisible();
+
+    // With nothing unsaved, the history moves freely again.
+    await page.evaluate(() => window.history.forward());
+    await expect(page).toHaveURL(/\/admin\/marcas$/);
+    await expect(leaveDialog).toHaveCount(0);
+    await expect(sameDocument).toHaveCount(1);
+  });
+
+  test('salvar valida o formulário e leva ao primeiro campo com erro', async ({ page }) => {
+    await login(page, 'admin@demo.puraforca.com.br');
+    await gotoApp(page, '/admin/marcas');
+    await page.getByRole('button', { name: 'Nova marca' }).click();
+    await byTestId(page, 'field-position').fill('abc');
+    await byTestId(page, 'entity-save').click();
+
+    // Nothing is sent: every problem shows on its field and the first one gets the focus.
+    const summary = byTestId(page, 'entity-form-errors');
+    await expect(summary).toContainText(
+      'Revise os campos destacados: 4 campos precisam de ajuste.',
+    );
+    const name = byTestId(page, 'field-name');
+    await expect(name).toBeFocused();
+    await expect(name).toBeInViewport();
+    await expect(name).toHaveAttribute('aria-invalid', 'true');
+    await expect(page.getByText('Informe um número inteiro.')).toBeVisible();
+
+    // Once shown, the messages follow the edits.
+    await name.fill('Marca Validada');
+    await expect(name).toHaveAttribute('aria-invalid', 'false');
+    await expect(summary).toContainText('3 campos precisam de ajuste.');
+    await byTestId(page, 'field-slug').fill('Marca Validada');
+    await expect(page.getByText('Use apenas letras minúsculas, números e hífens.')).toBeVisible();
+
+    await byTestId(page, 'field-slug').fill('marca-validada');
+    await byTestId(page, 'field-position').fill('5');
+    await byTestId(page, 'field-manufacturerId').click();
+    await byTestId(page, 'field-manufacturerId-search').fill('Nutra Gold');
+    await byTestId(page, 'field-manufacturerId-search').press('Enter');
+    await expect(summary).toHaveCount(0);
+    await byTestId(page, 'entity-save').click();
+    await expect(page.getByText('Alterações salvas.')).toBeVisible();
+    await expect(page.getByText('Marca Validada')).toBeVisible();
+  });
+
+  test('dashboard compara o período escolhido com o anterior', async ({ page }) => {
+    // 18/11/2026, 12:00 in São Paulo: the demo order PF-100489 (15/11) falls in the last 7 days.
+    await page.clock.setFixedTime(new Date('2026-11-18T15:00:00.000Z'));
+    await login(page, 'admin@demo.puraforca.com.br');
+    await gotoApp(page, '/admin');
+
+    const performance = byTestId(page, 'dashboard-period');
+    await expect(page.getByText('Comparado com os 7 dias anteriores.')).toBeVisible();
+    await expect(performance).toContainText('R$ 149,40');
+    await expect(performance).toContainText('Sem base anterior');
+
+    await byTestId(page, 'dashboard-period-hoje').click();
+    await expect(page).toHaveURL(/\/admin\?periodo=hoje$/);
+    await expect(page.getByText('Comparado com ontem até este horário.')).toBeVisible();
+    await expect(performance).toContainText('R$ 0,00');
+    await expect(performance).not.toContainText('Sem base anterior');
+
+    // The period is part of the link, so reloading keeps it.
+    await page.reload();
+    await expect(page.getByText('Comparado com ontem até este horário.')).toBeVisible();
   });
 
   test('menu lembra os grupos abertos depois de recarregar', async ({ page }) => {

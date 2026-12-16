@@ -1,4 +1,5 @@
 import { benefitModelLabels, partnerTypeLabels } from '@/features/partners/components/partner-labels';
+import { isProductOnSale } from '@/features/products/utils/product-pricing';
 import { getFormatLabel } from '@/features/products/utils/product-query';
 import { formatDate, nowIso } from '@/shared/utils/date';
 import { formatInternationalPhone } from '@/shared/utils/document';
@@ -7,7 +8,7 @@ import { formatCurrency } from '@/shared/utils/money';
 
 import type { FieldSection, SelectOption } from '../components/entity-form';
 import type { ReferenceOption } from '../models/reference-option';
-import type { SortValue } from '../utils/table-query';
+import type { QuickFilter, SortValue } from '../utils/table-query';
 import { getAtPath } from '../utils/object-path';
 import type { AdminEntityMap, AdminResource } from '../repositories/admin.repository';
 
@@ -43,6 +44,7 @@ export interface AdminResourceDefinition<Resource extends AdminResource> {
   /** Explicit because Portuguese gender varies: "Nova marca", "Novo produto". */
   readonly createLabel: string;
   readonly columns: readonly ResourceColumn<AdminEntityMap[Resource]>[];
+  readonly quickFilters?: readonly QuickFilter<AdminEntityMap[Resource]>[];
   readonly sections: readonly FieldSection[];
   readonly createEmpty: () => AdminEntityMap[Resource];
 }
@@ -70,6 +72,13 @@ const products: AdminResourceDefinition<'products'> = {
     { label: 'Preço', render: (product) => formatCurrency(product.pricing.priceInCents), sortValue: (product) => product.pricing.priceInCents },
     { label: 'Estoque', render: (product) => String(product.inventory.availableQuantity), sortValue: (product) => product.inventory.availableQuantity },
     { label: 'Ativo', render: (product) => yesNo(product.flags.active) },
+  ],
+  quickFilters: [
+    { key: 'ativos', label: 'Ativos', matches: (product) => product.flags.active },
+    { key: 'inativos', label: 'Inativos', matches: (product) => !product.flags.active },
+    // Same rule as the dashboard metric, so the counts match.
+    { key: 'estoque-baixo', label: 'Estoque baixo ou esgotado', matches: (product) => product.inventory.status !== 'in_stock' },
+    { key: 'em-oferta', label: 'Em oferta', matches: isProductOnSale },
   ],
   sections: [
     {
@@ -453,6 +462,11 @@ const coupons: AdminResourceDefinition<'coupons'> = {
     { label: 'Validade', render: (coupon) => (coupon.expiresAt ? formatDate(coupon.expiresAt) : 'Sem expiração'), sortValue: (coupon) => coupon.expiresAt },
     { label: 'Ativo', render: (coupon) => yesNo(coupon.active) },
   ],
+  quickFilters: [
+    { key: 'ativos', label: 'Ativos', matches: (coupon) => coupon.active },
+    { key: 'inativos', label: 'Inativos', matches: (coupon) => !coupon.active },
+    { key: 'expirados', label: 'Expirados', matches: (coupon) => coupon.expiresAt !== null && new Date(coupon.expiresAt) < new Date() },
+  ],
   sections: [
     {
       title: 'Regra',
@@ -562,6 +576,11 @@ const partners: AdminResourceDefinition<'partners'> = {
     { label: 'Modalidade', render: (partner) => benefitModelLabels[partner.benefitModel] },
     { label: 'Comissão', render: (partner) => `${partner.commissionPercentage}%`, sortValue: (partner) => partner.commissionPercentage },
     { label: 'Situação', render: (partner) => partnerStatusLabels[partner.status] },
+  ],
+  quickFilters: [
+    { key: 'ativos', label: 'Ativos', matches: (partner) => partner.status === 'active' },
+    { key: 'em-analise', label: 'Em análise', matches: (partner) => partner.status === 'pending' },
+    { key: 'suspensos', label: 'Suspensos', matches: (partner) => partner.status === 'suspended' },
   ],
   sections: [
     {

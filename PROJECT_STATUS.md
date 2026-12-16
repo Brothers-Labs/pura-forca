@@ -103,6 +103,15 @@ Pendente de validação pela Pura Força:
 
 ## Quality gates da última entrega
 
+`feat/admin-badge-dashboard-validation` (16/12/2026): lint, typecheck, 249 testes
+unitários/integração, build web sem cache, geração de SEO e 277 testes E2E (4 viewports, nenhum
+pulado) aprovados localmente.
+`feat/admin-sticky-save-url-filters` (16/12/2026): lint, typecheck, 238 testes
+unitários/integração, build web sem cache, geração de SEO e 273 testes E2E (4 viewports, nenhum
+pulado) aprovados localmente.
+`feat/admin-navigation-guard-mobile` (16/12/2026): lint, typecheck, 233 testes
+unitários/integração, build web sem cache, geração de SEO e 270 testes E2E (4 viewports, nenhum
+pulado) aprovados localmente.
 `feat/admin-usability` (16/12/2026): lint, typecheck, 233 testes unitários/integração, build web
 sem cache, geração de SEO e 267 testes E2E (4 viewports) aprovados localmente.
 `feat/whatsapp-orders-lifecycle-backend` (16/12/2026): lint, typecheck, 227 testes
@@ -132,6 +141,20 @@ A migration `20261216000000_whatsapp_orders.sql` passou em `supabase/tests/whats
   campos de referência com teclado, limite de opções e cadastro rápido; formulários avisam sobre
   alterações não salvas; o menu lembra os grupos abertos; estoque da vitrine atualizado após
   converter pedido WhatsApp.
+- `feat/admin-navigation-guard-mobile`: menu lateral confirma antes de sair com alterações não
+  salvas; admin no celular com ordenação dos cartões, métricas em duas colunas e formulário
+  sempre à vista; ações do menu “Ações” rodam depois que ele fecha.
+- `feat/admin-sticky-save-url-filters`: Salvar sempre à vista nos formulários do admin; busca,
+  ordenação, página e filtro das listagens na URL; filtros rápidos com contagem em produtos,
+  cupons, parceiros, pedidos, pedidos WhatsApp e comissões.
+- `feat/admin-guard-header-back`: logo do cabeçalho e Voltar/Avançar do navegador (e Voltar do
+  Android) confirmam antes de sair com alterações não salvas; o menu lateral voltou a navegar sem
+  recarregar a página.
+- `feat/admin-badge-dashboard-validation`: contador de pedidos WhatsApp em aberto no menu;
+  dashboard com comparação entre períodos (hoje, 7 e 30 dias), ticket médio e conversão do
+  WhatsApp; formulários validam antes de salvar, com erro no campo e foco no primeiro.
+  O desempenho por período é calculado no app a partir das listas de pedidos; com volume real,
+  mover a agregação para um endpoint do backend.
 - Pendente com autorização: aplicar as migrations `20261130000000_whatsapp_order_channels.sql` e
   `20261216000000_whatsapp_orders.sql` em homologação/produção.
 

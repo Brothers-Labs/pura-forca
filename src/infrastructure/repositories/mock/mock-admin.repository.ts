@@ -15,6 +15,7 @@ import {
   summarizeWhatsAppOrders,
 } from '@/features/checkout/utils/whatsapp-order-lifecycle';
 import type { OrderStatus } from '@/features/orders/models/order.schema';
+import { isConfirmedRevenueStatus } from '@/features/orders/utils/order-revenue';
 import type { CommissionStatus } from '@/features/partners/models/partner.schema';
 import type { StoreSettings } from '@/features/store/models/store-settings.schema';
 import type { MockCollectionName, MockCollections } from '@/mocks/seeds';
@@ -146,9 +147,7 @@ export class MockAdminRepository implements AdminRepository {
       this.database.read('partnerCommissions'),
       this.expireStaleWhatsAppOrders(),
     ]);
-    const paidOrders = orders.filter(
-      (order) => !['awaiting_payment', 'cancelled', 'refunded'].includes(order.status),
-    );
+    const paidOrders = orders.filter((order) => isConfirmedRevenueStatus(order.status));
     const revenueInCents = paidOrders.reduce(
       (total, order) => total + order.totals.totalInCents,
       0,

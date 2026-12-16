@@ -166,7 +166,13 @@ test.describe('fluxo de compra', () => {
 
     // The sales team follows the registered order up in the admin.
     await login(page, 'admin@demo.puraforca.com.br');
+    // The open order shows on the menu, on its closed group too, until someone handles it.
+    await gotoApp(page, '/admin');
+    await expect(byTestId(page, 'side-navigation-group-badge-vendas')).toHaveText('1');
     await gotoApp(page, '/admin/pedidos-whatsapp');
+    const menuBadge = byTestId(page, 'side-navigation-badge-pedidos-whatsapp');
+    await expect(menuBadge).toHaveText('1');
+    await expect(page.getByRole('link', { name: 'Pedidos WhatsApp (1 em aberto)' })).toBeVisible();
     await expect(page.getByText('WA-1001', { exact: true })).toBeVisible();
     await expect(page.getByText('Aguardando contato')).toBeVisible();
     await byTestId(page, 'whatsapp-order-actions-WA-1001').click();
@@ -177,6 +183,7 @@ test.describe('fluxo de compra', () => {
     ).toBeVisible();
     await page.getByRole('button', { name: 'Converter', exact: true }).click();
     await expect(page.getByText('Pedido WA-1001: Convertido.')).toBeVisible();
+    await expect(menuBadge).toHaveCount(0);
 
     // A converted order is final: only the conversation stays available.
     await byTestId(page, 'whatsapp-order-actions-WA-1001').click();
@@ -185,7 +192,7 @@ test.describe('fluxo de compra', () => {
     await page.keyboard.press('Escape');
 
     await gotoApp(page, '/admin');
-    await expect(byTestId(page, 'dashboard-whatsapp')).toContainText('Convertidos');
-    await expect(byTestId(page, 'dashboard-whatsapp')).toContainText('100%');
+    await expect(byTestId(page, 'dashboard-period')).toContainText('Conversão WhatsApp');
+    await expect(byTestId(page, 'dashboard-period')).toContainText('100%');
   });
 });

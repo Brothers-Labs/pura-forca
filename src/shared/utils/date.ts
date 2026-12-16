@@ -1,8 +1,11 @@
+/** Dates are shown and grouped by the store's local day. */
+const STORE_TIME_ZONE = 'America/Sao_Paulo';
+
 const dateFormatter = new Intl.DateTimeFormat('pt-BR', {
   day: '2-digit',
   month: '2-digit',
   year: 'numeric',
-  timeZone: 'America/Sao_Paulo',
+  timeZone: STORE_TIME_ZONE,
 });
 
 const dateTimeFormatter = new Intl.DateTimeFormat('pt-BR', {
@@ -11,7 +14,15 @@ const dateTimeFormatter = new Intl.DateTimeFormat('pt-BR', {
   year: 'numeric',
   hour: '2-digit',
   minute: '2-digit',
-  timeZone: 'America/Sao_Paulo',
+  timeZone: STORE_TIME_ZONE,
+});
+
+const clockFormatter = new Intl.DateTimeFormat('en-US', {
+  hour: 'numeric',
+  minute: 'numeric',
+  second: 'numeric',
+  hourCycle: 'h23',
+  timeZone: STORE_TIME_ZONE,
 });
 
 export function formatDate(isoDate: string): string {
@@ -20,6 +31,17 @@ export function formatDate(isoDate: string): string {
 
 export function formatDateTime(isoDate: string): string {
   return dateTimeFormatter.format(new Date(isoDate));
+}
+
+/** Midnight of the store's current day: the moment `reference` minus the time already elapsed there. */
+export function startOfStoreDay(reference: Date): Date {
+  const parts = clockFormatter.formatToParts(reference);
+  const read = (type: Intl.DateTimeFormatPartTypes) =>
+    Number(parts.find((part) => part.type === type)?.value ?? 0);
+  const elapsedInMs =
+    ((read('hour') * 60 + read('minute')) * 60 + read('second')) * 1000 +
+    reference.getMilliseconds();
+  return new Date(reference.getTime() - elapsedInMs);
 }
 
 export function nowIso(): string {

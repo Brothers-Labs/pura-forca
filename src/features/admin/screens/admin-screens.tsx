@@ -10,6 +10,7 @@ import {
 import { buildWhatsAppUrl } from '@/features/checkout/utils/whatsapp-order';
 import {
   getNextWhatsAppOrderStatuses,
+  isWhatsAppOrderOpen,
   WHATSAPP_ORDER_EXPIRATION_IN_DAYS,
 } from '@/features/checkout/utils/whatsapp-order-lifecycle';
 import type { HomeSection } from '@/features/home/models/home.schema';
@@ -17,6 +18,7 @@ import { OrderStatusBadge, orderStatusLabels } from '@/features/orders/component
 import { orderStatusSchema, type Order, type OrderStatus } from '@/features/orders/models/order.schema';
 import { commissionStatusLabels, commissionStatusTones } from '@/features/partners/components/partner-labels';
 import { commissionStatusSchema, type PartnerCommission } from '@/features/partners/models/partner.schema';
+import { storeSettingsSchema } from '@/features/store/models/store-settings.schema';
 import { ActionMenu } from '@/shared/components/action-menu';
 import { AppText } from '@/shared/components/app-text';
 import { Badge, type BadgeTone } from '@/shared/components/badge';
@@ -26,6 +28,7 @@ import { Chip } from '@/shared/components/selection-controls';
 import { ErrorState, LoadingIndicator } from '@/shared/components/state-views';
 import { Surface } from '@/shared/components/surface';
 import { toast } from '@/shared/components/toast';
+import { useBreakpoint } from '@/shared/hooks/use-breakpoint';
 import { colors, radius, spacing } from '@/shared/theme';
 import { formatDate } from '@/shared/utils/date';
 import { formatPhone, maskCpf } from '@/shared/utils/document';
@@ -49,16 +52,119 @@ import {
   useUpdateOrderStatus,
   useUpdateWhatsAppOrderStatus,
 } from '../hooks/use-admin';
+import { useAdminPeriodComparison, useReportPeriod } from '../hooks/use-admin-period-report';
+import {
+  describeTrend,
+  reportPeriods,
+  type PeriodComparison,
+  type Trend,
+  type TrendDirection,
+} from '../utils/period-report';
+import type { QuickFilter } from '../utils/table-query';
 import { AdminResourceScreen } from './admin-resource-screen';
 
-function Metric({ label, value }: { label: string; value: string }) {
+const trendColors: Readonly<Record<TrendDirection, 'success' | 'danger' | 'textSecondary'>> = {
+  up: 'success',
+  down: 'danger',
+  steady: 'textSecondary',
+};
+
+function Metric({ label, value, trend }: { label: string; value: string; trend?: Trend | null }) {
+  const { isMobile } = useBreakpoint();
   return (
-    <View style={styles.metric}>
+    <View style={[styles.metric, isMobile && styles.metricCompact]}>
       <AppText variant="caption" color="textSecondary">
         {label}
       </AppText>
       <AppText variant="price">{value}</AppText>
+      {trend ? (
+        <AppText variant="caption" color={trendColors[trend.direction]}>
+          {trend.label}
+        </AppText>
+      ) : null}
     </View>
+  );
+}
+
+function formatRate(percentage: number | null): string {
+  return percentage === null ? '—' : `${percentage}%`;
+}
+
+function PeriodPerformance() {
+  const { period, setPeriod } = useReportPeriod();
+  const report = useAdminPeriodComparison(period);
+  const selected = reportPeriods.find((option) => option.key === period) ?? reportPeriods[0];
+  const comparison = report.comparison;
+
+  return (
+    <Surface title="Desempenho">
+      <View role="group" aria-label="Período" style={styles.chips} testID="dashboard-periods">
+        {reportPeriods.map((option) => (
+          <Chip
+            key={option.key}
+            label={option.label}
+            isSelected={option.key === period}
+            onToggle={() => setPeriod(option.key)}
+            testID={`dashboard-period-${option.key}`}
+          />
+        ))}
+      </View>
+      <AppText variant="caption" color="textSecondary">
+        Comparado com {selected?.previousLabel}.
+      </AppText>
+      {report.isPending ? <LoadingIndicator /> : null}
+      {report.error ? <ErrorState error={report.error} onRetry={() => void report.refetch()} /> : null}
+      {comparison ? (
+        <View style={styles.metrics} testID="dashboard-period">
+          <PeriodMetricsList current={comparison.current} previous={comparison.previous} />
+        </View>
+      ) : null}
+    </Surface>
+  );
+}
+
+function PeriodMetricsList({ current, previous }: PeriodComparison) {
+  return (
+    <>
+      <Metric
+        label="Receita confirmada"
+        value={formatCurrency(current.revenueInCents)}
+        trend={describeTrend(current.revenueInCents, previous.revenueInCents, 'percent')}
+      />
+      <Metric
+        label="Pedidos"
+        value={String(current.ordersCount)}
+        trend={describeTrend(current.ordersCount, previous.ordersCount, 'percent')}
+      />
+      <Metric
+        label="Ticket médio"
+        value={current.averageTicketInCents === null ? '—' : formatCurrency(current.averageTicketInCents)}
+        trend={describeTrend(current.averageTicketInCents, previous.averageTicketInCents, 'percent')}
+      />
+      <Metric
+        label="Pedidos WhatsApp"
+        value={String(current.whatsApp.ordersCount)}
+        trend={describeTrend(current.whatsApp.ordersCount, previous.whatsApp.ordersCount, 'percent')}
+      />
+      <Metric
+        label="Conversão WhatsApp"
+        value={formatRate(current.whatsApp.conversionRatePercentage)}
+        trend={describeTrend(
+          current.whatsApp.conversionRatePercentage,
+          previous.whatsApp.conversionRatePercentage,
+          'points',
+        )}
+      />
+      <Metric
+        label="Receita via WhatsApp"
+        value={formatCurrency(current.whatsApp.convertedRevenueInCents)}
+        trend={describeTrend(
+          current.whatsApp.convertedRevenueInCents,
+          previous.whatsApp.convertedRevenueInCents,
+          'percent',
+        )}
+      />
+    </>
   );
 }
 
@@ -71,31 +177,18 @@ export function AdminDashboardScreen() {
 
   return (
     <AdminShell title="Dashboard">
+      <PeriodPerformance />
       {dashboard.isPending ? <LoadingIndicator /> : null}
       {dashboard.isError ? <ErrorState error={dashboard.error} onRetry={() => void dashboard.refetch()} /> : null}
       {data ? (
-        <View style={styles.metrics}>
-          <Metric label="Pedidos" value={String(data.ordersCount)} />
-          <Metric label="Receita confirmada" value={formatCurrency(data.revenueInCents)} />
-          <Metric label="Ticket médio" value={formatCurrency(data.averageTicketInCents)} />
-          <Metric label="Aguardando pagamento" value={String(data.awaitingPaymentCount)} />
-          <Metric label="Produtos ativos" value={String(data.activeProductsCount)} />
-          <Metric label="Estoque baixo ou esgotado" value={String(data.lowStockCount)} />
-          <Metric label="Clientes" value={String(data.customersCount)} />
-          <Metric label="Comissões a liberar" value={formatCurrency(data.pendingCommissionsInCents)} />
-        </View>
-      ) : null}
-      {data ? (
-        <Surface title="Pedidos WhatsApp">
-          <View style={styles.metrics} testID="dashboard-whatsapp">
-            <Metric label="Recebidos" value={String(data.whatsApp.ordersCount)} />
-            <Metric label="Em aberto" value={String(data.whatsApp.openCount)} />
-            <Metric label="Convertidos" value={String(data.whatsApp.convertedCount)} />
-            <Metric
-              label="Taxa de conversão"
-              value={data.whatsApp.conversionRatePercentage === null ? '—' : `${data.whatsApp.conversionRatePercentage}%`}
-            />
-            <Metric label="Receita convertida" value={formatCurrency(data.whatsApp.convertedRevenueInCents)} />
+        <Surface title="Situação atual">
+          <View style={styles.metrics} testID="dashboard-current">
+            <Metric label="Aguardando pagamento" value={String(data.awaitingPaymentCount)} />
+            <Metric label="WhatsApp em aberto" value={String(data.whatsApp.openCount)} />
+            <Metric label="Estoque baixo ou esgotado" value={String(data.lowStockCount)} />
+            <Metric label="Produtos ativos" value={String(data.activeProductsCount)} />
+            <Metric label="Clientes" value={String(data.customersCount)} />
+            <Metric label="Comissões a liberar" value={formatCurrency(data.pendingCommissionsInCents)} />
           </View>
         </Surface>
       ) : null}
@@ -152,8 +245,20 @@ export function AdminInventoryScreen() {
   return <AdminResourceScreen resource="products" title="Estoque" sections={inventorySections} allowCreate={false} />;
 }
 
-export function AdminOrdersScreen() {
-  const orders = useAdminOrders();
+const inProgressOrderStatuses: ReadonlySet<OrderStatus> = new Set(['payment_approved', 'in_separation', 'shipped']);
+
+const orderQuickFilters: readonly QuickFilter<Order>[] = [
+  { key: 'aguardando-pagamento', label: 'Aguardando pagamento', matches: (order) => order.status === 'awaiting_payment' },
+  { key: 'em-andamento', label: 'Em andamento', matches: (order) => inProgressOrderStatuses.has(order.status) },
+  { key: 'entregues', label: 'Entregues', matches: (order) => order.status === 'delivered' },
+  {
+    key: 'cancelados',
+    label: 'Cancelados ou estornados',
+    matches: (order) => order.status === 'cancelled' || order.status === 'refunded',
+  },
+];
+
+export function AdminOrdersScreen() {  const orders = useAdminOrders();
   const updateStatus = useUpdateOrderStatus();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selected = orders.data?.find((order) => order.id === selectedId) ?? null;
@@ -170,7 +275,7 @@ export function AdminOrdersScreen() {
   };
 
   return (
-    <AdminShell title="Pedidos">
+    <AdminShell title="Pedidos" openPanelKey={selectedId}>
       {orders.isPending ? <LoadingIndicator /> : null}
       {orders.isError ? <ErrorState error={orders.error} onRetry={() => void orders.refetch()} /> : null}
       {selected ? (
@@ -191,6 +296,7 @@ export function AdminOrdersScreen() {
         <DataTable
           rows={orders.data}
           getKey={(order) => order.id}
+          quickFilters={orderQuickFilters}
           columns={[
             { label: 'Pedido', render: (order) => order.number },
             { label: 'Data', render: (order) => formatDate(order.createdAt), sortValue: (order) => order.createdAt },
@@ -230,6 +336,16 @@ const whatsAppOrderStatusTones: Readonly<Record<WhatsAppOrderStatus, BadgeTone>>
   lost: 'neutral',
   expired: 'danger',
 };
+
+const whatsAppOrderQuickFilters: readonly QuickFilter<WhatsAppOrder>[] = [
+  { key: 'em-aberto', label: 'Em aberto', matches: (order) => isWhatsAppOrderOpen(order.status) },
+  { key: 'convertidos', label: 'Convertidos', matches: (order) => order.status === 'converted' },
+  {
+    key: 'sem-venda',
+    label: 'Perdidos ou expirados',
+    matches: (order) => order.status === 'lost' || order.status === 'expired',
+  },
+];
 
 function openCustomerChat(phone: string) {
   // Customer phones are stored as Brazilian national digits; wa.me needs the country code.
@@ -280,6 +396,7 @@ export function AdminWhatsAppOrdersScreen() {
         <DataTable
           rows={orders.data}
           getKey={(order) => order.id}
+          quickFilters={whatsAppOrderQuickFilters}
           columns={[
             { label: 'Pedido', render: (order) => order.number },
             { label: 'Data', render: (order) => formatDate(order.createdAt), sortValue: (order) => order.createdAt },
@@ -353,8 +470,19 @@ export function AdminCustomersScreen() {
   );
 }
 
-export function AdminCommissionsScreen() {
-  const commissions = useAdminCommissions();
+const commissionQuickFilters: readonly QuickFilter<PartnerCommission>[] = [
+  // Same rule as the dashboard's "Comissões a liberar", so the counts match.
+  {
+    key: 'a-liberar',
+    label: 'A liberar',
+    matches: (commission) => commission.status === 'pending' || commission.status === 'approved',
+  },
+  { key: 'disponiveis', label: 'Disponíveis', matches: (commission) => commission.status === 'available' },
+  { key: 'pagas', label: 'Pagas', matches: (commission) => commission.status === 'paid' },
+  { key: 'estornadas', label: 'Estornadas', matches: (commission) => commission.status === 'reversed' },
+];
+
+export function AdminCommissionsScreen() {  const commissions = useAdminCommissions();
   const update = useUpdateCommissionStatus();
   return (
     <AdminShell title="Comissões">
@@ -368,6 +496,7 @@ export function AdminCommissionsScreen() {
         <DataTable
           rows={commissions.data}
           getKey={(commission) => commission.id}
+          quickFilters={commissionQuickFilters}
           columns={[
             { label: 'Pedido', render: (commission) => commission.orderNumber },
             { label: 'Parceiro', render: (commission) => commission.partnerId },
@@ -519,6 +648,7 @@ export function AdminSettingsScreen() {
           <EntityForm
             initialValue={settings.data}
             sections={settingsSections}
+            schema={storeSettingsSchema}
             isSaving={save.isPending}
             error={save.error}
             onCancel={() => save.reset()}
@@ -546,6 +676,8 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     gap: spacing.xs,
   },
+  // Two metrics per row on phones instead of a long single column.
+  metricCompact: { flexBasis: 140, padding: spacing.md },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
   sectionRow: {
     flexDirection: 'row',

@@ -12,6 +12,7 @@ import { actionsColumn, DataTable, type DataTableColumn } from '../components/da
 import { EntityForm, type FieldSection } from '../components/entity-form';
 import { adminResourceDefinitions, type ListedAdminResource } from '../config/resource-definitions';
 import { useAdminRemove, useAdminResource, useAdminSave } from '../hooks/use-admin';
+import { adminResourceSchemas } from '../models/admin-resources';
 import type { AdminEntityMap } from '../repositories/admin.repository';
 
 interface AdminResourceScreenProps<Resource extends ListedAdminResource> {
@@ -57,13 +58,18 @@ export function AdminResourceScreen<Resource extends ListedAdminResource>({
   ];
 
   return (
-    <AdminShell title={title ?? definition.title}>
+    // New records have no id yet; the key still has to differ from "no panel".
+    <AdminShell
+      title={title ?? definition.title}
+      openPanelKey={editing ? `edit:${editing.id}` : null}
+    >
       {editing ? (
         <Surface>
           <EntityForm<Entity>
             key={editing.id}
             initialValue={editing}
             sections={sections ?? definition.sections}
+            schema={adminResourceSchemas[resource]}
             isSaving={save.isPending}
             error={save.error}
             onCancel={() => {
@@ -90,7 +96,12 @@ export function AdminResourceScreen<Resource extends ListedAdminResource>({
       {list.isError ? <ErrorState error={list.error} onRetry={() => void list.refetch()} /> : null}
       {list.data?.length === 0 ? <EmptyState title="Nenhum registro" /> : null}
       {list.data && list.data.length > 0 ? (
-        <DataTable rows={list.data} columns={columns} getKey={(entity) => entity.id} />
+        <DataTable
+          rows={list.data}
+          columns={columns}
+          getKey={(entity) => entity.id}
+          quickFilters={definition.quickFilters}
+        />
       ) : null}
       <ConfirmDialog
         isVisible={pendingRemoval !== null}
