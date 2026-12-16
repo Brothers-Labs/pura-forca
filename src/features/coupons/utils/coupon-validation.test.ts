@@ -24,6 +24,7 @@ const context = (overrides: Partial<CouponValidationContext> = {}): CouponValida
     subtotalInCents: items.reduce((total, item) => total + item.totalInCents, 0),
     customerOrderCount: null,
     customerCouponUsageCount: null,
+    channel: 'site',
     now,
     ...overrides,
   };
@@ -37,6 +38,23 @@ describe('validateCoupon', () => {
     expect(rejection(validateCoupon(null, context()))).toBe('not_found');
   });
 
+  it('restricts a coupon to its sales channel', () => {
+    const coupon = buildCoupon({ salesChannel: 'whatsapp' });
+
+    expect(validateCoupon(coupon, context({ channel: 'whatsapp' }))).toMatchObject({ valid: true });
+    expect(validateCoupon(coupon, context({ channel: 'site' }))).toMatchObject({
+      valid: false,
+      reason: 'sales_channel_not_allowed',
+      message: 'Este cupom é válido somente para compras pelo WhatsApp.',
+    });
+  });
+
+  it('accepts a coupon open to every channel on both of them', () => {
+    const coupon = buildCoupon({ salesChannel: 'all' });
+
+    expect(validateCoupon(coupon, context({ channel: 'site' }))).toMatchObject({ valid: true });
+    expect(validateCoupon(coupon, context({ channel: 'whatsapp' }))).toMatchObject({ valid: true });
+  });
   it('applies a percentage discount over the eligible subtotal', () => {
     const result = validateCoupon(buildCoupon(), context());
     expect(result).toMatchObject({ valid: true, discountInCents: 2000, freeShipping: false });

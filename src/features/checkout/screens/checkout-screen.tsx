@@ -93,9 +93,9 @@ export function CheckoutScreen() {
   const [idempotencyKey, setIdempotencyKey] = useState(() => generateId('checkout'));
   const [confirmedOrder, setConfirmedOrder] = useState<Order | null>(null);
 
-  const { items, totals, shipping, couponCode, couponValidation } = useCartSummary(
-    paymentMethod?.discountPercentage ?? 0,
-  );
+  const { items, totals, shipping, couponCode, couponValidation } = useCartSummary({
+    paymentDiscountPercentage: paymentMethod?.discountPercentage ?? 0,
+  });
 
   if (confirmedOrder) {
     return (

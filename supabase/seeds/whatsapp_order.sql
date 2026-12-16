@@ -7,5 +7,5 @@ INSERT INTO "public"."whatsapp_channels" ("label", "phone_number", "active", "po
 ON CONFLICT ("phone_number") DO NOTHING;
 
 INSERT INTO "public"."store_settings" ("key", "value", "is_public", "description") VALUES
-  ('whatsapp_order', '{"enabled":true,"highlights":{"discount":"Desconto exclusivo para pedidos feitos pelo WhatsApp","delivery":"Facilidade na entrega: combine com a equipe a melhor forma de receber","specialConditions":"Condições especiais de pagamento para o seu pedido"}}'::jsonb, true, 'Ordering through WhatsApp: cart panel visibility and highlights.')
+  ('whatsapp_order', '{"enabled":true,"greeting":"Olá! Você está no canal exclusivo da Pura Força Suplementos. Tabela de preço especial para amigos!","paymentMethods":["Pix","Pix parcelado (até 3x)","Link de pagamento"]}'::jsonb, true, 'Ordering through WhatsApp: cart button visibility, message greeting and payment methods.')
 ON CONFLICT ("key") DO NOTHING;

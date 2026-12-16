@@ -9,6 +9,9 @@ import {
 function buildDraft(overrides: Partial<WhatsAppOrderDraft> = {}): WhatsAppOrderDraft {
   return {
     storeName: 'Pura Força Suplementos',
+    greeting: 'Olá! Você está no canal exclusivo da Pura Força Suplementos.',
+    paymentMethods: ['Pix', 'Pix parcelado (até 3x)', 'Link de pagamento'],
+    orderNumber: 'WA-1001',
     customer: {
       name: 'Maria da Silva',
       email: 'maria@example.com',
@@ -37,7 +40,9 @@ describe('buildWhatsAppOrderMessage', () => {
 
     expect(message).toBe(
       [
-        'Olá! Você está no canal exclusivo da Pura Força Suplementos. Tabela de preço especial para amigos!',
+        'Olá! Você está no canal exclusivo da Pura Força Suplementos.',
+        '',
+        '*Pedido:* WA-1001',
         '',
         '*Dados do cliente*',
         'Nome: Maria da Silva',
@@ -62,6 +67,26 @@ describe('buildWhatsAppOrderMessage', () => {
         '3. Link de pagamento',
       ].join('\n'),
     );
+  });
+
+  it('falls back to a neutral greeting when the admin did not configure one', () => {
+    const message = buildWhatsAppOrderMessage(buildDraft({ greeting: null }));
+
+    expect(message.startsWith('Olá! Segue meu pedido na Pura Força Suplementos.')).toBe(true);
+  });
+
+  it('omits the order number when the order could not be registered', () => {
+    const message = buildWhatsAppOrderMessage(buildDraft({ orderNumber: null }));
+
+    expect(message).not.toContain('*Pedido:*');
+    expect(message).toContain('*Dados do cliente*');
+  });
+
+  it('omits the payment section when no payment method is configured', () => {
+    const message = buildWhatsAppOrderMessage(buildDraft({ paymentMethods: [] }));
+
+    expect(message).not.toContain('Forma de pagamento');
+    expect(message.endsWith('*Total estimado (sem frete):* R$ 389,70')).toBe(true);
   });
 
   it('leaves out the SKU and the delivery address', () => {

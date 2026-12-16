@@ -42,16 +42,14 @@ export const storeSettingsSchema = z.object({
   demoNotice: z.string().nullable(),
   newsletterEnabled: z.boolean(),
   /**
-   * Ordering through WhatsApp. Highlights are commercial claims, so they come from the admin;
-   * null hides the line instead of promising a condition the store did not define.
+   * Ordering through WhatsApp. Greeting and payment methods are commercial content, so they come
+   * from the admin; the defaults (no greeting, no methods) keep the message neutral and accept
+   * settings saved before these fields existed.
    */
   whatsAppOrder: z.object({
     enabled: z.boolean(),
-    highlights: z.object({
-      discount: z.string().min(1).nullable(),
-      delivery: z.string().min(1).nullable(),
-      specialConditions: z.string().min(1).nullable(),
-    }),
+    greeting: z.string().trim().min(1).max(300).nullable().default(null),
+    paymentMethods: z.array(z.string().trim().min(1).max(80)).max(10).default([]),
   }),
 });
 export type StoreSettings = z.infer<typeof storeSettingsSchema>;

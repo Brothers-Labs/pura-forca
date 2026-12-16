@@ -1,6 +1,11 @@
 import { calculatePercentageOf, formatCurrency, sumCents } from '@/shared/utils/money';
 
-import type { Coupon, CouponRejectionReason, CouponValidation } from '../models/coupon.schema';
+import type {
+  Coupon,
+  CouponRejectionReason,
+  CouponValidation,
+  SalesChannel,
+} from '../models/coupon.schema';
 
 export interface CouponLineItem {
   readonly productId: string;
@@ -17,8 +22,15 @@ export interface CouponValidationContext {
   readonly customerOrderCount: number | null;
   /** Times the identified customer already used this coupon; null for guests. */
   readonly customerCouponUsageCount: number | null;
+  /** Channel the purchase is placed through; a coupon can be restricted to one of them. */
+  readonly channel: SalesChannel;
   readonly now: Date;
 }
+
+const salesChannelRestrictionMessages: Readonly<Record<SalesChannel, string>> = {
+  site: 'Este cupom é válido somente para compras pelo site.',
+  whatsapp: 'Este cupom é válido somente para compras pelo WhatsApp.',
+};
 
 const rejectionMessages: Readonly<Record<CouponRejectionReason, string>> = {
   not_found: 'Cupom não encontrado. Confira o código digitado.',
@@ -30,14 +42,21 @@ const rejectionMessages: Readonly<Record<CouponRejectionReason, string>> = {
   first_purchase_only: 'Este cupom é válido somente para a primeira compra.',
   minimum_order_not_reached: 'O pedido não atingiu o valor mínimo do cupom.',
   no_eligible_items: 'Nenhum produto do carrinho é elegível para este cupom.',
+  sales_channel_not_allowed: 'Este cupom não é válido para este canal de compra.',
 };
 
+function describeRejection(reason: CouponRejectionReason, coupon?: Coupon): string {
+  if (reason === 'minimum_order_not_reached' && coupon?.minimumOrderInCents) {
+    return `Valor mínimo para este cupom: ${formatCurrency(coupon.minimumOrderInCents)}.`;
+  }
+  if (reason === 'sales_channel_not_allowed' && coupon && coupon.salesChannel !== 'all') {
+    return salesChannelRestrictionMessages[coupon.salesChannel];
+  }
+  return rejectionMessages[reason];
+}
+
 function reject(reason: CouponRejectionReason, coupon?: Coupon): CouponValidation {
-  const message =
-    reason === 'minimum_order_not_reached' && coupon?.minimumOrderInCents
-      ? `Valor mínimo para este cupom: ${formatCurrency(coupon.minimumOrderInCents)}.`
-      : rejectionMessages[reason];
-  return { valid: false, reason, message };
+  return { valid: false, reason, message: describeRejection(reason, coupon) };
 }
 
 function matchesRestriction(allowedIds: readonly string[], id: string): boolean {
@@ -58,6 +77,9 @@ function findAvailabilityProblem(
   context: CouponValidationContext,
 ): CouponRejectionReason | null {
   if (!coupon.active) return 'inactive';
+  if (coupon.salesChannel !== 'all' && coupon.salesChannel !== context.channel) {
+    return 'sales_channel_not_allowed';
+  }
   if (coupon.startsAt && context.now < new Date(coupon.startsAt)) return 'not_started';
   if (coupon.expiresAt && context.now > new Date(coupon.expiresAt)) return 'expired';
   if (coupon.usageLimit !== null && coupon.usageCount >= coupon.usageLimit) {

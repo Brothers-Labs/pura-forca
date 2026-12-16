@@ -30,6 +30,9 @@ export function createAdminService(repository: AdminRepository): AdminService {
     listOrders: () => repository.listOrders(),
     updateOrderStatus: (orderId, status, note) =>
       repository.updateOrderStatus(orderId, status, note),
+    listWhatsAppOrders: () => repository.listWhatsAppOrders(),
+    updateWhatsAppOrderStatus: (whatsAppOrderId, status) =>
+      repository.updateWhatsAppOrderStatus(whatsAppOrderId, status),
     listCustomers: () => repository.listCustomers(),
     listCommissions: () => repository.listCommissions(),
     updateCommissionStatus: (commissionId, status) =>

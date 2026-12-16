@@ -18,10 +18,15 @@ import {
   type CatalogService,
 } from '@/features/catalog/services/catalog.service';
 import type { CheckoutRepository } from '@/features/checkout/repositories/checkout.repository';
+import type { WhatsAppOrderRepository } from '@/features/checkout/repositories/whatsapp-order.repository';
 import {
   createCheckoutService,
   type CheckoutService,
 } from '@/features/checkout/services/checkout.service';
+import {
+  createWhatsAppOrderService,
+  type WhatsAppOrderService,
+} from '@/features/checkout/services/whatsapp-order.service';
 import type { CouponRepository } from '@/features/coupons/repositories/coupon.repository';
 import {
   createCouponService,
@@ -81,6 +86,7 @@ import {
   HttpCheckoutRepository,
   HttpCouponRepository,
   HttpOrderRepository,
+  HttpWhatsAppOrderRepository,
 } from '@/infrastructure/repositories/http/http-commerce.repositories';
 import {
   HttpCatalogRepository,
@@ -106,6 +112,7 @@ import {
 } from '@/infrastructure/repositories/mock/mock-runtime';
 import { MockStockAlertRepository } from '@/infrastructure/repositories/mock/mock-stock-alert.repository';
 import { MockStoreRepository } from '@/infrastructure/repositories/mock/mock-store.repository';
+import { MockWhatsAppOrderRepository } from '@/infrastructure/repositories/mock/mock-whatsapp-order.repository';
 import {
   SupabaseAccountReader,
   SupabaseAuthRepository,
@@ -143,6 +150,7 @@ export interface Dependencies extends StorefrontServices {
   readonly shipping: ShippingService;
   readonly payments: PaymentService;
   readonly checkout: CheckoutService;
+  readonly whatsAppOrders: WhatsAppOrderService;
   readonly auth: AuthService;
   readonly customers: CustomerService;
   readonly orders: OrderService;
@@ -161,6 +169,7 @@ interface RepositorySet {
   readonly coupons: CouponRepository;
   readonly stockAlerts: StockAlertRepository;
   readonly checkout: CheckoutRepository;
+  readonly whatsAppOrders: WhatsAppOrderRepository;
   readonly auth: AuthRepository;
   readonly customers: CustomerRepository;
   readonly orders: OrderRepository;
@@ -266,6 +275,7 @@ export function createDependencies(env: AppEnvironment, storage: KeyValueStorage
     coupons: new HttpCouponRepository(http),
     stockAlerts: new HttpStockAlertRepository(http),
     checkout: new HttpCheckoutRepository(http),
+    whatsAppOrders: new HttpWhatsAppOrderRepository(http),
     auth: new HttpAuthRepository(http),
     customers: new HttpCustomerRepository(http),
     orders: new HttpOrderRepository(http),
@@ -307,6 +317,11 @@ export function createDependencies(env: AppEnvironment, storage: KeyValueStorage
           paymentProvider,
           shippingProvider,
         ),
+        whatsAppOrders: new MockWhatsAppOrderRepository(
+          mock.database,
+          mock.runtime,
+          getCurrentUser,
+        ),
         auth: new MockAuthRepository(mock.database, mock.runtime, getCurrentUser),
         customers: new MockCustomerRepository(mock.database, mock.runtime, getCurrentUser),
         orders: new MockOrderRepository(mock.database, mock.runtime, getCurrentUser),
@@ -340,6 +355,7 @@ export function createDependencies(env: AppEnvironment, storage: KeyValueStorage
     ),
     payments: createPaymentService(paymentProvider),
     checkout: createCheckoutService(repositories.checkout),
+    whatsAppOrders: createWhatsAppOrderService(repositories.whatsAppOrders),
     auth: createAuthService(repositories.auth, sessionSink),
     customers: createCustomerService(repositories.customers),
     orders: createOrderService(repositories.orders, repositories.products),

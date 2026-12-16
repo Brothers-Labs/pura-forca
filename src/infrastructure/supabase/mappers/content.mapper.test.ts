@@ -65,20 +65,32 @@ describe('toStoreSettings', () => {
     expect(settings.topBarMessages).toEqual([]);
     expect(settings.pixDiscountPercentage).toBe(0);
     expect(settings.newsletterEnabled).toBe(false);
-    expect(settings.whatsAppOrder).toEqual({
-      enabled: false,
-      highlights: { discount: null, delivery: null, specialConditions: null },
-    });
+    expect(settings.whatsAppOrder).toEqual({ enabled: false, greeting: null, paymentMethods: [] });
   });
 
   it('maps the WhatsApp order key', () => {
     const whatsAppOrder = {
       enabled: true,
-      highlights: { discount: 'Desconto exclusivo', delivery: null, specialConditions: 'Condições especiais' },
+      greeting: 'Olá! Você está no canal exclusivo da loja.',
+      paymentMethods: ['Pix', 'Link de pagamento'],
     };
     const rows = [...remoteSettings, setting('whatsapp_order', whatsAppOrder)];
 
     expect(toStoreSettings(toSettingsMap(rows)).whatsAppOrder).toEqual(whatsAppOrder);
+  });
+
+  it('accepts a WhatsApp order key saved before the greeting and payment methods existed', () => {
+    const legacy = {
+      enabled: true,
+      highlights: { discount: 'Desconto exclusivo', delivery: null, specialConditions: null },
+    };
+    const rows = [...remoteSettings, setting('whatsapp_order', legacy)];
+
+    expect(toStoreSettings(toSettingsMap(rows)).whatsAppOrder).toEqual({
+      enabled: true,
+      greeting: null,
+      paymentMethods: [],
+    });
   });
 
   it('ignores rows that are not public', () => {

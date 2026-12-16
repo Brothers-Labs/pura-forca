@@ -1,4 +1,8 @@
 import type { Brand, Category, Manufacturer } from '@/features/catalog/models/catalog.schema';
+import type {
+  WhatsAppOrder,
+  WhatsAppOrderStatus,
+} from '@/features/checkout/models/whatsapp-order.schema';
 import type { Coupon } from '@/features/coupons/models/coupon.schema';
 import type { Customer } from '@/features/customers/models/customer.schema';
 import type { Banner, Benefit, HomeSection } from '@/features/home/models/home.schema';
@@ -53,6 +57,11 @@ export interface AdminRepository {
   getDashboard(): Promise<AdminDashboardSummary>;
   listOrders(): Promise<readonly Order[]>;
   updateOrderStatus(orderId: string, status: OrderStatus, note: string | null): Promise<Order>;
+  listWhatsAppOrders(): Promise<readonly WhatsAppOrder[]>;
+  updateWhatsAppOrderStatus(
+    whatsAppOrderId: string,
+    status: WhatsAppOrderStatus,
+  ): Promise<WhatsAppOrder>;
   listCustomers(): Promise<readonly Customer[]>;
   listCommissions(): Promise<readonly PartnerCommission[]>;
   updateCommissionStatus(

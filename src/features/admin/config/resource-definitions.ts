@@ -382,6 +382,12 @@ const couponOriginOptions = [
   { value: 'campaign', label: 'Campanha' },
 ];
 
+const couponSalesChannelOptions = [
+  { value: 'all', label: 'Site e WhatsApp' },
+  { value: 'site', label: 'Somente site' },
+  { value: 'whatsapp', label: 'Somente WhatsApp' },
+];
+
 const coupons: AdminResourceDefinition<'coupons'> = {
   resource: 'coupons',
   title: 'Cupons',
@@ -389,6 +395,7 @@ const coupons: AdminResourceDefinition<'coupons'> = {
   columns: [
     { label: 'Código', render: (coupon) => coupon.code },
     { label: 'Tipo', render: (coupon) => couponTypeOptions.find((option) => option.value === coupon.type)?.label ?? coupon.type },
+    { label: 'Canal', render: (coupon) => couponSalesChannelOptions.find((option) => option.value === coupon.salesChannel)?.label ?? coupon.salesChannel },
     { label: 'Uso', render: (coupon) => `${coupon.usageCount}${coupon.usageLimit ? `/${coupon.usageLimit}` : ''}` },
     { label: 'Validade', render: (coupon) => (coupon.expiresAt ? formatDate(coupon.expiresAt) : 'Sem expiração') },
     { label: 'Ativo', render: (coupon) => yesNo(coupon.active) },
@@ -401,6 +408,7 @@ const coupons: AdminResourceDefinition<'coupons'> = {
         { kind: 'text', path: 'description', label: 'Descrição' },
         { kind: 'select', path: 'type', label: 'Tipo', options: couponTypeOptions },
         { kind: 'select', path: 'origin', label: 'Origem', options: couponOriginOptions },
+        { kind: 'select', path: 'salesChannel', label: 'Canal de compra', options: couponSalesChannelOptions },
         { kind: 'nullableInteger', path: 'discount.percentage', label: 'Percentual (%)' },
         { kind: 'nullableMoney', path: 'discount.fixedAmountInCents', label: 'Desconto fixo' },
         { kind: 'nullableMoney', path: 'minimumOrderInCents', label: 'Pedido mínimo' },
@@ -445,6 +453,7 @@ const coupons: AdminResourceDefinition<'coupons'> = {
     eligibleManufacturerIds: [],
     combinableWithPromotions: false,
     stackable: false,
+    salesChannel: 'all',
     active: false,
     startsAt: null,
     expiresAt: null,

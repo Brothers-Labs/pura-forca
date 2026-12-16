@@ -5,6 +5,7 @@ import type {
   AdminRepository,
   AdminResource,
 } from '@/features/admin/repositories/admin.repository';
+import type { WhatsAppOrderStatus } from '@/features/checkout/models/whatsapp-order.schema';
 import type { OrderStatus } from '@/features/orders/models/order.schema';
 import type { CommissionStatus } from '@/features/partners/models/partner.schema';
 import type { StoreSettings } from '@/features/store/models/store-settings.schema';
@@ -94,6 +95,8 @@ const resettableCollections: readonly MockCollectionName[] = [
   'storeSettings',
   'whatsAppChannels',
   'checkoutIdempotency',
+  'whatsAppOrders',
+  'whatsAppOrderIdempotency',
 ];
 
 export class MockAdminRepository implements AdminRepository {
@@ -159,7 +162,9 @@ export class MockAdminRepository implements AdminRepository {
     await this.runtime.delay();
     requireCurrentUser(this.readCurrentUser, ['admin']);
     const orders = await this.database.read('orders');
-    return [...orders].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    // Records are appended in creation order, so reversing lists the newest first without
+    // depending on timestamps that may tie within the same millisecond.
+    return [...orders].reverse();
   }
 
   async updateOrderStatus(orderId: string, status: OrderStatus, note: string | null) {
@@ -184,6 +189,29 @@ export class MockAdminRepository implements AdminRepository {
     );
     const updated = orders.find((order) => order.id === orderId);
     if (!updated) throw new AppError('NOT_FOUND', 'Pedido não encontrado.');
+    return updated;
+  }
+
+  async listWhatsAppOrders() {
+    await this.runtime.delay();
+    requireCurrentUser(this.readCurrentUser, ['admin']);
+    const orders = await this.database.read('whatsAppOrders');
+    // Records are appended in creation order, so reversing lists the newest first without
+    // depending on timestamps that may tie within the same millisecond.
+    return [...orders].reverse();
+  }
+
+  async updateWhatsAppOrderStatus(whatsAppOrderId: string, status: WhatsAppOrderStatus) {
+    await this.runtime.delay();
+    requireCurrentUser(this.readCurrentUser, ['admin']);
+    const updatedAt = nowIso();
+    const orders = await this.database.update('whatsAppOrders', (current) =>
+      current.map((order) =>
+        order.id === whatsAppOrderId ? { ...order, status, updatedAt } : order,
+      ),
+    );
+    const updated = orders.find((order) => order.id === whatsAppOrderId);
+    if (!updated) throw new AppError('NOT_FOUND', 'Pedido do WhatsApp não encontrado.');
     return updated;
   }
 

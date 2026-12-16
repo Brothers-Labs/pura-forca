@@ -10,6 +10,10 @@ import type {
   AdminRepository,
   AdminResource,
 } from '@/features/admin/repositories/admin.repository';
+import {
+  whatsAppOrderSchema,
+  type WhatsAppOrderStatus,
+} from '@/features/checkout/models/whatsapp-order.schema';
 import { customerSchema } from '@/features/customers/models/customer.schema';
 import { orderSchema, type OrderStatus } from '@/features/orders/models/order.schema';
 import {
@@ -122,6 +126,21 @@ export class HttpAdminRepository implements AdminRepository {
     const response = await this.http.request(
       `/admin/orders/${encodeURIComponent(orderId)}/status`,
       { method: 'PATCH', body: { status, note }, schema: dataResponseSchema(orderSchema) },
+    );
+    return response.data;
+  }
+
+  async listWhatsAppOrders() {
+    const response = await this.http.request('/admin/whatsapp-orders', {
+      schema: dataResponseSchema(z.array(whatsAppOrderSchema)),
+    });
+    return response.data;
+  }
+
+  async updateWhatsAppOrderStatus(whatsAppOrderId: string, status: WhatsAppOrderStatus) {
+    const response = await this.http.request(
+      `/admin/whatsapp-orders/${encodeURIComponent(whatsAppOrderId)}/status`,
+      { method: 'PATCH', body: { status }, schema: dataResponseSchema(whatsAppOrderSchema) },
     );
     return response.data;
   }

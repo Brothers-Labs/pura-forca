@@ -103,16 +103,17 @@ Pendente de validação pela Pura Força:
 
 ## Quality gates da última entrega
 
-`feat/whatsapp-checkout-identification` (15/12/2026): lint, typecheck, 202 testes
-unitários/integração, build web e 251 testes E2E (4 viewports) aprovados localmente, incluindo a
-identificação, o cupom e a mensagem da compra pelo WhatsApp.
+`feat/whatsapp-orders-and-channel-coupons` (15/12/2026): lint, typecheck, 209 testes
+unitários/integração, build web e 256 testes E2E (4 viewports) aprovados localmente, incluindo o
+registro do pedido do WhatsApp, a tela “Pedidos WhatsApp” do admin e o cupom restrito ao canal.
 
 ## Último commit relevante
 
-`feat/whatsapp-checkout-identification`: compra pelo WhatsApp passa pela tela de identificação
-(`/checkout/whatsapp`), com cupom de desconto e os dados do cliente no início da mensagem. Os
-destaques do canal editáveis no admin deixaram de aparecer na loja desde que o painel virou botão.
-
+`feat/whatsapp-orders-and-channel-coupons`: pedidos do WhatsApp registrados na loja (número `WA-n`
+na mensagem, admin com situação do atendimento), canal de compra nos cupons (`WHATSAPP-AMIGOS` só no
+WhatsApp) e saudação e formas de pagamento da mensagem editáveis em Configurações. No modo
+`supabase` esses fluxos usam o contrato REST; ainda não há tabela `whatsapp_orders` nem coluna
+`coupons.sales_channel` propostas.
 ## Próxima tarefa recomendada
 
 Ver [docs/NEXT_STEPS.md](docs/NEXT_STEPS.md): liberar a vitrine no Supabase (com autorização) e decidir
