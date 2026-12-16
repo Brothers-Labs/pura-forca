@@ -16,14 +16,20 @@ interface ToggleProps {
   readonly testID?: string;
 }
 
+interface CheckboxProps extends ToggleProps {
+  /** False for row selection in tables: the label is still announced, just not shown. */
+  readonly isLabelVisible?: boolean;
+}
+
 export function Checkbox({
   label,
   isSelected,
   onToggle,
   description,
   isDisabled = false,
+  isLabelVisible = true,
   testID,
-}: ToggleProps) {
+}: CheckboxProps) {
   const { isFocused, handlers } = useInteractionState();
   return (
     <Pressable
@@ -39,10 +45,12 @@ export function Checkbox({
       <View style={[styles.box, isSelected && styles.boxSelected]}>
         {isSelected ? <Check size={14} color={colors.textInverse} strokeWidth={3} /> : null}
       </View>
-      <View style={styles.labelColumn}>
-        <AppText variant="small">{label}</AppText>
-        {description}
-      </View>
+      {isLabelVisible ? (
+        <View style={styles.labelColumn}>
+          <AppText variant="small">{label}</AppText>
+          {description}
+        </View>
+      ) : null}
     </Pressable>
   );
 }

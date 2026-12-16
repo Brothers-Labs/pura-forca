@@ -1,14 +1,18 @@
 import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react-native';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { AppText } from '@/shared/components/app-text';
 import { Button } from '@/shared/components/button';
-import { Chip } from '@/shared/components/selection-controls';
+import { Checkbox, Chip } from '@/shared/components/selection-controls';
 import { TextField } from '@/shared/components/text-field';
+import { toast } from '@/shared/components/toast';
 import { useBreakpoint } from '@/shared/hooks/use-breakpoint';
 import { useInteractionState } from '@/shared/hooks/use-interaction-state';
 import { colors, radius, spacing } from '@/shared/theme';
+import { buildCsv, CSV_BYTE_ORDER_MARK } from '@/shared/utils/csv';
+import { formatStoreDateStamp } from '@/shared/utils/date';
+import { canDownloadFiles, downloadTextFile } from '@/shared/utils/download-file';
 import { slugify } from '@/shared/utils/text';
 
 import { useTableUrlState } from '../hooks/use-table-url-state';
@@ -36,7 +40,18 @@ export interface DataTableColumn<TRow> {
   readonly isActions?: boolean;
 }
 
+/** An action over the selected rows, shown in the bar that appears once rows are selected. */
+export interface DataTableBatchAction<TRow> {
+  readonly key: string;
+  readonly label: string;
+  readonly isDestructive?: boolean;
+  readonly isLoading?: boolean;
+  /** Receives the selected rows still in the list; `clearSelection` once the action is done. */
+  readonly onPress: (rows: readonly TRow[], clearSelection: () => void) => void;
+}
+
 const DEFAULT_COLUMN_WIDTH = 160;
+const SELECTION_COLUMN_WIDTH = 52;
 /** Fits the compact ActionMenu trigger, so the row actions never fall off the visible area. */
 export const ACTIONS_COLUMN_WIDTH = 130;
 export const DATA_TABLE_PAGE_SIZE = 20;
@@ -69,6 +84,21 @@ function isSortable<TRow>(column: DataTableColumn<TRow>, sample: TRow | undefine
   if (column.isActions) return false;
   if (column.sortValue) return true;
   return sample !== undefined && typeof column.render(sample) === 'string';
+}
+
+/** Spreadsheet text of a cell: what the column shows, or its sort value for badges and icons. */
+function exportTextOf<TRow>(column: DataTableColumn<TRow>, row: TRow): string {
+  const content = column.render(row);
+  if (typeof content === 'string') return content;
+  const value = column.sortValue?.(row);
+  return value === null || value === undefined ? '' : String(value);
+}
+
+/** Names the row for screen readers, e.g. "Selecionar Creatina 300g". */
+function rowTitleOf<TRow>(columns: readonly DataTableColumn<TRow>[], row: TRow, key: string): string {
+  const titleColumn = columns.find((column) => !column.isActions);
+  const title = titleColumn ? exportTextOf(titleColumn, row) : '';
+  return title === '' ? key : title;
 }
 
 function searchTextOf<TRow>(columns: readonly DataTableColumn<TRow>[], row: TRow): string {
@@ -124,11 +154,16 @@ interface DataTableProps<TRow> {
   readonly pageSize?: number;
   /** One-tap subsets shown as chips above the list, each with its count. */
   readonly quickFilters?: readonly QuickFilter<TRow>[];
+  /** Base of the exported file name: "produtos" downloads produtos-2026-12-16.csv. */
+  readonly exportFileName: string;
+  /** Actions over selected rows; when given, each row gets a checkbox. */
+  readonly batchActions?: readonly DataTableBatchAction<TRow>[];
 }
 
 /**
  * Admin listing with quick filters, search, sorting by column and pagination, all kept in the
- * URL. On wide screens it fills the card, columns growing in proportion to their base width
+ * URL, plus CSV export of the listed rows and optional batch actions over selected rows. On wide
+ * screens it fills the card, columns growing in proportion to their base width
  * (scrolling horizontally when the viewport is narrower than the base widths); on phones each
  * row becomes a card.
  */
@@ -138,8 +173,11 @@ export function DataTable<TRow>({
   getKey,
   pageSize = DATA_TABLE_PAGE_SIZE,
   quickFilters = [],
+  exportFileName,
+  batchActions = [],
 }: DataTableProps<TRow>) {
   const { isMobile } = useBreakpoint();
+  const [selectedKeys, setSelectedKeys] = useState<ReadonlySet<string>>(() => new Set());
   const { state, updateState } = useTableUrlState();
   const searchInput = useUrlSearchInput(state.search, (search) =>
     updateState({ search, page: 1 }),
@@ -174,6 +212,54 @@ export function DataTable<TRow>({
   const page = paginateRows(sortedRows, pageIndex, pageSize);
   const hasSearch = searchText.trim() !== '';
 
+  const isSelectable = batchActions.length > 0;
+  // Only rows still listed count: a filter or search can hide part of an earlier selection.
+  const selectedRows = isSelectable ? sortedRows.filter((row) => selectedKeys.has(getKey(row))) : [];
+  const pageKeys = page.rows.map(getKey);
+  const isPageSelected = pageKeys.length > 0 && pageKeys.every((key) => selectedKeys.has(key));
+  const clearSelection = () => setSelectedKeys(new Set());
+  const toggleRow = (key: string) =>
+    setSelectedKeys((current) => {
+      const next = new Set(current);
+      if (!next.delete(key)) next.add(key);
+      return next;
+    });
+  const togglePage = () =>
+    setSelectedKeys((current) => {
+      const next = new Set(current);
+      for (const key of pageKeys) {
+        if (isPageSelected) next.delete(key);
+        else next.add(key);
+      }
+      return next;
+    });
+  const selectAllListed = () => setSelectedKeys(new Set(sortedRows.map(getKey)));
+  const selection: RowSelection<TRow> | null = isSelectable
+    ? {
+        isSelected: (row) => selectedKeys.has(getKey(row)),
+        toggle: (row) => toggleRow(getKey(row)),
+        labelOf: (row) => `Selecionar ${rowTitleOf(columns, row, getKey(row))}`,
+      }
+    : null;
+
+  // The selection when there is one, otherwise everything listed (every page).
+  const exportRows = selectedRows.length > 0 ? selectedRows : sortedRows;
+  const exportCsv = () => {
+    const exportColumns = columns.filter((column) => !column.isActions);
+    const csv = buildCsv([
+      exportColumns.map((column) => column.label),
+      ...exportRows.map((row) => exportColumns.map((column) => exportTextOf(column, row))),
+    ]);
+    downloadTextFile(
+      `${exportFileName}-${formatStoreDateStamp(new Date())}.csv`,
+      CSV_BYTE_ORDER_MARK + csv,
+      'text/csv;charset=utf-8',
+    );
+    toast.success(
+      exportRows.length === 1 ? '1 registro exportado.' : `${exportRows.length} registros exportados.`,
+    );
+  };
+
   const changeFilter = (filterKey: string | null) => updateListState({ filterKey, page: 1 });
   const changePage = (pageIndex: number) => updateListState({ page: pageIndex + 1 });
 
@@ -205,6 +291,37 @@ export function DataTable<TRow>({
         placeholder={`Buscar em ${scopedRows.length} ${scopedRows.length === 1 ? 'registro' : 'registros'}`}
         testID="data-table-search"
       />
+      <View style={styles.toolbar}>
+        {isSelectable && page.rows.length > 0 ? (
+          <Checkbox
+            label="Selecionar todos desta página"
+            isSelected={isPageSelected}
+            onToggle={togglePage}
+            testID="data-table-select-page"
+          />
+        ) : null}
+        {canDownloadFiles && sortedRows.length > 0 ? (
+          <View style={styles.toolbarEnd}>
+            <Button
+              label={selectedRows.length > 0 ? `Exportar selecionados (${selectedRows.length})` : 'Exportar CSV'}
+              variant="secondary"
+              size="sm"
+              onPress={exportCsv}
+              testID="data-table-export"
+            />
+          </View>
+        ) : null}
+      </View>
+      {selectedRows.length > 0 ? (
+        <BatchBar
+          selectedCount={selectedRows.length}
+          listedCount={sortedRows.length}
+          actions={batchActions}
+          onRun={(action) => action.onPress(selectedRows, clearSelection)}
+          onSelectAll={selectAllListed}
+          onClear={clearSelection}
+        />
+      ) : null}
       {page.totalRows === 0 ? (
         <AppText variant="small" color="textSecondary" testID="data-table-no-results">
           {hasSearch
@@ -214,12 +331,13 @@ export function DataTable<TRow>({
       ) : isMobile ? (
         <>
           <MobileSortChips columns={columns} sample={rows[0]} sort={sort} onToggle={toggleSort} />
-          <DataTableCards rows={page.rows} columns={columns} getKey={getKey} />
+          <DataTableCards rows={page.rows} columns={columns} getKey={getKey} selection={selection} />
         </>
       ) : (
         <ScrollView horizontal style={styles.wrapper} contentContainerStyle={styles.content}>
           <View role="table" style={styles.table}>
             <View style={[styles.row, styles.header]} role="row">
+              {selection ? <View style={[styles.cell, styles.selectionCell]} role="columnheader" aria-label="Seleção" /> : null}
               {columns.map((column, columnIndex) => {
                 const direction = sort?.columnIndex === columnIndex ? sort.direction : null;
                 return (
@@ -244,7 +362,18 @@ export function DataTable<TRow>({
               })}
             </View>
             {page.rows.map((row) => (
-              <View key={getKey(row)} style={styles.row} role="row">
+              <View key={getKey(row)} style={[styles.row, selection?.isSelected(row) && styles.rowSelected]} role="row">
+                {selection ? (
+                  <View style={[styles.cell, styles.selectionCell]} role="cell">
+                    <Checkbox
+                      label={selection.labelOf(row)}
+                      isLabelVisible={false}
+                      isSelected={selection.isSelected(row)}
+                      onToggle={() => selection.toggle(row)}
+                      testID={`data-table-select-${getKey(row)}`}
+                    />
+                  </View>
+                ) : null}
                 {columns.map((column) => (
                   <View key={column.label} style={[styles.cell, columnSizing(column)]} role="cell">
                     {renderCellContent(column.render(row))}
@@ -316,6 +445,57 @@ function QuickFilterChips<TRow>({
   );
 }
 
+interface RowSelection<TRow> {
+  readonly isSelected: (row: TRow) => boolean;
+  readonly toggle: (row: TRow) => void;
+  readonly labelOf: (row: TRow) => string;
+}
+
+function BatchBar<TRow>({
+  selectedCount,
+  listedCount,
+  actions,
+  onRun,
+  onSelectAll,
+  onClear,
+}: {
+  selectedCount: number;
+  listedCount: number;
+  actions: readonly DataTableBatchAction<TRow>[];
+  onRun: (action: DataTableBatchAction<TRow>) => void;
+  onSelectAll: () => void;
+  onClear: () => void;
+}) {
+  return (
+    <View role="toolbar" aria-label="Ações em lote" style={styles.batchBar} testID="data-table-batch-bar">
+      <AppText variant="label" style={styles.batchCount}>
+        {selectedCount === 1 ? '1 selecionado' : `${selectedCount} selecionados`}
+      </AppText>
+      {actions.map((action) => (
+        <Button
+          key={action.key}
+          label={action.label}
+          variant={action.isDestructive ? 'danger' : 'secondary'}
+          size="sm"
+          isLoading={action.isLoading}
+          onPress={() => onRun(action)}
+          testID={`data-table-batch-${action.key}`}
+        />
+      ))}
+      {selectedCount < listedCount ? (
+        <Button
+          label={`Selecionar todos os ${listedCount}`}
+          variant="ghost"
+          size="sm"
+          onPress={onSelectAll}
+          testID="data-table-select-all"
+        />
+      ) : null}
+      <Button label="Limpar seleção" variant="ghost" size="sm" onPress={onClear} testID="data-table-clear-selection" />
+    </View>
+  );
+}
+
 /** Phones have no column headers, so the sortable columns are offered as chips above the cards. */
 function MobileSortChips<TRow>({
   columns,
@@ -359,14 +539,24 @@ function DataTableCards<TRow>({
   rows,
   columns,
   getKey,
-}: Pick<DataTableProps<TRow>, 'rows' | 'columns' | 'getKey'>) {
+  selection,
+}: Pick<DataTableProps<TRow>, 'rows' | 'columns' | 'getKey'> & { selection: RowSelection<TRow> | null }) {
   const actions = columns.find((column) => column.isActions);
   const [titleColumn, ...detailColumns] = columns.filter((column) => !column.isActions);
   return (
     <View role="list" style={styles.cards} testID="data-table-cards">
       {rows.map((row) => (
-        <View key={getKey(row)} role="listitem" style={styles.card}>
+        <View key={getKey(row)} role="listitem" style={[styles.card, selection?.isSelected(row) && styles.rowSelected]}>
           <View style={styles.cardHeader}>
+            {selection ? (
+              <Checkbox
+                label={selection.labelOf(row)}
+                isLabelVisible={false}
+                isSelected={selection.isSelected(row)}
+                onToggle={() => selection.toggle(row)}
+                testID={`data-table-select-${getKey(row)}`}
+              />
+            ) : null}
             <View style={styles.cardTitle}>
               {titleColumn ? renderCardTitle(titleColumn.render(row)) : null}
             </View>
@@ -408,6 +598,22 @@ const styles = StyleSheet.create({
   },
   sortButtonHovered: { opacity: 0.75 },
   focused: { outlineColor: colors.focus, outlineWidth: 2, outlineStyle: 'solid', outlineOffset: 2 },
+  rowSelected: { backgroundColor: colors.backgroundSecondary },
+  selectionCell: { flexBasis: SELECTION_COLUMN_WIDTH, flexGrow: 0, flexShrink: 0, minWidth: SELECTION_COLUMN_WIDTH },
+  toolbar: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.sm },
+  toolbarEnd: { marginLeft: 'auto' },
+  batchBar: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: spacing.sm,
+    padding: spacing.sm,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.borderStrong,
+    backgroundColor: colors.background,
+  },
+  batchCount: { marginRight: spacing.xs },
   pagination: {
     flexDirection: 'row',
     flexWrap: 'wrap',

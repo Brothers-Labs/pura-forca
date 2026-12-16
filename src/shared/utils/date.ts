@@ -17,6 +17,14 @@ const dateTimeFormatter = new Intl.DateTimeFormat('pt-BR', {
   timeZone: STORE_TIME_ZONE,
 });
 
+// en-CA formats dates as YYYY-MM-DD.
+const dateStampFormatter = new Intl.DateTimeFormat('en-CA', {
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+  timeZone: STORE_TIME_ZONE,
+});
+
 const clockFormatter = new Intl.DateTimeFormat('en-US', {
   hour: 'numeric',
   minute: 'numeric',
@@ -42,6 +50,11 @@ export function startOfStoreDay(reference: Date): Date {
     ((read('hour') * 60 + read('minute')) * 60 + read('second')) * 1000 +
     reference.getMilliseconds();
   return new Date(reference.getTime() - elapsedInMs);
+}
+
+/** The store's calendar date as YYYY-MM-DD, e.g. for file names that sort by date. */
+export function formatStoreDateStamp(reference: Date): string {
+  return dateStampFormatter.format(reference);
 }
 
 export function nowIso(): string {

@@ -61,6 +61,16 @@ test.describe('navegação mobile', () => {
     await expect(byTestId(page, 'data-table-cards')).toBeVisible();
     await expect(page.getByRole('table')).toHaveCount(0);
 
+    // Cards carry their own checkbox; the batch bar works the same as on wide screens.
+    await page
+      .getByRole('checkbox', { name: /^Selecionar / })
+      .nth(1)
+      .click();
+    const batchBar = byTestId(page, 'data-table-batch-bar');
+    await expect(batchBar).toContainText('1 selecionado');
+    await byTestId(page, 'data-table-clear-selection').click();
+    await expect(batchBar).toHaveCount(0);
+
     const priceChip = byTestId(page, 'data-table-mobile-sort-2');
     await priceChip.click();
     await expect(priceChip).toContainText('↑');

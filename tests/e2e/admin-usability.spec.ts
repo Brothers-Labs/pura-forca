@@ -41,7 +41,8 @@ test.describe('usabilidade do admin', () => {
     await login(page, 'admin@demo.puraforca.com.br');
     await gotoApp(page, '/admin/produtos');
 
-    const priceHeader = page.getByRole('columnheader').nth(2);
+    // The first header is the selection column.
+    const priceHeader = page.getByRole('columnheader').nth(3);
     await byTestId(page, 'data-table-sort-2').click();
     await expect(priceHeader).toHaveAttribute('aria-sort', 'ascending');
     expect(await priceOfRow(page, 0)).toBeLessThanOrEqual(await priceOfRow(page, 1));
@@ -69,7 +70,7 @@ test.describe('usabilidade do admin', () => {
     await page.reload();
     await page.waitForSelector('html[data-hydrated="true"]', { state: 'attached' });
     await expect(page.getByRole('row')).toHaveCount(count + 1);
-    await expect(page.getByRole('columnheader').nth(3)).toHaveAttribute('aria-sort', 'ascending');
+    await expect(page.getByRole('columnheader').nth(4)).toHaveAttribute('aria-sort', 'ascending');
 
     await byTestId(page, 'data-table-filter-all').click();
     await expect(page).not.toHaveURL(/filtro=/);
@@ -81,7 +82,7 @@ test.describe('usabilidade do admin', () => {
     await gotoApp(page, '/admin/produtos?busca=crealift&ordem=-preco');
     await expect(byTestId(page, 'data-table-search')).toHaveValue('crealift');
     await expect(byTestId(page, 'actions-prd_001')).toBeVisible();
-    await expect(page.getByRole('columnheader').nth(2)).toHaveAttribute('aria-sort', 'descending');
+    await expect(page.getByRole('columnheader').nth(3)).toHaveAttribute('aria-sort', 'descending');
 
     // Typing key by key keeps every character while the URL follows the field.
     await byTestId(page, 'data-table-search').clear();
@@ -309,6 +310,100 @@ test.describe('usabilidade do admin', () => {
     // The period is part of the link, so reloading keeps it.
     await page.reload();
     await expect(page.getByText('Comparado com ontem até este horário.')).toBeVisible();
+  });
+
+  test('ações em lote ativam e desativam os registros selecionados', async ({ page }) => {
+    await login(page, 'admin@demo.puraforca.com.br');
+    await gotoApp(page, '/admin/produtos?busca=creatina');
+    const inactiveFilter = byTestId(page, 'data-table-filter-inativos');
+    await expect(inactiveFilter).toContainText('(0)');
+
+    await byTestId(page, 'data-table-select-page').click();
+    const bar = byTestId(page, 'data-table-batch-bar');
+    const selectedLabel = (await bar.getByText(/selecionados?$/).textContent()) ?? '';
+    const selectedCount = Number.parseInt(selectedLabel, 10);
+    expect(selectedCount).toBeGreaterThan(1);
+
+    await byTestId(page, 'data-table-batch-desativar').click();
+    await expect(page.getByText(`${selectedCount} registros desativados.`)).toBeVisible();
+    await expect(bar).toHaveCount(0);
+    await expect(inactiveFilter).toContainText(`(${selectedCount})`);
+
+    await inactiveFilter.click();
+    await byTestId(page, 'data-table-select-page').click();
+    await byTestId(page, 'data-table-batch-ativar').click();
+    await expect(page.getByText(`${selectedCount} registros ativados.`)).toBeVisible();
+    await expect(inactiveFilter).toContainText('(0)');
+  });
+
+  test('exclusão em lote pede confirmação e respeita a seleção', async ({ page }) => {
+    await login(page, 'admin@demo.puraforca.com.br');
+    await gotoApp(page, '/admin/marcas');
+    const bar = byTestId(page, 'data-table-batch-bar');
+
+    await byTestId(page, 'data-table-select-page').click();
+    await expect(bar).toContainText('3 selecionados');
+    await byTestId(page, 'data-table-batch-excluir').click();
+    const confirm = page.getByRole('dialog', { name: 'Excluir 3 registros?' });
+    await confirm.getByRole('button', { name: 'Cancelar' }).click();
+    await expect(bar).toContainText('3 selecionados');
+    await byTestId(page, 'data-table-clear-selection').click();
+    await expect(bar).toHaveCount(0);
+
+    await page.getByRole('checkbox', { name: 'Selecionar True' }).click();
+    await expect(bar).toContainText('1 selecionado');
+    await byTestId(page, 'data-table-batch-excluir').click();
+    await page
+      .getByRole('dialog', { name: 'Excluir 1 registro?' })
+      .getByRole('button', { name: 'Excluir' })
+      .click();
+    await expect(page.getByText('1 registro excluído.')).toBeVisible();
+    await expect(page.getByRole('cell', { name: 'True', exact: true })).toHaveCount(0);
+    await expect(page.getByText('Essential Nutrition')).toBeVisible();
+  });
+
+  test('exporta a lista filtrada ou a seleção em CSV', async ({ page }) => {
+    await login(page, 'admin@demo.puraforca.com.br');
+    await gotoApp(page, '/admin/marcas');
+
+    // Reads the generated file in the page, as bytes, so the byte order mark can be checked.
+    const captureNextFile = () =>
+      page.evaluate(
+        () =>
+          new Promise<string>((resolve) => {
+            const createObjectURL = URL.createObjectURL.bind(URL);
+            URL.createObjectURL = (blob: Blob) => {
+              URL.createObjectURL = createObjectURL;
+              void blob
+                .arrayBuffer()
+                .then((bytes) =>
+                  resolve(new TextDecoder('utf-8', { ignoreBOM: true }).decode(bytes)),
+                );
+              return createObjectURL(blob);
+            };
+          }),
+      );
+    const readExport = async () => {
+      const content = captureNextFile();
+      const [download] = await Promise.all([
+        page.waitForEvent('download'),
+        byTestId(page, 'data-table-export').click(),
+      ]);
+      return { fileName: download.suggestedFilename(), lines: (await content).split('\r\n') };
+    };
+
+    const full = await readExport();
+    expect(full.fileName).toMatch(/^marcas-\d{4}-\d{2}-\d{2}\.csv$/);
+    // The byte order mark lets spreadsheets read the accents as UTF-8.
+    expect(full.lines[0]).toBe('﻿Nome;Slug;Destaque');
+    expect(full.lines).toHaveLength(4);
+    expect(full.lines).toContain('Nutra Gold;nutra-gold;Sim');
+    await expect(page.getByText('3 registros exportados.')).toBeVisible();
+
+    await page.getByRole('checkbox', { name: 'Selecionar Nutra Gold' }).click();
+    await expect(byTestId(page, 'data-table-export')).toContainText('Exportar selecionados (1)');
+    const selected = await readExport();
+    expect(selected.lines).toEqual(['﻿Nome;Slug;Destaque', 'Nutra Gold;nutra-gold;Sim']);
   });
 
   test('menu lembra os grupos abertos depois de recarregar', async ({ page }) => {
