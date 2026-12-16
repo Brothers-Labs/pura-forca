@@ -1,25 +1,4 @@
-import {
-  Award,
-  Boxes,
-  Coins,
-  Factory,
-  FolderTree,
-  Handshake,
-  Image,
-  LayoutDashboard,
-  LayoutTemplate,
-  LogOut,
-  MessageCircle,
-  MessageSquareText,
-  Package,
-  Percent,
-  Settings,
-  ShoppingBag,
-  Store,
-  Tag,
-  TicketPercent,
-  Users,
-} from 'lucide-react-native';
+import { LogOut } from 'lucide-react-native';
 import type { PropsWithChildren } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
@@ -30,59 +9,12 @@ import { BrandLogo } from '@/features/store/components/brand-logo';
 import { AppText } from '@/shared/components/app-text';
 import { Container } from '@/shared/components/container';
 import { Seo } from '@/shared/components/seo';
-import { SideNavigation, type SideNavigationGroup } from '@/shared/components/side-navigation';
+import { SideNavigation } from '@/shared/components/side-navigation';
 import { ToastHost } from '@/shared/components/toast';
 import { useBreakpoint } from '@/shared/hooks/use-breakpoint';
 import { colors, spacing } from '@/shared/theme';
 
-const adminGroups: readonly SideNavigationGroup[] = [
-  {
-    items: [{ href: '/admin', label: 'Dashboard', icon: LayoutDashboard }],
-  },
-  {
-    title: 'Catálogo',
-    items: [
-      { href: '/admin/produtos', label: 'Produtos', icon: Package },
-      { href: '/admin/estoque', label: 'Estoque', icon: Boxes },
-      { href: '/admin/categorias', label: 'Categorias', icon: FolderTree },
-      { href: '/admin/marcas', label: 'Marcas', icon: Tag },
-      { href: '/admin/fabricantes', label: 'Fabricantes', icon: Factory },
-    ],
-  },
-  {
-    title: 'Vendas',
-    items: [
-      { href: '/admin/pedidos', label: 'Pedidos', icon: ShoppingBag },
-      { href: '/admin/pedidos-whatsapp', label: 'Pedidos WhatsApp', icon: MessageSquareText },
-      { href: '/admin/clientes', label: 'Clientes', icon: Users },
-      { href: '/admin/cupons', label: 'Cupons', icon: TicketPercent },
-      { href: '/admin/promocoes', label: 'Promoções', icon: Percent },
-      { href: '/admin/whatsapp', label: 'WhatsApp', icon: MessageCircle },
-    ],
-  },
-  {
-    title: 'Parceiros',
-    items: [
-      { href: '/admin/parceiros', label: 'Parceiros', icon: Handshake },
-      { href: '/admin/comissoes', label: 'Comissões', icon: Coins },
-    ],
-  },
-  {
-    title: 'Conteúdo da loja',
-    items: [
-      { href: '/admin/banners', label: 'Banners', icon: Image },
-      { href: '/admin/home', label: 'Seções da Home', icon: LayoutTemplate },
-      { href: '/admin/beneficios', label: 'Benefícios', icon: Award },
-    ],
-  },
-  {
-    title: 'Sistema',
-    items: [
-      { href: '/admin/configuracoes', label: 'Configurações', icon: Settings },
-      { href: '/', label: 'Voltar à loja', icon: Store },
-    ],
-  },
-];
+import { adminNavigationGroups } from '../config/admin-navigation';
 
 function AdminNavigation() {
   const { user } = useSession();
@@ -91,7 +23,7 @@ function AdminNavigation() {
     <SideNavigation
       ariaLabel="Administração"
       header={{ title: user?.name ?? 'Administração', subtitle: user?.email }}
-      groups={adminGroups}
+      groups={adminNavigationGroups}
       actions={[
         {
           label: 'Sair',

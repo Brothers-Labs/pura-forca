@@ -7,6 +7,10 @@ tem versões publicadas; as entradas são agrupadas por entrega em `staging`.
 
 ### Adicionado
 
+- Menu do admin com grupos recolhíveis: Dashboard fixo no topo e Catálogo, Vendas, Parceiros,
+  Conteúdo da loja, Sistema e Minha conta (por último) abrindo e fechando pelo título. O grupo da
+  página atual já vem aberto. Administradores veem o mesmo menu em Minha conta. No celular, o
+  botão do menu mostra o grupo e a seção atual.
 - Pedidos do WhatsApp registrados na loja: ao abrir a conversa, o pedido ganha um número (`WA-1001`,
   `WA-1002`…) que vai no início da mensagem e aparece na tela. Preços e cupom são recalculados pela
   loja; reenviar o mesmo pedido não gera duplicado (chave de idempotência). O pedido não reserva
