@@ -7,6 +7,15 @@ tem versões publicadas; as entradas são agrupadas por entrega em `staging`.
 
 ### Adicionado
 
+- Listagens do admin com busca (sem diferenciar acentos e maiúsculas), ordenação pelo cabeçalho
+  das colunas (preço, estoque, datas e valores pelo número, não pelo texto) e paginação de 20 em
+  20. No celular, cada registro vira um cartão com as ações ao lado do título.
+- Campos de referência: setas e Enter escolhem pelo teclado; listas grandes mostram os 50
+  primeiros resultados e pedem para refinar a busca; “Cadastrar marca/categoria/fabricante…”
+  abre o cadastro sem sair do formulário e já vincula o registro criado.
+- Formulários do admin avisam “Alterações não salvas”, pedem confirmação antes de descartar e o
+  navegador pede confirmação ao fechar ou recarregar a aba com alterações pendentes.
+- O menu do admin e da conta lembra os grupos abertos e fechados entre sessões.
 - Ciclo de vida dos pedidos WhatsApp: só as mudanças de situação válidas aparecem no menu (um pedido
   convertido é final; perdido ou expirado pode voltar à negociação). Converter pede confirmação e
   baixa o estoque dos itens uma única vez; sem estoque, a conversão é recusada e o pedido continua
@@ -96,6 +105,7 @@ tem versões publicadas; as entradas são agrupadas por entrega em `staging`.
 
 ### Corrigido
 
+- Admin: mudar a situação de um pedido WhatsApp atualiza também o estoque, o dashboard e a loja.
 - Admin: a modalidade vigente do parceiro precisa estar entre as modalidades autorizadas; o
   formulário só oferece as autorizadas como vigente.
 - Listagens do admin ocupam toda a largura do card; as colunas se distribuem na proporção da
