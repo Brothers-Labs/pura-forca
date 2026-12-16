@@ -2,7 +2,7 @@ import { router, type Href } from 'expo-router';
 import { ShoppingBag } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 
-import { useCheckoutHref } from '@/features/checkout/hooks/use-checkout';
+import { useDependencies } from '@/core/providers/dependencies-context';
 import { Button } from '@/shared/components/button';
 import { ModalDialog } from '@/shared/components/modal-dialog';
 import { EmptyState } from '@/shared/components/state-views';
@@ -12,13 +12,14 @@ import { useCartSummary } from '../hooks/use-cart';
 import { useCartStore } from '../store/cart.store';
 import { CartItemRow } from './cart-item-row';
 import { CartSummary } from './cart-summary';
+import { WhatsAppOrderButton } from './whatsapp-order-button';
 
 /** Quick view opened after adding a product; full management lives on /carrinho. */
 export function CartDrawer() {
   const isOpen = useCartStore((state) => state.isDrawerOpen);
   const closeDrawer = useCartStore((state) => state.closeDrawer);
   const { items, totals, shipping } = useCartSummary();
-  const checkoutHref = useCheckoutHref();
+  const { capabilities } = useDependencies();
 
   const navigate = (path: Href) => {
     closeDrawer();
@@ -35,12 +36,16 @@ export function CartDrawer() {
         items.length > 0 ? (
           <View style={styles.footer}>
             <CartSummary totals={totals} hasShipping={shipping !== null} />
-            <Button
-              label="Finalizar compra"
-              fullWidth
-              onPress={() => navigate(checkoutHref)}
-              testID="drawer-checkout"
-            />
+            {capabilities.onlineCheckout ? (
+              <Button
+                label="Finalizar compra"
+                fullWidth
+                onPress={() => navigate('/checkout')}
+                testID="drawer-checkout"
+              />
+            ) : (
+              <WhatsAppOrderButton onNavigate={closeDrawer} testID="drawer-whatsapp-checkout" />
+            )}
             <Button
               label="Ver carrinho"
               variant="secondary"

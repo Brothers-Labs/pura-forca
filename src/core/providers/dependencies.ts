@@ -227,10 +227,13 @@ function createSupabaseStorefrontRepositories(
   };
 }
 
-function createStorefrontServicesFrom(repositories: StorefrontRepositories): StorefrontServices {
+function createStorefrontServicesFrom(
+  repositories: StorefrontRepositories,
+  capabilities: BackendCapabilities,
+): StorefrontServices {
   return {
-    home: createHomeService(repositories.home),
-    store: createStoreService(repositories.store),
+    home: createHomeService(repositories.home, capabilities),
+    store: createStoreService(repositories.store, capabilities),
     catalog: createCatalogService(repositories.catalog),
     products: createProductService(repositories.products),
   };
@@ -241,17 +244,20 @@ function createStorefrontServicesFrom(repositories: StorefrontRepositories): Sto
  * no session, no persisted storage and no simulated latency.
  */
 export function createStorefrontServices(env: AppEnvironment): StorefrontServices {
+  const capabilities = resolveBackendCapabilities(env.dataSource);
   if (env.dataSource === 'mock') {
     return createStorefrontServicesFrom(
       createMockStorefrontRepositories({
         database: new MockDatabase(createMemoryStorage()),
         runtime: createMockRuntime(0),
       }),
+      capabilities,
     );
   }
   if (env.dataSource === 'supabase') {
     return createStorefrontServicesFrom(
       createSupabaseStorefrontRepositories(createAnonymousSupabaseClient(env)),
+      capabilities,
     );
   }
   const http = createHttpClient({
@@ -259,7 +265,7 @@ export function createStorefrontServices(env: AppEnvironment): StorefrontService
     timeoutInMs: env.apiTimeoutInMs,
     getAccessToken: async () => null,
   });
-  return createStorefrontServicesFrom(createHttpStorefrontRepositories(http));
+  return createStorefrontServicesFrom(createHttpStorefrontRepositories(http), capabilities);
 }
 
 /**
@@ -273,6 +279,7 @@ export function createDependencies(env: AppEnvironment, storage: KeyValueStorage
     getAccessToken: async () => getAccessToken(),
   });
   const isMockMode = env.dataSource === 'mock';
+  const capabilities = resolveBackendCapabilities(env.dataSource);
   const mock = isMockMode
     ? { database: new MockDatabase(storage), runtime: createMockRuntime(env.mockLatencyInMs) }
     : null;
@@ -357,8 +364,8 @@ export function createDependencies(env: AppEnvironment, storage: KeyValueStorage
 
   return {
     isMockMode,
-    capabilities: resolveBackendCapabilities(env.dataSource),
-    ...createStorefrontServicesFrom(repositories),
+    capabilities,
+    ...createStorefrontServicesFrom(repositories, capabilities),
     coupons: createCouponService(repositories.coupons),
     stockAlerts: createStockAlertService(repositories.stockAlerts),
     shipping: createShippingService(
