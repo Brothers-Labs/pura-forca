@@ -79,10 +79,10 @@ test.describe('navegação mobile', () => {
     await login(page, 'admin@demo.puraforca.com.br');
     await gotoApp(page, '/admin');
 
-    const ticket = await page.getByText('Ticket médio', { exact: true }).boundingBox();
     const awaiting = await page.getByText('Aguardando pagamento', { exact: true }).boundingBox();
-    expect(ticket).not.toBeNull();
+    const whatsApp = await page.getByText('WhatsApp em aberto', { exact: true }).boundingBox();
     expect(awaiting).not.toBeNull();
-    expect(Math.abs((ticket?.y ?? 0) - (awaiting?.y ?? 0))).toBeLessThan(2);
+    expect(whatsApp).not.toBeNull();
+    expect(Math.abs((awaiting?.y ?? 0) - (whatsApp?.y ?? 0))).toBeLessThan(2);
   });
 });
