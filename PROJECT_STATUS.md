@@ -24,7 +24,7 @@ Screen → Hook → Service → Repository (interface) → Mock, HTTP ou Supabas
 | ------------------------------------------------- | -------------------------------------------------- |
 | Plataforma completa em Mock Mode                  | Concluída                                          |
 | Baseline do banco e auditoria de RLS              | Concluída (somente leitura)                        |
-| Vitrine no Supabase (catálogo, produto, Home)     | Implementada; bloqueada por migration e dados      |
+| Vitrine no Supabase (catálogo, produto, Home)     | Em produção no Supabase (16/12/2026)               |
 | Supabase Auth e conta do cliente                  | Implementada; aguardando homologação               |
 | Quality gate e auditoria                          | Concluída                                          |
 | Pedidos, carrinho, cupons e checkout transacional | Não iniciada (Edge Functions)                      |
@@ -32,13 +32,15 @@ Screen → Hook → Service → Repository (interface) → Mock, HTTP ou Supabas
 | Asaas (sandbox), frete, Storage pelo painel       | Não iniciada                                       |
 | Demonstração na Vercel                            | Integração Git ativa; aguarda merge em `main`      |
 | SEO técnico (pré-renderização, sitemap, robots)   | Concluída (`feat/seo-foundation`); ver SEO.md      |
-| Compra pelo WhatsApp (carrinho, admin, banco)     | Implementada (`feat/whatsapp-order`); migration pendente |
+| Compra pelo WhatsApp (carrinho, admin, banco)     | Em produção no Supabase; testada ponta a ponta     |
+| Clientes, dashboard e Meus pedidos no Supabase    | Em produção no Supabase (16/12/2026)               |
 | Menu lateral das áreas logadas                    | Concluída (`feat/account-sidebar`)                 |
 
 ## Funcionalidades
 
 - **Reais (Supabase)**: leitura de catálogo, Home e configurações; login, cadastro, recuperação e troca
-  de senha; perfil e endereços. Leitura dos números de WhatsApp pronta, dependente da migration.
+  de senha; perfil e endereços; compra pelo WhatsApp; cadastro de clientes pelos pedidos, Clientes e
+  Dashboard no admin e pedidos WhatsApp em "Meus pedidos".
 - **Mockadas**: todo o fluxo em Mock Mode, incluindo carrinho, cupons, frete, checkout, pagamentos,
   pedidos, parceiros e admin.
 - **Somente contrato REST**: pedidos, carrinho, cupons, checkout, pagamentos, parceiros e admin no
@@ -70,19 +72,29 @@ Pendente de validação pela Pura Força:
 
 ## Bloqueios (dependem de autorização ou decisão)
 
-1. Aplicar `supabase/migrations/20261126010000_storefront_public_access.sql` (sem ela a listagem de
-   produtos falha para visitantes). Antes, `migration repair` do baseline.
-2. Aplicar o seed estrutural `supabase/seeds/store_settings_structure.sql`.
-3. Cadastrar o catálogo no banco (ainda sem categorias, marcas e produtos). O catálogo real já existe no
-   Mock Mode; ver "Catálogo" abaixo.
-4. Configurar Site URL, Redirect URLs e template de recuperação no Supabase Auth.
-5. Decidir pedido de visitante: o banco exige `orders.customer_id`.
-6. Credenciais Asaas sandbox e de frete para as próximas etapas.
-7. Aplicar `supabase/migrations/20261130000000_whatsapp_order_channels.sql` e o seed
-   `supabase/seeds/whatsapp_order.sql` (compra pelo WhatsApp). Sem eles o painel não aparece no
-   modo `supabase`; a edição dos números pelo admin depende do backend REST (`/admin/whatsapp-channels`).
-8. Merge de `staging` em `main` e variáveis de ambiente na Vercel (ver
-   [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)); até lá `pura-forca.vercel.app` responde 404.
+Também com autorização, em 16/12/2026: migration `20261217000000_customer_contacts.sql`
+(contatos dos pedidos WhatsApp, leitura dos próprios pedidos e listagem de contas para o admin),
+com backup anterior em `Brothers-Labs/pura-forca/backups/supabase-20261217/` e verificação no banco
+real numa transação desfeita (nenhum resíduo; a sequência dos pedidos não andou).
+
+Aplicado no projeto de produção em 16/12/2026, com autorização: `migration repair` do baseline, as
+migrations `20261126010000`, `20261130000000` e `20261216000000`, os seeds `store_settings_structure`,
+`whatsapp_order` e `catalog` (41 produtos, estoque fictício), e Site URL
+(`https://pura-forca.vercel.app`) e Redirect URLs do Auth. Backup anterior em
+`Brothers-Labs/pura-forca/backups/supabase-20261216/`.
+
+1. **Estoque real**: o catálogo entrou com o estoque fictício do Mock Mode (30; 20 em Nutra Gold e
+   True). Corrigir antes de vender; hoje só por SQL.
+2. **Template de recuperação de senha**: o plano Free não permite editar templates sem SMTP próprio.
+   Com o plano Pro ou um SMTP (Resend), aplicar `supabase/templates/recovery.html`; até lá a
+   recuperação de senha pelo app não funciona (o e-mail padrão não leva o *token hash*).
+3. **Plano Pro do Supabase**: no Free o projeto pausa após 1 semana sem uso e não tem backup diário.
+4. **Textos comerciais**: `maximum_installments = 12` exibe parcelamento no cartão e a barra de
+   benefícios anuncia "Até 12x no Cartão", mas o lançamento vende só pelo WhatsApp.
+5. Merge de `staging` em `main` e variáveis de ambiente na Vercel (ver
+   [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)).
+6. Decidir pedido de visitante no checkout online: o banco exige `orders.customer_id`.
+7. Credenciais Asaas sandbox e de frete para as próximas etapas.
 
 ## Débitos técnicos
 
@@ -103,6 +115,22 @@ Pendente de validação pela Pura Força:
 
 ## Quality gates da última entrega
 
+`feat/customer-contacts-dashboard` (16/12/2026): lint, typecheck, 280 testes
+unitários/integração, build web sem cache, geração de SEO e 281 testes E2E (4 viewports, nenhum
+pulado) aprovados localmente; a migration `20261217000000` passou no Supabase local
+(`supabase db reset`, `supabase/tests/whatsapp_orders.sql` com contatos, isolamento e listagem de
+contas, e o backfill numa transação desfeita), e o app em modo Supabase apontado para a stack local
+passou em 25 de 26 checagens (a que falhou procurava links num grupo do menu recolhido; a captura
+confirma o menu). Nada foi aplicado ao projeto remoto.
+`feat/supabase-whatsapp-launch` (16/12/2026): lint, typecheck, 267 testes
+unitários/integração, build web sem cache, geração de SEO e 280 testes E2E (4 viewports,
+nenhum pulado) aprovados localmente; migrations e seeds validados num Postgres local
+(`supabase db reset` e `supabase/tests/whatsapp_orders.sql`) antes da produção; no banco de
+produção, 24 checagens do fluxo WhatsApp e 9 checagens pelo app apontado para ele.
+`feat/whatsapp-launch-readiness` (16/12/2026): lint, typecheck, 262 testes
+unitários/integração, build web sem cache, geração de SEO e 280 testes E2E (4 viewports,
+nenhum pulado) aprovados localmente; build com as capacidades do Supabase verificado no navegador
+(20 checagens de carrinho, produto, checkout, rodapé, menus e admin).
 `feat/admin-batch-actions-csv` (16/12/2026): lint, typecheck, 256 testes
 unitários/integração, build web sem cache, geração de SEO e 280 testes E2E (4 viewports, nenhum
 pulado) aprovados localmente.
@@ -161,8 +189,20 @@ A migration `20261216000000_whatsapp_orders.sql` passou em `supabase/tests/whats
 - `feat/admin-batch-actions-csv`: ações em lote (ativar, desativar/suspender, excluir) nos
   cadastros e exportação CSV em todas as listagens do admin. O lote chama o salvamento registro a
   registro; com volume real, um endpoint de lote no backend evita várias requisições.
-- Pendente com autorização: aplicar as migrations `20261130000000_whatsapp_order_channels.sql` e
-  `20261216000000_whatsapp_orders.sql` em homologação/produção.
+- `feat/whatsapp-launch-readiness`: primeira entrega só com compra pelo WhatsApp. Capacidades por
+  fonte de dados (`src/core/config/backend-capabilities.ts`): no modo Supabase, checkout online,
+  cupons, frete, CEP, aviso de estoque, pedidos do cliente, parceiros e as páginas do admin além
+  de Pedidos WhatsApp ficam ocultos ou indisponíveis. Ao publicar um domínio no Supabase, ligar a
+  capacidade correspondente nesse arquivo.
+- `feat/supabase-whatsapp-launch`: vitrine e compra pelo WhatsApp em produção no Supabase.
+  Catálogo importado por `scripts/generate-catalog-seed.mjs` (gera `supabase/seeds/catalog.sql`,
+  idempotente); seeds listados em `supabase/config.jsonc`. Teste ponta a ponta no banco real
+  (24 checagens) e pelo app apontado para ele (9 checagens), com os dados de teste removidos. Os
+  testes consumiram os números WA-1001 a WA-1005: o primeiro pedido real será o WA-1006.
+- `feat/customer-contacts-dashboard`: cadastro de clientes pelos pedidos WhatsApp
+  (`customer_contacts`, CPF como chave, por gatilho), Clientes no admin juntando contas e contatos,
+  Dashboard servido pelo Supabase com ticket médio do WhatsApp e "Meus pedidos" com os pedidos
+  WhatsApp feitos com login. Migration `20261217000000` aplicada em produção em 16/12/2026.
 
 ## Próxima tarefa recomendada
 

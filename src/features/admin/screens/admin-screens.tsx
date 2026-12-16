@@ -13,6 +13,8 @@ import {
   isWhatsAppOrderOpen,
   WHATSAPP_ORDER_EXPIRATION_IN_DAYS,
 } from '@/features/checkout/utils/whatsapp-order-lifecycle';
+import type { UserRole } from '@/features/customers/models/customer.schema';
+import type { CustomerDirectoryEntry } from '@/features/customers/utils/customer-directory';
 import type { HomeSection } from '@/features/home/models/home.schema';
 import { OrderStatusBadge, orderStatusLabels } from '@/features/orders/components/order-status';
 import { orderStatusSchema, type Order, type OrderStatus } from '@/features/orders/models/order.schema';
@@ -116,31 +118,44 @@ function PeriodPerformance() {
       {report.error ? <ErrorState error={report.error} onRetry={() => void report.refetch()} /> : null}
       {comparison ? (
         <View style={styles.metrics} testID="dashboard-period">
-          <PeriodMetricsList current={comparison.current} previous={comparison.previous} />
+          <PeriodMetricsList
+            current={comparison.current}
+            previous={comparison.previous}
+            hasOnlineOrders={report.hasOnlineOrders}
+          />
         </View>
       ) : null}
     </Surface>
   );
 }
 
-function PeriodMetricsList({ current, previous }: PeriodComparison) {
+function formatOptionalCurrency(valueInCents: number | null): string {
+  return valueInCents === null ? '—' : formatCurrency(valueInCents);
+}
+
+/** Online sales appear only when the data source has online checkout; WhatsApp ones always. */
+function PeriodMetricsList({ current, previous, hasOnlineOrders }: PeriodComparison & { hasOnlineOrders: boolean }) {
   return (
     <>
-      <Metric
-        label="Receita confirmada"
-        value={formatCurrency(current.revenueInCents)}
-        trend={describeTrend(current.revenueInCents, previous.revenueInCents, 'percent')}
-      />
-      <Metric
-        label="Pedidos"
-        value={String(current.ordersCount)}
-        trend={describeTrend(current.ordersCount, previous.ordersCount, 'percent')}
-      />
-      <Metric
-        label="Ticket médio"
-        value={current.averageTicketInCents === null ? '—' : formatCurrency(current.averageTicketInCents)}
-        trend={describeTrend(current.averageTicketInCents, previous.averageTicketInCents, 'percent')}
-      />
+      {hasOnlineOrders ? (
+        <>
+          <Metric
+            label="Receita confirmada"
+            value={formatCurrency(current.revenueInCents)}
+            trend={describeTrend(current.revenueInCents, previous.revenueInCents, 'percent')}
+          />
+          <Metric
+            label="Pedidos"
+            value={String(current.ordersCount)}
+            trend={describeTrend(current.ordersCount, previous.ordersCount, 'percent')}
+          />
+          <Metric
+            label="Ticket médio"
+            value={formatOptionalCurrency(current.averageTicketInCents)}
+            trend={describeTrend(current.averageTicketInCents, previous.averageTicketInCents, 'percent')}
+          />
+        </>
+      ) : null}
       <Metric
         label="Pedidos WhatsApp"
         value={String(current.whatsApp.ordersCount)}
@@ -164,6 +179,15 @@ function PeriodMetricsList({ current, previous }: PeriodComparison) {
           'percent',
         )}
       />
+      <Metric
+        label="Ticket médio WhatsApp"
+        value={formatOptionalCurrency(current.whatsApp.averageTicketInCents)}
+        trend={describeTrend(
+          current.whatsApp.averageTicketInCents,
+          previous.whatsApp.averageTicketInCents,
+          'percent',
+        )}
+      />
     </>
   );
 }
@@ -183,12 +207,16 @@ export function AdminDashboardScreen() {
       {data ? (
         <Surface title="Situação atual">
           <View style={styles.metrics} testID="dashboard-current">
-            <Metric label="Aguardando pagamento" value={String(data.awaitingPaymentCount)} />
+            {data.awaitingPaymentCount === null ? null : (
+              <Metric label="Aguardando pagamento" value={String(data.awaitingPaymentCount)} />
+            )}
             <Metric label="WhatsApp em aberto" value={String(data.whatsApp.openCount)} />
             <Metric label="Estoque baixo ou esgotado" value={String(data.lowStockCount)} />
             <Metric label="Produtos ativos" value={String(data.activeProductsCount)} />
             <Metric label="Clientes" value={String(data.customersCount)} />
-            <Metric label="Comissões a liberar" value={formatCurrency(data.pendingCommissionsInCents)} />
+            {data.pendingCommissionsInCents === null ? null : (
+              <Metric label="Comissões a liberar" value={formatCurrency(data.pendingCommissionsInCents)} />
+            )}
           </View>
         </Surface>
       ) : null}
@@ -449,10 +477,30 @@ export function AdminWhatsAppOrdersScreen() {
   );
 }
 
+const userRoleLabels: Readonly<Record<UserRole, string>> = {
+  customer: 'Cliente',
+  partner: 'Parceiro',
+  admin: 'Administrador',
+};
+
+const customerQuickFilters: readonly QuickFilter<CustomerDirectoryEntry>[] = [
+  { key: 'com-pedido-whatsapp', label: 'Com pedido WhatsApp', matches: (customer) => customer.whatsAppOrdersCount > 0 },
+  { key: 'somente-whatsapp', label: 'Sem conta no site', matches: (customer) => customer.accountId === null },
+  { key: 'com-conta', label: 'Com conta no site', matches: (customer) => customer.accountId !== null },
+];
+
+/**
+ * Storefront accounts and the people registered by their WhatsApp orders, merged when the
+ * contact belongs to the account.
+ */
 export function AdminCustomersScreen() {
   const customers = useAdminCustomers();
   return (
     <AdminShell title="Clientes">
+      <AppText variant="small" color="textSecondary">
+        Quem compra pelo WhatsApp é cadastrado automaticamente com os dados do pedido (nome, e-mail, telefone e CPF),
+        mesmo sem conta no site.
+      </AppText>
       {customers.isPending ? <LoadingIndicator /> : null}
       {customers.isError ? <ErrorState error={customers.error} onRetry={() => void customers.refetch()} /> : null}
       {customers.data ? (
@@ -460,11 +508,26 @@ export function AdminCustomersScreen() {
           rows={customers.data}
           getKey={(customer) => customer.id}
           exportFileName="clientes"
+          quickFilters={customerQuickFilters}
           columns={[
             { label: 'Nome', width: 220, render: (customer) => customer.name },
             { label: 'E-mail', width: 260, render: (customer) => customer.email },
+            { label: 'Telefone', render: (customer) => (customer.phone ? formatPhone(customer.phone) : '—') },
             { label: 'CPF', render: (customer) => (customer.cpf ? maskCpf(customer.cpf) : '—') },
-            { label: 'Perfil', render: (customer) => customer.role },
+            {
+              label: 'Conta',
+              render: (customer) => (customer.role ? userRoleLabels[customer.role] : 'Sem conta'),
+            },
+            {
+              label: 'Pedidos WhatsApp',
+              render: (customer) => String(customer.whatsAppOrdersCount),
+              sortValue: (customer) => customer.whatsAppOrdersCount,
+            },
+            {
+              label: 'Último pedido',
+              render: (customer) => (customer.lastWhatsAppOrderAt ? formatDate(customer.lastWhatsAppOrderAt) : '—'),
+              sortValue: (customer) => customer.lastWhatsAppOrderAt ?? '',
+            },
             { label: 'Desde', render: (customer) => formatDate(customer.createdAt), sortValue: (customer) => customer.createdAt },
           ]}
         />

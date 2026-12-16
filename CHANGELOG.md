@@ -7,6 +7,35 @@ tem versões publicadas; as entradas são agrupadas por entrega em `staging`.
 
 ### Adicionado
 
+- Cadastro de clientes a partir dos pedidos WhatsApp: cada pedido registra ou atualiza o contato de
+  quem comprou (nome, e-mail, telefone e CPF, com o CPF como chave), contando os pedidos e a data do
+  último. O pedido feito com login liga o contato à conta. No banco, um gatilho na inclusão do pedido
+  faz o registro na mesma transação de `create_whatsapp_order`
+  (`supabase/migrations/20261217000000_customer_contacts.sql`).
+- Clientes no admin reúne contas e contatos do WhatsApp numa só lista (o contato entra na conta
+  ligada a ele ou com o mesmo e-mail), com telefone, CPF mascarado, tipo de conta, pedidos WhatsApp
+  e último pedido, e filtros “Com pedido WhatsApp”, “Sem conta no site” e “Com conta no site”.
+- Dashboard do admin com dados do Supabase: pedidos WhatsApp, em aberto, conversão, receita e o novo
+  ticket médio do WhatsApp (total estimado por pedido convertido), além de produtos ativos, estoque
+  baixo e clientes. Sem checkout online ou programa de parceiros, as métricas deles não aparecem.
+- “Meus pedidos” mostra ao cliente os pedidos WhatsApp feitos com login, com itens, cupom, total
+  estimado e a situação em linguagem do cliente (aguardando atendimento, em atendimento,
+  confirmado, não concluído, encerrado). Pedidos de visitante não aparecem, nem com o mesmo e-mail.
+- No modo Supabase, o admin passa a abrir no Dashboard e ganha Clientes; “Meus pedidos” volta ao
+  menu da conta e ao rodapé.
+
+- Vitrine e compra pelo WhatsApp no Supabase de produção: migrations da vitrine pública, dos números
+  e dos pedidos WhatsApp aplicadas; configurações, canal de vendas e catálogo (41 produtos, 3 marcas,
+  8 categorias, fotos e estoque) carregados por seeds; Site URL e Redirect URLs do Auth configurados.
+  O catálogo vem de `scripts/generate-catalog-seed.mjs`, que gera um seed idempotente a partir dos
+  dados do app.
+- Lançamento com compra só pelo WhatsApp: o app sabe o que cada fonte de dados atende e, no modo
+  Supabase, esconde o que ainda não tem backend em vez de chamar uma API REST inexistente.
+  Carrinho sem “Finalizar compra”, frete e cupom; “Comprar agora” e o carrinho rápido levam ao
+  pedido pelo WhatsApp; `/checkout` redireciona para ele; produto esgotado sem “Avise-me” e sem
+  cálculo de frete; CEP sem preenchimento automático. Meus pedidos, rastreio e programa de
+  parceiros mostram “Página indisponível” e saem dos menus e do rodapé. No admin ficam só os
+  Pedidos WhatsApp, e as demais páginas levam a eles. Mock e API REST continuam com tudo.
 - Ações em lote nos cadastros do admin: caixas de seleção por linha (e por cartão no celular),
   “Selecionar todos desta página” e “Selecionar todos os N” da lista filtrada; Ativar, Desativar
   (Suspender nos parceiros) e Excluir com confirmação. Os registros são gravados um a um e uma
@@ -138,6 +167,8 @@ tem versões publicadas; as entradas são agrupadas por entrega em `staging`.
   testes passam a usar o catálogo Essential Nutrition. Cupom `DUX5` substituído por `ESSENTIAL5`.
 
 ### Corrigido
+
+- O rodapé não mostra mais o título “Formas de pagamento” sem nenhuma forma cadastrada.
 
 - Menu lateral: cada clique recarregava a página inteira desde a proteção de alterações não
   salvas; a navegação volta a acontecer dentro do app, sem novo carregamento.

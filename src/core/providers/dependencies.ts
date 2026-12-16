@@ -1,4 +1,8 @@
 import { createHttpClient, type HttpClient } from '@/core/api/http-client';
+import {
+  resolveBackendCapabilities,
+  type BackendCapabilities,
+} from '@/core/config/backend-capabilities';
 import type { AppEnvironment } from '@/core/config/env';
 import type { KeyValueStorage } from '@/core/storage/key-value-storage.types';
 import { createMemoryStorage } from '@/core/storage/memory-storage';
@@ -149,6 +153,8 @@ export interface StorefrontServices {
 
 export interface Dependencies extends StorefrontServices {
   readonly isMockMode: boolean;
+  /** Features the data source serves; screens hide the rest instead of failing. */
+  readonly capabilities: BackendCapabilities;
   readonly coupons: CouponService;
   readonly stockAlerts: StockAlertService;
   readonly shipping: ShippingService;
@@ -288,8 +294,9 @@ export function createDependencies(env: AppEnvironment, storage: KeyValueStorage
   });
 
   /**
-   * Supabase serves the domains already migrated (storefront, auth, account and WhatsApp orders). The remaining
-   * domains stay on the REST API contract explicitly — never on mock data.
+   * Supabase serves the domains already migrated (storefront, auth, account, WhatsApp orders,
+   * customers and the dashboard). The remaining domains stay on the REST API contract
+   * explicitly — never on mock data.
    */
   const supabaseRepositories = (): RepositorySet => {
     const client = createSupabaseClient(env);
@@ -306,7 +313,7 @@ export function createDependencies(env: AppEnvironment, storage: KeyValueStorage
       ...createSupabaseStorefrontRepositories(client),
       auth,
       customers: new SupabaseCustomerRepository(client, accounts),
-      whatsAppOrders: new SupabaseWhatsAppOrderRepository(client),
+      whatsAppOrders: new SupabaseWhatsAppOrderRepository(client, accounts),
       admin: new SupabaseAdminRepository(http, client),
     };
   };
@@ -350,6 +357,7 @@ export function createDependencies(env: AppEnvironment, storage: KeyValueStorage
 
   return {
     isMockMode,
+    capabilities: resolveBackendCapabilities(env.dataSource),
     ...createStorefrontServicesFrom(repositories),
     coupons: createCouponService(repositories.coupons),
     stockAlerts: createStockAlertService(repositories.stockAlerts),

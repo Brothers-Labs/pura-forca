@@ -19,6 +19,7 @@ import {
   formatShippingPrice,
 } from '@/features/shipping/components/shipping-options-list';
 import { StoreScreen } from '@/features/store/components/store-screen';
+import { withBackendCapability } from '@/features/store/components/with-backend-capability';
 import { useStoreSettings } from '@/features/store/hooks/use-store';
 import { AppText } from '@/shared/components/app-text';
 import { Button } from '@/shared/components/button';
@@ -76,7 +77,7 @@ function ReviewBlock({
   );
 }
 
-export function CheckoutScreen() {
+function OnlineCheckoutScreen() {
   const { isDesktop } = useBreakpoint();
   const { isMockMode, cardTokenizer } = useDependencies();
   const { user } = useSession();
@@ -293,6 +294,11 @@ export function CheckoutScreen() {
     </StoreScreen>
   );
 }
+
+/** Without an online checkout, purchases go through WhatsApp. */
+export const CheckoutScreen = withBackendCapability('onlineCheckout', OnlineCheckoutScreen, {
+  fallbackHref: '/checkout/whatsapp',
+});
 
 const styles = StyleSheet.create({
   layout: { gap: spacing.xl },

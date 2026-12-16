@@ -72,11 +72,13 @@ describe('WhatsApp order lifecycle', () => {
       convertedCount: 2,
       conversionRatePercentage: 50,
       convertedRevenueInCents: 20000,
+      averageTicketInCents: 10000,
     });
   });
 
   it('has no conversion rate while every order is still open', () => {
     expect(summarizeWhatsAppOrders([order('in_negotiation')]).conversionRatePercentage).toBeNull();
     expect(summarizeWhatsAppOrders([]).conversionRatePercentage).toBeNull();
+    expect(summarizeWhatsAppOrders([order('in_negotiation')]).averageTicketInCents).toBeNull();
   });
 });

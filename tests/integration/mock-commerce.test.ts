@@ -248,7 +248,63 @@ describe('mock commerce flows', () => {
       convertedCount: 1,
       conversionRatePercentage: 50,
       convertedRevenueInCents: converted.totals.estimatedTotalInCents,
+      averageTicketInCents: converted.totals.estimatedTotalInCents,
     });
+
+    // Both orders share the CPF: one contact with two orders, listed as a customer without account.
+    const directory = await dependencies.admin.listCustomerDirectory();
+    expect(directory.find((entry) => entry.email === 'cliente.teste@example.com')).toMatchObject({
+      accountId: null,
+      role: null,
+      cpf: '52998224725',
+      phone: '11999990000',
+      whatsAppOrdersCount: 2,
+    });
+  });
+
+  it('lists to a customer only the WhatsApp orders placed while signed in', async () => {
+    const creatine = await dependencies.products.getBySlug('crealift-creatina-creapure-300g');
+    const request = {
+      customer: {
+        name: 'Cliente Demonstração',
+        email: 'cliente@demo.puraforca.com.br',
+        phone: '(11) 99999-0000',
+        cpf: '529.982.247-25',
+      },
+      channelId: 'whatsapp_sales_main',
+      items: [{ productId: creatine.id, variantId: null, quantity: 1 }],
+      couponCode: null,
+    };
+    // A visitor order with the account e-mail proves nothing about who placed it.
+    const visitorOrder = await dependencies.whatsAppOrders.create({
+      ...request,
+      idempotencyKey: 'whatsapp-mine-visitor',
+    });
+    await expect(dependencies.whatsAppOrders.listMine()).rejects.toMatchObject({
+      code: 'UNAUTHORIZED',
+    });
+
+    await dependencies.auth.login({
+      email: 'cliente@demo.puraforca.com.br',
+      password: DEMO_PASSWORD,
+    });
+    const ownOrder = await dependencies.whatsAppOrders.create({
+      ...request,
+      idempotencyKey: 'whatsapp-mine-signed-in',
+    });
+    const mine = await dependencies.whatsAppOrders.listMine();
+    expect(mine.map((order) => order.id)).toEqual([ownOrder.id]);
+    expect(mine.map((order) => order.id)).not.toContain(visitorOrder.id);
+
+    // The contact is linked to the account, which the admin sees as one customer.
+    await dependencies.auth.login({
+      email: 'admin@demo.puraforca.com.br',
+      password: DEMO_PASSWORD,
+    });
+    const directory = await dependencies.admin.listCustomerDirectory();
+    const account = directory.find((entry) => entry.email === 'cliente@demo.puraforca.com.br');
+    expect(account).toMatchObject({ role: 'customer', whatsAppOrdersCount: 2 });
+    expect(directory.filter((entry) => entry.cpf === '52998224725')).toHaveLength(1);
   });
 
   it('refuses to convert a WhatsApp order without stock and leaves it open', async () => {

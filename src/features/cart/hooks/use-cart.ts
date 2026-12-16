@@ -22,7 +22,7 @@ function buildItemsSignature(
 
 /** The coupon is validated for the channel the purchase goes through (site or WhatsApp). */
 export function useCouponValidation(channel: SalesChannel) {
-  const { coupons } = useDependencies();
+  const { coupons, capabilities } = useDependencies();
   const { items, couponCode } = useCartStore(
     useShallow((state) => ({ items: state.items, couponCode: state.couponCode })),
   );
@@ -31,7 +31,7 @@ export function useCouponValidation(channel: SalesChannel) {
   return useQuery({
     queryKey: queryKeys.coupon(couponCode ?? '', signature, channel),
     queryFn: () => coupons.validate(couponCode ?? '', items, channel),
-    enabled: Boolean(couponCode) && items.length > 0,
+    enabled: capabilities.coupons && Boolean(couponCode) && items.length > 0,
     staleTime: 0,
   });
 }

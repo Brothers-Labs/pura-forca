@@ -53,6 +53,8 @@ export interface WhatsAppOrdersSummary {
   /** Converted share of the orders already closed (converted, lost or expired); null with none. */
   readonly conversionRatePercentage: number | null;
   readonly convertedRevenueInCents: number;
+  /** Estimated total per converted order; null with none converted. */
+  readonly averageTicketInCents: number | null;
 }
 
 export function summarizeWhatsAppOrders(
@@ -61,15 +63,18 @@ export function summarizeWhatsAppOrders(
   const converted = orders.filter((order) => order.status === 'converted');
   const openCount = orders.filter((order) => isWhatsAppOrderOpen(order.status)).length;
   const closedCount = orders.length - openCount;
+  const convertedRevenueInCents = converted.reduce(
+    (total, order) => total + order.totals.estimatedTotalInCents,
+    0,
+  );
   return {
     ordersCount: orders.length,
     openCount,
     convertedCount: converted.length,
     conversionRatePercentage:
       closedCount > 0 ? Math.round((converted.length / closedCount) * 100) : null,
-    convertedRevenueInCents: converted.reduce(
-      (total, order) => total + order.totals.estimatedTotalInCents,
-      0,
-    ),
+    convertedRevenueInCents,
+    averageTicketInCents:
+      converted.length > 0 ? Math.round(convertedRevenueInCents / converted.length) : null,
   };
 }

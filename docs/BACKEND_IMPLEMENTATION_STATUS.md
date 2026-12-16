@@ -1,6 +1,6 @@
 # Status de implementação
 
-Atualizado em 26/11/2026. Mostra o que é real, o que é mockado e o que falta, por módulo e por fonte
+Atualizado em 16/12/2026. Mostra o que é real, o que é mockado e o que falta, por módulo e por fonte
 de dados (`EXPO_PUBLIC_DATA_SOURCE`).
 
 ## Legenda
@@ -15,7 +15,7 @@ de dados (`EXPO_PUBLIC_DATA_SOURCE`).
 
 | Módulo | Mock Mode | Modo Supabase | Conclusão estimada* |
 | --- | --- | --- | --- |
-| Vitrine (Home, catálogo, busca, produto) | Completo | Aguardando homologação; bloqueado por migration (SEC-01) e catálogo vazio | 75% |
+| Vitrine (Home, catálogo, busca, produto) | Completo | Real e testado: migration aplicada e catálogo importado (41 produtos, estoque fictício a corrigir) | 90% |
 | Conteúdo e configurações | Completo | Real e testado (leitura) | 85% |
 | Autenticação (login, cadastro, recuperação, troca de senha) | Completo | Aguardando homologação; requer configuração do painel do Auth | 80% |
 | Perfil e endereços | Completo | Aguardando homologação; CPF não persiste | 75% |
@@ -26,7 +26,7 @@ de dados (`EXPO_PUBLIC_DATA_SOURCE`).
 | Pagamentos (Asaas) | Simulado | Contrato REST; bloqueado por credenciais sandbox | 15% |
 | Portal de parceiros | Completo | Contrato REST | 30% |
 | Painel administrativo | Completo | Contrato REST; sem upload no Storage | 30% |
-| Compra pelo WhatsApp | Completo | Registro, listagem e ciclo de vida dos pedidos implementados no banco (`create_whatsapp_order`, `update_whatsapp_order_status`, `expire_stale_whatsapp_orders`) e no app (`SupabaseWhatsAppOrderRepository`, `SupabaseAdminRepository`); migrations `whatsapp_channels` e `whatsapp_orders` propostas e testadas em Postgres local, não aplicadas; edição dos números e dashboard via contrato REST | 70% |
+| Compra pelo WhatsApp | Completo | Registro, listagem e ciclo de vida dos pedidos implementados no banco (`create_whatsapp_order`, `update_whatsapp_order_status`, `expire_stale_whatsapp_orders`) e no app (`SupabaseWhatsAppOrderRepository`, `SupabaseAdminRepository`); migrations e seeds aplicados em produção em 16/12/2026 e testados ponta a ponta no banco real; cadastro de clientes pelos pedidos, Clientes e Dashboard no admin e "Meus pedidos" na migration `20261217000000`, aplicada em produção em 16/12/2026; edição dos números via contrato REST (oculta no modo Supabase) | 90% |
 | Banco (schema, RLS, baseline) | n/a | Baseline versionado e auditado | 90% |
 | Deploy web (Vercel) | `vercel.json` pronto; integração Git ativa | Aguarda merge em `main` | 70% |
 
@@ -53,10 +53,14 @@ como destino final. O Mock Mode está completo e testado ponta a ponta.
 | --- | --- | --- |
 | Mock | `src/infrastructure/repositories/mock/*` (16 arquivos) | Todos |
 | HTTP (REST) | `src/infrastructure/repositories/http/*` (4 arquivos) | Todos |
-| Supabase | `supabase-catalog`, `supabase-content`, `supabase-account` | Home, loja, catálogo, produtos, autenticação, clientes |
+| Supabase | `supabase-catalog`, `supabase-content`, `supabase-account`, `supabase-whatsapp-order` | Home, loja, catálogo, produtos, autenticação, clientes, pedidos WhatsApp, dashboard e clientes do admin |
 
 No modo `supabase`, os demais domínios usam os repositórios HTTP (`src/core/providers/dependencies.ts`).
 Sem `EXPO_PUBLIC_API_URL` válido eles falham com erro explícito: **não há fallback silencioso para mock**.
+Para que o visitante não chegue a essas falhas, `src/core/config/backend-capabilities.ts` declara o que
+o modo `supabase` atende (vitrine, conta, pedidos WhatsApp e clientes): checkout online, cupons, frete,
+CEP, aviso de estoque, detalhe e rastreio de pedidos online, parceiros e as páginas do admin além de
+Dashboard, Pedidos WhatsApp e Clientes ficam ocultos ou indisponíveis. Ao publicar um domínio no Supabase, ligar a capacidade correspondente.
 
 ## Tabelas usadas pelo app hoje
 
@@ -66,4 +70,5 @@ Sem `EXPO_PUBLIC_API_URL` válido eles falham com erro explícito: **não há fa
 São 17 de 49; as demais serão usadas pelas Edge Functions e pelo admin. A leitura de
 `whatsapp_channels` já está implementada, mas a tabela só existe depois de aplicar a migration
 `20261130000000_whatsapp_order_channels.sql`. Os pedidos WhatsApp (`whatsapp_orders`,
-`whatsapp_order_items`) dependem de `20261216000000_whatsapp_orders.sql`.
+`whatsapp_order_items`) dependem de `20261216000000_whatsapp_orders.sql`; `customer_contacts`,
+a leitura dos próprios pedidos e `list_customer_accounts`, de `20261217000000_customer_contacts.sql`.

@@ -5,8 +5,11 @@ import { StyleSheet, View } from 'react-native';
 import { getErrorMessage } from '@/core/errors/app-error';
 import { useDependencies } from '@/core/providers/dependencies-context';
 import { useCartStore } from '@/features/cart/store/cart.store';
+import { WhatsAppOrderSummary } from '@/features/checkout/components/whatsapp-order-summary';
+import { useMyWhatsAppOrders } from '@/features/checkout/hooks/use-whatsapp-orders';
 import { AccountShell } from '@/features/customers/components/account-shell';
 import { StoreScreen } from '@/features/store/components/store-screen';
+import { withBackendCapability } from '@/features/store/components/with-backend-capability';
 import { AppText } from '@/shared/components/app-text';
 import { Button } from '@/shared/components/button';
 import { Seo } from '@/shared/components/seo';
@@ -29,19 +32,55 @@ import {
 } from '../hooks/use-orders';
 import type { Order } from '../models/order.schema';
 
-export function OrdersListScreen() {
-  const { data, isPending, isError, error, refetch } = useMyOrders();
+/**
+ * Orders placed through WhatsApp while signed in and, where the store sells online, the online
+ * checkout orders.
+ */
+function OrdersListPage() {
+  const { capabilities } = useDependencies();
+  const onlineOrders = useMyOrders();
+  const whatsAppOrders = useMyWhatsAppOrders();
+  const queries = capabilities.onlineCheckout ? [onlineOrders, whatsAppOrders] : [whatsAppOrders];
+  const isPending = queries.some((query) => query.isPending);
+  const failed = queries.find((query) => query.isError);
+  const orders = capabilities.onlineCheckout ? (onlineOrders.data ?? []) : [];
+  const whatsApp = whatsAppOrders.data ?? [];
+  const isEmpty = !isPending && !failed && orders.length === 0 && whatsApp.length === 0;
+
   return (
     <AccountShell title="Meus pedidos" path="/minha-conta/pedidos">
       {isPending ? <LoadingIndicator /> : null}
-      {isError ? <ErrorState error={error} onRetry={() => void refetch()} /> : null}
-      {data?.length === 0 ? (
+      {failed ? (
+        <ErrorState
+          error={failed.error}
+          onRetry={() => queries.forEach((query) => void query.refetch())}
+        />
+      ) : null}
+      {isEmpty ? (
         <EmptyState
           title="Você ainda não fez pedidos"
           action={<Button label="Ver produtos" onPress={() => router.push('/produtos')} />}
         />
       ) : null}
-      {data?.map((order) => (
+      {whatsApp.length > 0 ? (
+        <View style={styles.section}>
+          <AppText variant="heading3" role="heading" aria-level={2}>
+            Pedidos pelo WhatsApp
+          </AppText>
+          <AppText variant="small" color="textSecondary">
+            Valores estimados: frete e forma de pagamento são combinados na conversa.
+          </AppText>
+          {whatsApp.map((order) => (
+            <WhatsAppOrderSummary key={order.id} order={order} />
+          ))}
+        </View>
+      ) : null}
+      {whatsApp.length > 0 && orders.length > 0 ? (
+        <AppText variant="heading3" role="heading" aria-level={2}>
+          Pedidos pelo site
+        </AppText>
+      ) : null}
+      {orders.map((order) => (
         <Link key={order.id} href={`/pedidos/${order.id}`} testID={`order-${order.number}`}>
           <Surface style={styles.orderCard}>
             <View style={styles.orderHeader}>
@@ -150,7 +189,7 @@ function OrderDetails({ order }: { order: Order }) {
   );
 }
 
-export function OrderDetailScreen() {
+function OrderDetailPage() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { data, isPending, isError, error, refetch } = useOrder(typeof id === 'string' ? id : '');
   return (
@@ -162,7 +201,7 @@ export function OrderDetailScreen() {
   );
 }
 
-export function TrackOrderScreen() {
+function TrackOrderPage() {
   const { numero } = useLocalSearchParams<{ numero?: string }>();
   const [orderNumber, setOrderNumber] = useState(typeof numero === 'string' ? numero : '');
   const [email, setEmail] = useState('');
@@ -221,7 +260,12 @@ export function TrackOrderScreen() {
   );
 }
 
+export const OrdersListScreen = OrdersListPage;
+export const OrderDetailScreen = withBackendCapability('onlineCheckout', OrderDetailPage);
+export const TrackOrderScreen = withBackendCapability('onlineCheckout', TrackOrderPage);
+
 const styles = StyleSheet.create({
+  section: { gap: spacing.sm },
   orderCard: { gap: spacing.xs },
   orderHeader: {
     flexDirection: 'row',

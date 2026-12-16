@@ -78,6 +78,13 @@ export class HttpWhatsAppOrderRepository implements WhatsAppOrderRepository {
     });
     return response.data;
   }
+
+  async listMine() {
+    const response = await this.http.request('/customers/me/whatsapp-orders', {
+      schema: dataResponseSchema(z.array(whatsAppOrderSchema)),
+    });
+    return response.data;
+  }
 }
 
 export class HttpOrderRepository implements OrderRepository {

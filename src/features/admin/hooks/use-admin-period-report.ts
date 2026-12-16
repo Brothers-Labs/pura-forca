@@ -1,6 +1,8 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useMemo } from 'react';
 
+import { useDependencies } from '@/core/providers/dependencies-context';
+import type { Order } from '@/features/orders/models/order.schema';
 import { useIsHydrated } from '@/shared/hooks/use-is-hydrated';
 
 import {
@@ -24,30 +26,37 @@ export function useReportPeriod() {
   return { period, setPeriod };
 }
 
+const NO_ORDERS: readonly Order[] = [];
+
 /**
  * Orders and WhatsApp orders of the selected period against the previous one. "Now" is taken
- * when the data or the period changes, which is when the comparison is recomputed.
+ * when the data or the period changes, which is when the comparison is recomputed. Without
+ * online checkout there are no orders to wait for, only WhatsApp ones.
  */
 export function useAdminPeriodComparison(period: ReportPeriodKey) {
+  const { capabilities } = useDependencies();
+  const hasOnlineOrders = capabilities.onlineCheckout;
   const orders = useAdminOrders();
   const whatsAppOrders = useAdminWhatsAppOrders();
+  const onlineOrders = hasOnlineOrders ? orders.data : NO_ORDERS;
   const comparison = useMemo(
     () =>
-      orders.data && whatsAppOrders.data
-        ? comparePeriods(orders.data, whatsAppOrders.data, period, new Date())
+      onlineOrders && whatsAppOrders.data
+        ? comparePeriods(onlineOrders, whatsAppOrders.data, period, new Date())
         : null,
-    [orders.data, whatsAppOrders.data, period],
+    [onlineOrders, whatsAppOrders.data, period],
   );
   const { refetch: refetchOrders } = orders;
   const { refetch: refetchWhatsAppOrders } = whatsAppOrders;
   const refetch = useCallback(
-    () => Promise.all([refetchOrders(), refetchWhatsAppOrders()]),
-    [refetchOrders, refetchWhatsAppOrders],
+    () => Promise.all([hasOnlineOrders ? refetchOrders() : null, refetchWhatsAppOrders()]),
+    [hasOnlineOrders, refetchOrders, refetchWhatsAppOrders],
   );
   return {
     comparison,
-    isPending: orders.isPending || whatsAppOrders.isPending,
-    error: orders.error ?? whatsAppOrders.error,
+    hasOnlineOrders,
+    isPending: (hasOnlineOrders && orders.isPending) || whatsAppOrders.isPending,
+    error: (hasOnlineOrders ? orders.error : null) ?? whatsAppOrders.error,
     refetch,
   };
 }

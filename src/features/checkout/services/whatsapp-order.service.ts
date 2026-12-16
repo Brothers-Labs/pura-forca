@@ -9,6 +9,7 @@ import type { WhatsAppOrderRepository } from '../repositories/whatsapp-order.rep
 
 export interface WhatsAppOrderService {
   create(input: WhatsAppOrderRequestInput): Promise<WhatsAppOrder>;
+  listMine(): Promise<readonly WhatsAppOrder[]>;
 }
 
 /** Validates the request and collapses concurrent submissions with the same idempotency key. */
@@ -28,5 +29,6 @@ export function createWhatsAppOrderService(
       inFlight.set(key, creation);
       return creation;
     },
+    listMine: () => repository.listMine(),
   };
 }

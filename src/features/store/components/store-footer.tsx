@@ -2,6 +2,8 @@ import { Link, type Href } from 'expo-router';
 import { ExternalLink, ShieldCheck } from 'lucide-react-native';
 import { Linking, Pressable, StyleSheet, View } from 'react-native';
 
+import { isRouteAvailable } from '@/core/config/backend-capabilities';
+import { useDependencies } from '@/core/providers/dependencies-context';
 import { useCategoryTree } from '@/features/catalog/hooks/use-catalog';
 import { AppText } from '@/shared/components/app-text';
 import { Container } from '@/shared/components/container';
@@ -48,12 +50,22 @@ export function StoreFooter() {
   const { data: navigation } = useNavigation();
   const { data: tree } = useCategoryTree();
   const { isMobile } = useBreakpoint();
+  const { capabilities } = useDependencies();
+
+  // Links come from content, so pages of a feature the data source lacks are filtered here.
+  const footerColumns = (navigation?.footerColumns ?? [])
+    .map((column) => ({
+      ...column,
+      links: column.links.filter((link) => isRouteAvailable(capabilities, link.href)),
+    }))
+    .filter((column) => column.links.length > 0);
 
   const categoryLinks = (tree?.menu ?? []).map((category) => ({
     id: category.id,
     label: category.name,
     href: `/categorias/${category.slug}`,
   }));
+  const paymentBadges = settings?.paymentBadges ?? [];
   const legal = settings?.legal;
   const legalLine = [legal?.companyName, legal?.cnpj ? `CNPJ ${legal.cnpj}` : null, legal?.address]
     .filter(Boolean)
@@ -86,7 +98,7 @@ export function StoreFooter() {
             ))}
           </View>
         </View>
-        {(navigation?.footerColumns ?? []).map((column) => (
+        {footerColumns.map((column) => (
           <FooterColumn key={column.id} title={column.title} links={column.links} />
         ))}
         <FooterColumn title="Categorias" links={categoryLinks} />
@@ -99,16 +111,20 @@ export function StoreFooter() {
               <NewsletterForm />
             </>
           ) : null}
-          <AppText variant="label" color="textInverse" role="heading" aria-level={2}>
-            Formas de pagamento
-          </AppText>
-          <View style={styles.badges}>
-            {(settings?.paymentBadges ?? []).map((badge) => (
-              <View key={badge} style={styles.paymentBadge}>
-                <AppText variant="caption">{badge}</AppText>
+          {paymentBadges.length > 0 ? (
+            <>
+              <AppText variant="label" color="textInverse" role="heading" aria-level={2}>
+                Formas de pagamento
+              </AppText>
+              <View style={styles.badges}>
+                {paymentBadges.map((badge) => (
+                  <View key={badge} style={styles.paymentBadge}>
+                    <AppText variant="caption">{badge}</AppText>
+                  </View>
+                ))}
               </View>
-            ))}
-          </View>
+            </>
+          ) : null}
         </View>
       </Container>
       <View style={styles.bottomBar}>

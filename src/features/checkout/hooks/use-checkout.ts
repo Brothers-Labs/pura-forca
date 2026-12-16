@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import type { Href } from 'expo-router';
 
 import { queryKeys } from '@/core/api/query-keys';
 import { useDependencies } from '@/core/providers/dependencies-context';
@@ -6,6 +7,12 @@ import { useCartStore } from '@/features/cart/store/cart.store';
 
 import type { CheckoutRequestInput } from '../models/checkout.schema';
 import type { WhatsAppOrderRequestInput } from '../models/whatsapp-order.schema';
+
+/** Where "Finalizar compra" leads: the online checkout, or WhatsApp while there is none. */
+export function useCheckoutHref(): Href {
+  const { capabilities } = useDependencies();
+  return capabilities.onlineCheckout ? '/checkout' : '/checkout/whatsapp';
+}
 
 export function useConfirmCheckout() {
   const { checkout } = useDependencies();
@@ -25,13 +32,21 @@ export function useConfirmCheckout() {
   });
 }
 
-/** Registers the order sent through WhatsApp; the cart stays intact until the deal is closed. */
+/**
+ * Registers the order sent through WhatsApp; the cart stays intact until the deal is closed. The
+ * admin list and the customer's own orders show it next.
+ */
 export function useCreateWhatsAppOrder() {
   const { whatsAppOrders } = useDependencies();
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: (request: WhatsAppOrderRequestInput) => whatsAppOrders.create(request),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.admin.whatsAppOrders }),
+    onSuccess: () =>
+      Promise.all(
+        [queryKeys.admin.whatsAppOrders, queryKeys.account.whatsAppOrders].map((queryKey) =>
+          queryClient.invalidateQueries({ queryKey }),
+        ),
+      ),
   });
 }

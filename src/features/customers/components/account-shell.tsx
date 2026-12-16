@@ -2,6 +2,8 @@ import { Handshake, LogOut } from 'lucide-react-native';
 import type { PropsWithChildren } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { isRouteAvailable } from '@/core/config/backend-capabilities';
+import { useDependencies } from '@/core/providers/dependencies-context';
 import { useAdminNavigationGroups } from '@/features/admin/hooks/use-admin-navigation';
 import { RequireAuth } from '@/features/auth/components/require-auth';
 import { useLogout, useSession } from '@/features/auth/hooks/use-auth';
@@ -10,6 +12,7 @@ import { AppText } from '@/shared/components/app-text';
 import { Seo } from '@/shared/components/seo';
 import { SideNavigation, type SideNavigationGroup } from '@/shared/components/side-navigation';
 import { useBreakpoint } from '@/shared/hooks/use-breakpoint';
+import { filterNavigationGroups } from '@/shared/utils/navigation-groups';
 import { spacing } from '@/shared/theme';
 
 import { accountNavigationGroup } from './account-navigation';
@@ -19,14 +22,19 @@ const partnerAccessGroup: SideNavigationGroup = {
   items: [{ href: '/parceiros/painel', label: 'Portal do parceiro', icon: Handshake }],
 };
 
-/** Administrators get the same menu as in the admin area, so both areas feel like one. */
+/**
+ * Administrators get the same menu as in the admin area, so both areas feel like one. Pages the
+ * data source does not back yet are left out.
+ */
 function useAccountNavigationGroups(): readonly SideNavigationGroup[] {
+  const { capabilities } = useDependencies();
   const { hasRole } = useSession();
   const adminGroups = useAdminNavigationGroups();
   if (hasRole('admin')) return adminGroups;
-  return hasRole('partner')
+  const groups = hasRole('partner')
     ? [accountNavigationGroup, partnerAccessGroup]
     : [accountNavigationGroup];
+  return filterNavigationGroups(groups, (href) => isRouteAvailable(capabilities, href));
 }
 
 function AccountNavigation() {

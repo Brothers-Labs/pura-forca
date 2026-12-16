@@ -14,8 +14,11 @@ import {
   isWhatsAppOrderStale,
   summarizeWhatsAppOrders,
 } from '@/features/checkout/utils/whatsapp-order-lifecycle';
+import {
+  buildCustomerDirectory,
+  countCustomers,
+} from '@/features/customers/utils/customer-directory';
 import type { OrderStatus } from '@/features/orders/models/order.schema';
-import { isConfirmedRevenueStatus } from '@/features/orders/utils/order-revenue';
 import type { CommissionStatus } from '@/features/partners/models/partner.schema';
 import type { StoreSettings } from '@/features/store/models/store-settings.schema';
 import type { MockCollectionName, MockCollections } from '@/mocks/seeds';
@@ -107,6 +110,7 @@ const resettableCollections: readonly MockCollectionName[] = [
   'checkoutIdempotency',
   'whatsAppOrders',
   'whatsAppOrderIdempotency',
+  'customerContacts',
 ];
 
 export class MockAdminRepository implements AdminRepository {
@@ -140,27 +144,19 @@ export class MockAdminRepository implements AdminRepository {
   async getDashboard() {
     await this.runtime.delay();
     requireCurrentUser(this.readCurrentUser, ['admin']);
-    const [orders, products, accounts, commissions, whatsAppOrders] = await Promise.all([
+    const [orders, products, accounts, contacts, commissions, whatsAppOrders] = await Promise.all([
       this.database.read('orders'),
       this.database.read('products'),
       this.database.read('accounts'),
+      this.database.read('customerContacts'),
       this.database.read('partnerCommissions'),
       this.expireStaleWhatsAppOrders(),
     ]);
-    const paidOrders = orders.filter((order) => isConfirmedRevenueStatus(order.status));
-    const revenueInCents = paidOrders.reduce(
-      (total, order) => total + order.totals.totalInCents,
-      0,
-    );
     return {
-      ordersCount: orders.length,
-      revenueInCents,
-      averageTicketInCents:
-        paidOrders.length > 0 ? Math.round(revenueInCents / paidOrders.length) : 0,
       awaitingPaymentCount: orders.filter((order) => order.status === 'awaiting_payment').length,
       lowStockCount: products.filter((product) => product.inventory.status !== 'in_stock').length,
       activeProductsCount: products.filter((product) => product.flags.active).length,
-      customersCount: accounts.filter((account) => account.role === 'customer').length,
+      customersCount: countCustomers(buildCustomerDirectory(accounts, contacts)),
       pendingCommissionsInCents: commissions
         .filter((commission) => commission.status === 'pending' || commission.status === 'approved')
         .reduce((total, commission) => total + commission.commissionInCents, 0),
@@ -251,6 +247,12 @@ export class MockAdminRepository implements AdminRepository {
     requireCurrentUser(this.readCurrentUser, ['admin']);
     const accounts = await this.database.read('accounts');
     return accounts.map(({ mockPasswordDigest: _digest, ...customer }) => customer);
+  }
+
+  async listCustomerContacts() {
+    await this.runtime.delay();
+    requireCurrentUser(this.readCurrentUser, ['admin']);
+    return this.database.read('customerContacts');
   }
 
   async listCommissions() {

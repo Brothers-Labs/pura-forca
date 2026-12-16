@@ -119,6 +119,14 @@ administradores (`admin_manage`). A chave `whatsapp_order` de `store_settings` l
 carrinho e guarda os destaques (desconto, entrega e condições especiais), sempre definidos pelo
 admin. Com mais de um número ativo, o cliente escolhe com quem falar, na ordem de `position`.
 
+Cada pedido registra ou atualiza o contato de quem comprou em `customer_contacts` (CPF único; nome,
+e-mail e telefone do último pedido; `customer_id` da conta que pediu com login; contagem e data do
+último pedido), por um gatilho `BEFORE INSERT` em `whatsapp_orders` que também grava
+`whatsapp_orders.contact_id`. Só administradores leem os contatos. O cliente lê os próprios pedidos
+WhatsApp (`owner_read`: `customer_id = auth.uid()`) e os itens deles; o admin lista as contas, com o
+e-mail de `auth.users`, pela função `list_customer_accounts()` (negada a visitantes e a quem não é
+admin). Migration: `20261217000000_customer_contacts.sql`.
+
 Seções da Home (`home_sections.section_type`): `hero`, `benefits`, `banners`, `product_carousel`
 (com `settings.filter` = `featured` | `new_release` | `best_seller` | `on_sale`), `brands` e
 `partners_cta`. O tipo `newsletter` é ignorado na Home porque o formulário fica no rodapé.
@@ -151,16 +159,27 @@ de autorização:
 
 3. SMTP próprio (ex.: Resend) antes da produção; o SMTP padrão do Supabase tem limite baixo de envio.
 
+## Aplicado em produção (16/12/2026)
+
+Com autorização explícita, no projeto `pura-forca-backend`: `migration repair` do baseline, as
+migrations `20261126010000`, `20261130000000` e `20261216000000`, e os seeds listados em
+`supabase/config.jsonc` (`store_settings_structure`, `whatsapp_order` e `catalog`), com
+`npx supabase db push --remote --include-seed`. O seed do catálogo é gerado por
+`node scripts/generate-catalog-seed.mjs` a partir de `src/mocks/data`: ids determinísticos e
+`ON CONFLICT DO NOTHING`, então rodar de novo não duplica nem sobrescreve preços e estoque.
+Site URL e Redirect URLs do Auth foram aplicados com `supabase config push` a partir de um config
+mínimo (só essas propriedades), para não levar ao remoto as configurações locais.
+
+Em seguida, também com autorização, a migration `20261217000000_customer_contacts.sql`
+(`npx supabase db push --remote`), depois de um novo backup. A verificação no banco real rodou numa
+transação desfeita, com pedidos de número fixo para não consumir a sequência: gatilho dos contatos,
+leitura só dos próprios pedidos e itens pelo cliente, contatos e `list_customer_accounts` só para
+admin e nenhum acesso de visitante.
+
 ## Pendências que dependem de autorização
 
-- Aplicar a migration `20261126010000_storefront_public_access.sql`.
-- Aplicar o seed `supabase/seeds/store_settings_structure.sql`.
-- Aplicar a migration `20261130000000_whatsapp_order_channels.sql` e o seed
-  `supabase/seeds/whatsapp_order.sql` (número inicial 55 47 99965-8995).
-- Aplicar a migration `20261216000000_whatsapp_orders.sql` (pedidos WhatsApp e canal dos cupons) e
-  marcar `WHATSAPP-AMIGOS` com `sales_channel = 'whatsapp'`. Opcional: agendar
-  `expire_stale_whatsapp_orders()` no `pg_cron`.
-- Cadastrar o catálogo real (ou importar os dados demonstrativos em um projeto de homologação, nunca
-  em produção).
-- Configurar o Supabase Auth (URLs e template de recuperação) e homologar login, cadastro e
-  recuperação com uma conta de teste.
+- Estoque real: o catálogo entrou com o estoque fictício do Mock Mode.
+- Template de recuperação de senha (`supabase/templates/recovery.html`): o plano Free só permite
+  editar templates com SMTP próprio. Até lá a recuperação de senha pelo app não funciona.
+- SMTP próprio (Resend) para os e-mails do Auth.
+- Opcional: agendar `expire_stale_whatsapp_orders()` no `pg_cron` (o admin já expira ao listar).

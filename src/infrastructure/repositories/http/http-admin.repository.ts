@@ -6,6 +6,7 @@ import { AppError } from '@/core/errors/app-error';
 import { adminResourceSchemas } from '@/features/admin/models/admin-resources';
 import type {
   AdminCollectionRepository,
+  AdminDashboardSummary,
   AdminEntityMap,
   AdminRepository,
   AdminResource,
@@ -14,7 +15,7 @@ import {
   whatsAppOrderSchema,
   type WhatsAppOrderStatus,
 } from '@/features/checkout/models/whatsapp-order.schema';
-import { customerSchema } from '@/features/customers/models/customer.schema';
+import { customerContactSchema, customerSchema } from '@/features/customers/models/customer.schema';
 import { orderSchema, type OrderStatus } from '@/features/orders/models/order.schema';
 import {
   partnerCommissionSchema,
@@ -77,9 +78,6 @@ class HttpAdminCollection<Resource extends AdminResource> implements AdminCollec
 }
 
 const dashboardSchema = z.object({
-  ordersCount: z.number().int(),
-  revenueInCents: z.number().int(),
-  averageTicketInCents: z.number().int(),
   awaitingPaymentCount: z.number().int(),
   lowStockCount: z.number().int(),
   activeProductsCount: z.number().int(),
@@ -91,6 +89,7 @@ const dashboardSchema = z.object({
     convertedCount: z.number().int(),
     conversionRatePercentage: z.number().nullable(),
     convertedRevenueInCents: z.number().int(),
+    averageTicketInCents: z.number().int().nullable(),
   }),
 });
 
@@ -115,7 +114,7 @@ export class HttpAdminRepository implements AdminRepository {
     };
   }
 
-  async getDashboard() {
+  async getDashboard(): Promise<AdminDashboardSummary> {
     const response = await this.http.request('/admin/dashboard', {
       schema: dataResponseSchema(dashboardSchema),
     });
@@ -155,6 +154,13 @@ export class HttpAdminRepository implements AdminRepository {
   async listCustomers() {
     const response = await this.http.request('/admin/customers', {
       schema: dataResponseSchema(z.array(customerSchema)),
+    });
+    return response.data;
+  }
+
+  async listCustomerContacts() {
+    const response = await this.http.request('/admin/customer-contacts', {
+      schema: dataResponseSchema(z.array(customerContactSchema)),
     });
     return response.data;
   }
