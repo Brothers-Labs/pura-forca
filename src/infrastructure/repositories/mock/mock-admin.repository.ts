@@ -5,7 +5,15 @@ import type {
   AdminRepository,
   AdminResource,
 } from '@/features/admin/repositories/admin.repository';
-import type { WhatsAppOrderStatus } from '@/features/checkout/models/whatsapp-order.schema';
+import type {
+  WhatsAppOrder,
+  WhatsAppOrderStatus,
+} from '@/features/checkout/models/whatsapp-order.schema';
+import {
+  canChangeWhatsAppOrderStatus,
+  isWhatsAppOrderStale,
+  summarizeWhatsAppOrders,
+} from '@/features/checkout/utils/whatsapp-order-lifecycle';
 import type { OrderStatus } from '@/features/orders/models/order.schema';
 import type { CommissionStatus } from '@/features/partners/models/partner.schema';
 import type { StoreSettings } from '@/features/store/models/store-settings.schema';
@@ -14,6 +22,7 @@ import { mockCollectionSchemas } from '@/mocks/seeds';
 import { nowIso } from '@/shared/utils/date';
 
 import type { MockDatabase } from './mock-database';
+import { deductStock } from './mock-inventory';
 import type { MockRuntime } from './mock-runtime';
 import { requireCurrentUser, type CurrentUserReader } from './mock-session';
 
@@ -130,11 +139,12 @@ export class MockAdminRepository implements AdminRepository {
   async getDashboard() {
     await this.runtime.delay();
     requireCurrentUser(this.readCurrentUser, ['admin']);
-    const [orders, products, accounts, commissions] = await Promise.all([
+    const [orders, products, accounts, commissions, whatsAppOrders] = await Promise.all([
       this.database.read('orders'),
       this.database.read('products'),
       this.database.read('accounts'),
       this.database.read('partnerCommissions'),
+      this.expireStaleWhatsAppOrders(),
     ]);
     const paidOrders = orders.filter(
       (order) => !['awaiting_payment', 'cancelled', 'refunded'].includes(order.status),
@@ -155,6 +165,7 @@ export class MockAdminRepository implements AdminRepository {
       pendingCommissionsInCents: commissions
         .filter((commission) => commission.status === 'pending' || commission.status === 'approved')
         .reduce((total, commission) => total + commission.commissionInCents, 0),
+      whatsApp: summarizeWhatsAppOrders(whatsAppOrders),
     };
   }
 
@@ -195,7 +206,7 @@ export class MockAdminRepository implements AdminRepository {
   async listWhatsAppOrders() {
     await this.runtime.delay();
     requireCurrentUser(this.readCurrentUser, ['admin']);
-    const orders = await this.database.read('whatsAppOrders');
+    const orders = await this.expireStaleWhatsAppOrders();
     // Records are appended in creation order, so reversing lists the newest first without
     // depending on timestamps that may tie within the same millisecond.
     return [...orders].reverse();
@@ -204,15 +215,36 @@ export class MockAdminRepository implements AdminRepository {
   async updateWhatsAppOrderStatus(whatsAppOrderId: string, status: WhatsAppOrderStatus) {
     await this.runtime.delay();
     requireCurrentUser(this.readCurrentUser, ['admin']);
-    const updatedAt = nowIso();
-    const orders = await this.database.update('whatsAppOrders', (current) =>
+    const current = (await this.database.read('whatsAppOrders')).find(
+      (order) => order.id === whatsAppOrderId,
+    );
+    if (!current) throw new AppError('NOT_FOUND', 'Pedido do WhatsApp não encontrado.');
+    if (!canChangeWhatsAppOrderStatus(current.status, status)) {
+      throw new AppError('CONFLICT', 'Esta mudança de situação não é permitida para o pedido.');
+    }
+    if (status === 'converted') {
+      // Converting closes the sale, so the items leave the stock exactly once (converted is final).
+      await deductStock(this.database, current.items);
+    }
+
+    const updated: WhatsAppOrder = { ...current, status, updatedAt: nowIso() };
+    await this.database.update('whatsAppOrders', (orders) =>
+      orders.map((order) => (order.id === whatsAppOrderId ? updated : order)),
+    );
+    return updated;
+  }
+
+  /** Emulates the backend job that expires open orders left without updates. */
+  private async expireStaleWhatsAppOrders(): Promise<readonly WhatsAppOrder[]> {
+    const now = new Date();
+    const orders = await this.database.read('whatsAppOrders');
+    if (!orders.some((order) => isWhatsAppOrderStale(order, now))) return orders;
+    const updatedAt = now.toISOString();
+    return this.database.update('whatsAppOrders', (current) =>
       current.map((order) =>
-        order.id === whatsAppOrderId ? { ...order, status, updatedAt } : order,
+        isWhatsAppOrderStale(order, now) ? { ...order, status: 'expired', updatedAt } : order,
       ),
     );
-    const updated = orders.find((order) => order.id === whatsAppOrderId);
-    if (!updated) throw new AppError('NOT_FOUND', 'Pedido do WhatsApp não encontrado.');
-    return updated;
   }
 
   async listCustomers() {

@@ -85,6 +85,13 @@ const dashboardSchema = z.object({
   activeProductsCount: z.number().int(),
   customersCount: z.number().int(),
   pendingCommissionsInCents: z.number().int(),
+  whatsApp: z.object({
+    ordersCount: z.number().int(),
+    openCount: z.number().int(),
+    convertedCount: z.number().int(),
+    conversionRatePercentage: z.number().nullable(),
+    convertedRevenueInCents: z.number().int(),
+  }),
 });
 
 export class HttpAdminRepository implements AdminRepository {

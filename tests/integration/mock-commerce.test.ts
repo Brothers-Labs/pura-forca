@@ -175,12 +175,114 @@ describe('mock commerce flows', () => {
     await expect(dependencies.admin.listWhatsAppOrders()).rejects.toMatchObject({
       code: 'UNAUTHORIZED',
     });
-    await dependencies.auth.login({ email: 'admin@demo.puraforca.com.br', password: DEMO_PASSWORD });
+    await dependencies.auth.login({
+      email: 'admin@demo.puraforca.com.br',
+      password: DEMO_PASSWORD,
+    });
     const listed = await dependencies.admin.listWhatsAppOrders();
     expect(listed.map((item) => item.number)).toEqual(['WA-1002', 'WA-1001']);
 
     const updated = await dependencies.admin.updateWhatsAppOrderStatus(order.id, 'converted');
     expect(updated).toMatchObject({ id: order.id, status: 'converted' });
+  });
+
+  it('follows the WhatsApp order lifecycle: conversion, stock, expiration and dashboard', async () => {
+    const creatine = await dependencies.products.getBySlug('crealift-creatina-creapure-300g');
+    const baseRequest = {
+      customer: {
+        name: 'Cliente Teste',
+        email: 'cliente.teste@example.com',
+        phone: '(11) 99999-0000',
+        cpf: '529.982.247-25',
+      },
+      channelId: 'whatsapp_sales_main',
+      items: [{ productId: creatine.id, variantId: null, quantity: 2 }],
+      couponCode: null,
+    };
+    const converted = await dependencies.whatsAppOrders.create({
+      ...baseRequest,
+      idempotencyKey: 'whatsapp-lifecycle-1',
+    });
+    const stale = await dependencies.whatsAppOrders.create({
+      ...baseRequest,
+      idempotencyKey: 'whatsapp-lifecycle-2',
+    });
+    await dependencies.auth.login({
+      email: 'admin@demo.puraforca.com.br',
+      password: DEMO_PASSWORD,
+    });
+
+    // Converting closes the sale: the items leave the stock, and the order cannot change again.
+    await dependencies.admin.updateWhatsAppOrderStatus(converted.id, 'converted');
+    const afterConversion = await dependencies.products.getBySlug(creatine.slug);
+    expect(afterConversion.inventory.availableQuantity).toBe(
+      creatine.inventory.availableQuantity - 2,
+    );
+    await expect(
+      dependencies.admin.updateWhatsAppOrderStatus(converted.id, 'lost'),
+    ).rejects.toMatchObject({ code: 'CONFLICT' });
+
+    // An open order idle past the expiration window expires when the admin lists the orders.
+    jest.useFakeTimers({ doNotFake: ['setTimeout', 'clearTimeout', 'setImmediate', 'nextTick'] });
+    try {
+      jest.setSystemTime(Date.now() + 8 * 24 * 60 * 60 * 1000);
+      // The admin session expires within the jump, so sign in again.
+      await dependencies.auth.login({
+        email: 'admin@demo.puraforca.com.br',
+        password: DEMO_PASSWORD,
+      });
+      const listed = await dependencies.admin.listWhatsAppOrders();
+      expect(listed.find((order) => order.id === stale.id)?.status).toBe('expired');
+      expect(listed.find((order) => order.id === converted.id)?.status).toBe('converted');
+    } finally {
+      jest.useRealTimers();
+    }
+    await expect(
+      dependencies.admin.updateWhatsAppOrderStatus(stale.id, 'converted'),
+    ).rejects.toMatchObject({ code: 'CONFLICT' });
+
+    const dashboard = await dependencies.admin.getDashboard();
+    expect(dashboard.whatsApp).toEqual({
+      ordersCount: 2,
+      openCount: 0,
+      convertedCount: 1,
+      conversionRatePercentage: 50,
+      convertedRevenueInCents: converted.totals.estimatedTotalInCents,
+    });
+  });
+
+  it('refuses to convert a WhatsApp order without stock and leaves it open', async () => {
+    const creatine = await dependencies.products.getBySlug('crealift-creatina-creapure-300g');
+    const order = await dependencies.whatsAppOrders.create({
+      customer: {
+        name: 'Cliente Teste',
+        email: 'cliente.teste@example.com',
+        phone: '(11) 99999-0000',
+        cpf: '529.982.247-25',
+      },
+      channelId: 'whatsapp_sales_main',
+      items: [{ productId: creatine.id, variantId: null, quantity: 1 }],
+      couponCode: null,
+      idempotencyKey: 'whatsapp-no-stock-1',
+    });
+    await dependencies.auth.login({
+      email: 'admin@demo.puraforca.com.br',
+      password: DEMO_PASSWORD,
+    });
+    const [record] = (await dependencies.admin.list('products')).filter(
+      (product) => product.id === creatine.id,
+    );
+    if (!record) throw new Error('Creatine seed product not found.');
+    await dependencies.admin.save('products', {
+      ...record,
+      inventory: { availableQuantity: 0, status: 'out_of_stock' },
+    });
+
+    await expect(
+      dependencies.admin.updateWhatsAppOrderStatus(order.id, 'converted'),
+    ).rejects.toMatchObject({ code: 'INSUFFICIENT_STOCK' });
+    const listed = await dependencies.admin.listWhatsAppOrders();
+    expect(listed.find((item) => item.id === order.id)?.status).toBe('awaiting_contact');
   });
 
   it('quotes shipping with free shipping above the store threshold', async () => {

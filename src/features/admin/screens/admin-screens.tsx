@@ -4,11 +4,14 @@ import { Linking, StyleSheet, View } from 'react-native';
 import { useDependencies } from '@/core/providers/dependencies-context';
 import { getErrorMessage } from '@/core/errors/app-error';
 import {
-  whatsAppOrderStatusSchema,
   type WhatsAppOrder,
   type WhatsAppOrderStatus,
 } from '@/features/checkout/models/whatsapp-order.schema';
 import { buildWhatsAppUrl } from '@/features/checkout/utils/whatsapp-order';
+import {
+  getNextWhatsAppOrderStatuses,
+  WHATSAPP_ORDER_EXPIRATION_IN_DAYS,
+} from '@/features/checkout/utils/whatsapp-order-lifecycle';
 import type { HomeSection } from '@/features/home/models/home.schema';
 import { OrderStatusBadge, orderStatusLabels } from '@/features/orders/components/order-status';
 import { orderStatusSchema, type OrderStatus } from '@/features/orders/models/order.schema';
@@ -81,6 +84,20 @@ export function AdminDashboardScreen() {
           <Metric label="Clientes" value={String(data.customersCount)} />
           <Metric label="Comissões a liberar" value={formatCurrency(data.pendingCommissionsInCents)} />
         </View>
+      ) : null}
+      {data ? (
+        <Surface title="Pedidos WhatsApp">
+          <View style={styles.metrics} testID="dashboard-whatsapp">
+            <Metric label="Recebidos" value={String(data.whatsApp.ordersCount)} />
+            <Metric label="Em aberto" value={String(data.whatsApp.openCount)} />
+            <Metric label="Convertidos" value={String(data.whatsApp.convertedCount)} />
+            <Metric
+              label="Taxa de conversão"
+              value={data.whatsApp.conversionRatePercentage === null ? '—' : `${data.whatsApp.conversionRatePercentage}%`}
+            />
+            <Metric label="Receita convertida" value={formatCurrency(data.whatsApp.convertedRevenueInCents)} />
+          </View>
+        </Surface>
       ) : null}
       {isMockMode ? (
         <Surface title="Dados demonstrativos">
@@ -202,6 +219,7 @@ const whatsAppOrderStatusLabels: Readonly<Record<WhatsAppOrderStatus, string>> =
   in_negotiation: 'Em negociação',
   converted: 'Convertido',
   lost: 'Perdido',
+  expired: 'Expirado',
 };
 
 const whatsAppOrderStatusTones: Readonly<Record<WhatsAppOrderStatus, BadgeTone>> = {
@@ -209,6 +227,7 @@ const whatsAppOrderStatusTones: Readonly<Record<WhatsAppOrderStatus, BadgeTone>>
   in_negotiation: 'info',
   converted: 'success',
   lost: 'neutral',
+  expired: 'danger',
 };
 
 function openCustomerChat(phone: string) {
@@ -223,22 +242,31 @@ function openCustomerChat(phone: string) {
 export function AdminWhatsAppOrdersScreen() {
   const orders = useAdminWhatsAppOrders();
   const updateStatus = useUpdateWhatsAppOrderStatus();
+  const [orderToConvert, setOrderToConvert] = useState<WhatsAppOrder | null>(null);
 
   const changeStatus = (order: WhatsAppOrder, status: WhatsAppOrderStatus) => {
     updateStatus.mutate(
       { whatsAppOrderId: order.id, status },
       {
-        onSuccess: () => toast.success(`Pedido ${order.number}: ${whatsAppOrderStatusLabels[status]}.`),
+        onSuccess: () => {
+          setOrderToConvert(null);
+          toast.success(`Pedido ${order.number}: ${whatsAppOrderStatusLabels[status]}.`);
+        },
         onError: (error) => toast.error(getErrorMessage(error)),
       },
     );
   };
 
+  // Converting deducts the stock and cannot be undone, so it asks for confirmation first.
+  const requestStatusChange = (order: WhatsAppOrder, status: WhatsAppOrderStatus) =>
+    status === 'converted' ? setOrderToConvert(order) : changeStatus(order, status);
+
   return (
     <AdminShell title="Pedidos WhatsApp">
       <AppText variant="small" color="textSecondary">
-        Pedidos enviados pelo WhatsApp não reservam estoque nem geram cobrança. Atualize a situação conforme a
-        negociação avança na conversa.
+        Pedidos enviados pelo WhatsApp não reservam estoque nem geram cobrança: o estoque é baixado quando o pedido é
+        marcado como convertido. Pedidos em aberto sem atualização por {WHATSAPP_ORDER_EXPIRATION_IN_DAYS} dias expiram
+        automaticamente.
       </AppText>
       {orders.isPending ? <LoadingIndicator /> : null}
       {orders.isError ? <ErrorState error={orders.error} onRetry={() => void orders.refetch()} /> : null}
@@ -274,12 +302,10 @@ export function AdminWhatsAppOrdersScreen() {
                   testID={`whatsapp-order-actions-${order.number}`}
                   items={[
                     { label: 'Conversar com o cliente', onPress: () => openCustomerChat(order.customer.phone) },
-                    ...whatsAppOrderStatusSchema.options
-                      .filter((status) => status !== order.status)
-                      .map((status) => ({
-                        label: `Marcar como ${whatsAppOrderStatusLabels[status].toLowerCase()}`,
-                        onPress: () => changeStatus(order, status),
-                      })),
+                    ...getNextWhatsAppOrderStatuses(order.status).map((status) => ({
+                      label: `Marcar como ${whatsAppOrderStatusLabels[status].toLowerCase()}`,
+                      onPress: () => requestStatusChange(order, status),
+                    })),
                   ]}
                 />
               ),
@@ -287,6 +313,17 @@ export function AdminWhatsAppOrdersScreen() {
           ]}
         />
       ) : null}
+      <ConfirmDialog
+        isVisible={orderToConvert !== null}
+        title={`Converter o pedido ${orderToConvert?.number ?? ''}`}
+        message="Os itens do pedido serão baixados do estoque. Um pedido convertido não pode mudar de situação."
+        confirmLabel="Converter"
+        isLoading={updateStatus.isPending}
+        onCancel={() => setOrderToConvert(null)}
+        onConfirm={() => {
+          if (orderToConvert) changeStatus(orderToConvert, 'converted');
+        }}
+      />
     </AdminShell>
   );
 }
