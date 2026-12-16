@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useWatch, type Control, type UseFormGetValues, type UseFormSetValue } from 'react-hook-form';
 
 import { getErrorMessage } from '@/core/errors/app-error';
+import { useDependencies } from '@/core/providers/dependencies-context';
 import { useAddressLookup } from '@/features/shipping/hooks/use-shipping';
 import { brazilianStateSchema } from '@/shared/models/common.schema';
 import { onlyDigits } from '@/shared/utils/document';
@@ -28,13 +29,15 @@ export interface PostalCodeAutofill {
 
 /**
  * Fills street, neighborhood, city and state as soon as the postal code has 8 digits, without
- * an extra click. A lookup that no longer matches the typed postal code is discarded.
+ * an extra click. A lookup that no longer matches the typed postal code is discarded. Without an
+ * address lookup in the data source, the customer simply types the address.
  */
 export function usePostalCodeAutofill({
   control,
   getValues,
   setValue,
 }: PostalCodeAutofillOptions): PostalCodeAutofill {
+  const { capabilities } = useDependencies();
   const lookup = useAddressLookup();
   const postalCode = onlyDigits(useWatch({ control, name: 'postalCode' }));
   const lastLookedUp = useRef<string | null>(
@@ -43,6 +46,7 @@ export function usePostalCodeAutofill({
   const { mutate, reset } = lookup;
 
   const search = (digits: string) => {
+    if (!capabilities.addressLookup) return;
     lastLookedUp.current = digits;
     mutate(digits, {
       onSuccess: (address) => {

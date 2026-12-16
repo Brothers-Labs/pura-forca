@@ -1,7 +1,8 @@
-import { router } from 'expo-router';
+import { router, type Href } from 'expo-router';
 import { ShoppingBag } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 
+import { useCheckoutHref } from '@/features/checkout/hooks/use-checkout';
 import { Button } from '@/shared/components/button';
 import { ModalDialog } from '@/shared/components/modal-dialog';
 import { EmptyState } from '@/shared/components/state-views';
@@ -17,8 +18,9 @@ export function CartDrawer() {
   const isOpen = useCartStore((state) => state.isDrawerOpen);
   const closeDrawer = useCartStore((state) => state.closeDrawer);
   const { items, totals, shipping } = useCartSummary();
+  const checkoutHref = useCheckoutHref();
 
-  const navigate = (path: '/carrinho' | '/checkout') => {
+  const navigate = (path: Href) => {
     closeDrawer();
     router.push(path);
   };
@@ -36,7 +38,7 @@ export function CartDrawer() {
             <Button
               label="Finalizar compra"
               fullWidth
-              onPress={() => navigate('/checkout')}
+              onPress={() => navigate(checkoutHref)}
               testID="drawer-checkout"
             />
             <Button

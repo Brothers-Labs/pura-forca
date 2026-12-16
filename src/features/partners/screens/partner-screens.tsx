@@ -7,6 +7,7 @@ import type { z } from 'zod';
 
 import { getErrorMessage } from '@/core/errors/app-error';
 import { StoreScreen } from '@/features/store/components/store-screen';
+import { withBackendCapability } from '@/features/store/components/with-backend-capability';
 import { AppText } from '@/shared/components/app-text';
 import { Badge } from '@/shared/components/badge';
 import { Button } from '@/shared/components/button';
@@ -60,7 +61,7 @@ function Metric({ label, value }: { label: string; value: string }) {
   );
 }
 
-export function PartnerProgramScreen() {
+function PartnerProgramPage() {
   const application = usePartnerApplication();
   const { control, handleSubmit, reset } = useForm<z.input<typeof partnerApplicationSchema>, unknown, PartnerApplication>({
     resolver: zodResolver(partnerApplicationSchema),
@@ -120,7 +121,7 @@ export function PartnerProgramScreen() {
   );
 }
 
-export function PartnerDashboardScreen() {
+function PartnerDashboardPage() {
   const { data, isPending, isError, error, refetch } = usePartnerDashboard();
   return (
     <PartnerShell title="Painel" path="/parceiros/painel">
@@ -161,7 +162,7 @@ export function PartnerDashboardScreen() {
   );
 }
 
-export function PartnerCouponsScreen() {
+function PartnerCouponsPage() {
   const { data, isPending, isError, error, refetch } = usePartnerCoupons();
   return (
     <PartnerShell title="Cupons" path="/parceiros/painel/cupons">
@@ -196,7 +197,7 @@ export function PartnerCouponsScreen() {
   );
 }
 
-export function PartnerCommissionsScreen() {
+function PartnerCommissionsPage() {
   const { data, isPending, isError, error, refetch } = usePartnerCommissions();
   return (
     <PartnerShell title="Comissões" path="/parceiros/painel/comissoes">
@@ -257,7 +258,7 @@ function WalletActions({ availableInCents }: { availableInCents: number }) {
   );
 }
 
-export function PartnerStatementScreen() {
+function PartnerStatementPage() {
   const dashboard = usePartnerDashboard();
   const transactions = usePartnerTransactions();
   return (
@@ -288,7 +289,7 @@ export function PartnerStatementScreen() {
   );
 }
 
-export function PartnerBenefitsScreen() {
+function PartnerBenefitsPage() {
   const profile = usePartnerProfile();
   const requests = usePartnerBenefitRequests();
   const change = useRequestBenefitChange();
@@ -352,6 +353,13 @@ export function PartnerBenefitsScreen() {
     </PartnerShell>
   );
 }
+
+export const PartnerProgramScreen = withBackendCapability('partnerProgram', PartnerProgramPage);
+export const PartnerDashboardScreen = withBackendCapability('partnerProgram', PartnerDashboardPage);
+export const PartnerCouponsScreen = withBackendCapability('partnerProgram', PartnerCouponsPage);
+export const PartnerCommissionsScreen = withBackendCapability('partnerProgram', PartnerCommissionsPage);
+export const PartnerStatementScreen = withBackendCapability('partnerProgram', PartnerStatementPage);
+export const PartnerBenefitsScreen = withBackendCapability('partnerProgram', PartnerBenefitsPage);
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },

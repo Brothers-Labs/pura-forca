@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { ShoppingBag } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 
+import { useDependencies } from '@/core/providers/dependencies-context';
 import { ShippingCalculator } from '@/features/shipping/components/shipping-calculator';
 import { StoreScreen } from '@/features/store/components/store-screen';
 import { AppText } from '@/shared/components/app-text';
@@ -22,6 +23,7 @@ import { useCartStore } from '../store/cart.store';
 
 export function CartScreen() {
   const { isDesktop } = useBreakpoint();
+  const { capabilities } = useDependencies();
   const { items, totals, shipping } = useCartSummary();
   const selectShipping = useCartStore((state) => state.selectShipping);
 
@@ -52,29 +54,33 @@ export function CartScreen() {
                 <CartItemRow key={item.id} item={item} />
               ))}
             </Surface>
-            <Surface title="Entrega">
-              <ShippingCalculator
-                items={items.map((item) => ({
-                  productId: item.productId,
-                  variantId: item.variantId,
-                  quantity: item.quantity,
-                }))}
-                initialPostalCode={shipping?.postalCode ?? ''}
-                selectedOptionId={shipping?.option.id ?? null}
-                onSelect={(postalCode, option) => selectShipping({ postalCode, option })}
-              />
-            </Surface>
+            {capabilities.shippingQuotes ? (
+              <Surface title="Entrega">
+                <ShippingCalculator
+                  items={items.map((item) => ({
+                    productId: item.productId,
+                    variantId: item.variantId,
+                    quantity: item.quantity,
+                  }))}
+                  initialPostalCode={shipping?.postalCode ?? ''}
+                  selectedOptionId={shipping?.option.id ?? null}
+                  onSelect={(postalCode, option) => selectShipping({ postalCode, option })}
+                />
+              </Surface>
+            ) : null}
           </View>
           <View style={[styles.aside, isDesktop && styles.asideDesktop]}>
             <Surface title="Resumo">
               <CouponInput />
               <CartSummary totals={totals} hasShipping={shipping !== null} />
-              <Button
-                label="Finalizar compra"
-                fullWidth
-                onPress={() => router.push('/checkout')}
-                testID="cart-checkout"
-              />
+              {capabilities.onlineCheckout ? (
+                <Button
+                  label="Finalizar compra"
+                  fullWidth
+                  onPress={() => router.push('/checkout')}
+                  testID="cart-checkout"
+                />
+              ) : null}
               <WhatsAppOrderButton />
               <Button
                 label="Continuar comprando"

@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { env } from '@/core/config/env';
 import { isAppErrorWithCode } from '@/core/errors/app-error';
+import { useDependencies } from '@/core/providers/dependencies-context';
 import { ShippingCalculator } from '@/features/shipping/components/shipping-calculator';
 import { StoreScreen } from '@/features/store/components/store-screen';
 import { useFaq, useStoreSettings } from '@/features/store/hooks/use-store';
@@ -29,6 +30,7 @@ const FAQ_LIMIT = 3;
 export function ProductDetailScreen() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
   const { isDesktop } = useBreakpoint();
+  const { capabilities } = useDependencies();
   const productQuery = useProduct(typeof slug === 'string' ? slug : '');
   const product = productQuery.data;
   const reviewsQuery = useProductReviews(product?.id);
@@ -95,9 +97,13 @@ export function ProductDetailScreen() {
             product={product}
             reviewSummary={reviewsQuery.data?.summary ?? null}
           />
-          <Surface title="Frete e prazo">
-            <ShippingCalculator items={[{ productId: product.id, variantId: null, quantity: 1 }]} />
-          </Surface>
+          {capabilities.shippingQuotes ? (
+            <Surface title="Frete e prazo">
+              <ShippingCalculator
+                items={[{ productId: product.id, variantId: null, quantity: 1 }]}
+              />
+            </Surface>
+          ) : null}
         </View>
       </View>
       <ProductDetailsSections
