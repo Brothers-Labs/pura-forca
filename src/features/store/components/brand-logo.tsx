@@ -1,8 +1,10 @@
 import { Link } from 'expo-router';
+import type { PropsWithChildren } from 'react';
 import { StyleSheet } from 'react-native';
 
 import { brandAssets } from '@/shared/assets/asset-manifest';
 import { SmartImage } from '@/shared/components/smart-image';
+import { useGuardedLinkPress } from '@/shared/hooks/use-guarded-link-press';
 import { radius } from '@/shared/theme';
 
 /**
@@ -20,9 +22,19 @@ export function BrandLogo({ height, isLink = true }: { height: number; isLink?: 
     />
   );
   if (!isLink) return image;
+  return <HomeLink>{image}</HomeLink>;
+}
+
+function HomeLink({ children }: PropsWithChildren) {
+  // The admin header shows the logo above forms, so leaving through it must respect unsaved edits.
+  const guardedPress = useGuardedLinkPress('/');
   return (
-    <Link href="/" accessibilityLabel="Pura Força Suplementos — página inicial">
-      {image}
+    <Link
+      href="/"
+      accessibilityLabel="Pura Força Suplementos — página inicial"
+      onPress={guardedPress}
+    >
+      {children}
     </Link>
   );
 }
