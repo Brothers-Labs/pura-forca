@@ -1,6 +1,6 @@
-import { Check, ChevronDown } from 'lucide-react-native';
+import { Check, ChevronDown, Plus } from 'lucide-react-native';
 import { useId, useMemo, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View, type TextInputKeyPressEvent } from 'react-native';
 
 import { Button } from '@/shared/components/button';
 import { AppText } from '@/shared/components/app-text';
@@ -15,12 +15,17 @@ import { normalizeForSearch } from '@/shared/utils/text';
 
 import type { ReferenceOption } from '../models/reference-option';
 
+/** Rendering every record of a large catalog would slow the dialog; search narrows the rest. */
+export const MAX_VISIBLE_REFERENCE_OPTIONS = 50;
+
 interface ReferenceFieldBaseProps {
   readonly label: string;
   readonly options: readonly ReferenceOption[];
   readonly isLoading: boolean;
   readonly error: string | null;
   readonly testID: string;
+  /** Registers a new record without leaving the form, e.g. "Cadastrar marca". */
+  readonly createAction?: { readonly label: string; readonly onPress: () => void };
 }
 
 interface SingleReferenceFieldProps extends ReferenceFieldBaseProps {
@@ -68,12 +73,14 @@ function SingleOptionRow({
   label,
   description,
   isSelected,
+  isHighlighted,
   onPress,
   testID,
 }: {
   label: string;
   description: string | null;
   isSelected: boolean;
+  isHighlighted: boolean;
   onPress: () => void;
   testID: string;
 }) {
@@ -88,8 +95,9 @@ function SingleOptionRow({
       testID={testID}
       style={[
         styles.option,
-        isHovered && styles.optionHovered,
+        (isHovered || isHighlighted) && styles.optionHovered,
         isSelected && styles.optionSelected,
+        isHighlighted && styles.optionHighlighted,
         isFocused && styles.focused,
       ]}
     >
@@ -108,25 +116,39 @@ function SingleOptionRow({
 
 /**
  * Combobox for fields that link to another record by id: shows the record names, searches by
- * name, description or id, and stores only the id.
+ * name, description or id, and stores only the id. From the search field, the arrow keys move
+ * through the results and Enter picks the highlighted one.
  */
 export function ReferenceField(props: ReferenceFieldProps) {
-  const { label, options, isLoading, error, testID } = props;
+  const { label, options, isLoading, error, testID, createAction } = props;
   const [isOpen, setIsOpen] = useState(false);
   const [search, setSearch] = useState('');
+  const [highlightedIndex, setHighlightedIndex] = useState(0);
+  const [hasUsedArrowKeys, setHasUsedArrowKeys] = useState(false);
   const trigger = useInteractionState();
   const listboxId = useId();
   const values = selectedValues(props);
   const summary = describeSelection(values, options);
 
-  const visibleOptions = useMemo(() => {
+  const matchingOptions = useMemo(() => {
     const normalizedSearch = normalizeForSearch(search.trim());
     return options.filter((option) => matchesSearch(option, normalizedSearch));
   }, [options, search]);
+  const visibleOptions = matchingOptions.slice(0, MAX_VISIBLE_REFERENCE_OPTIONS);
+  const hiddenCount = matchingOptions.length - visibleOptions.length;
+  // The highlight appears once the keyboard is in use, so a mouse user sees no stray marker.
+  const isHighlightVisible = hasUsedArrowKeys || search.trim() !== '';
 
   const close = () => {
     setIsOpen(false);
     setSearch('');
+    setHighlightedIndex(0);
+    setHasUsedArrowKeys(false);
+  };
+
+  const changeSearch = (value: string) => {
+    setSearch(value);
+    setHighlightedIndex(0);
   };
 
   const choose = (value: string | null) => {
@@ -140,6 +162,40 @@ export function ReferenceField(props: ReferenceFieldProps) {
     props.onChange(value);
     close();
   };
+
+  const moveHighlight = (event: TextInputKeyPressEvent) => {
+    const { key } = event.nativeEvent;
+    if (key !== 'ArrowDown' && key !== 'ArrowUp') return;
+    event.preventDefault();
+    if (visibleOptions.length === 0) return;
+    setHasUsedArrowKeys(true);
+    const step = key === 'ArrowDown' ? 1 : -1;
+    setHighlightedIndex(
+      (current) => (current + step + visibleOptions.length) % visibleOptions.length,
+    );
+  };
+
+  const chooseHighlighted = () => {
+    if (!isHighlightVisible) return;
+    const option = visibleOptions[highlightedIndex];
+    if (option) choose(option.value);
+  };
+
+  const startCreating = () => {
+    if (!createAction) return;
+    close();
+    createAction.onPress();
+  };
+
+  const createButton = createAction ? (
+    <Button
+      label={createAction.label}
+      variant="ghost"
+      icon={Plus}
+      onPress={startCreating}
+      testID={`${testID}-create`}
+    />
+  ) : null;
 
   return (
     <View style={styles.container}>
@@ -181,20 +237,29 @@ export function ReferenceField(props: ReferenceFieldProps) {
         title={label}
         onClose={close}
         footer={
-          props.isMultiple ? (
-            <Button
-              label={`Concluir (${values.length})`}
-              onPress={close}
-              testID={`${testID}-done`}
-            />
+          props.isMultiple || createButton ? (
+            <View style={styles.footer}>
+              {createButton}
+              {props.isMultiple ? (
+                <Button
+                  label={`Concluir (${values.length})`}
+                  onPress={close}
+                  testID={`${testID}-done`}
+                />
+              ) : null}
+            </View>
           ) : undefined
         }
       >
         <TextField
           label="Buscar"
           value={search}
-          onChangeText={setSearch}
+          onChangeText={changeSearch}
+          onKeyPress={moveHighlight}
+          onSubmitEditing={chooseHighlighted}
+          submitBehavior="submit"
           placeholder="Nome, código ou ID"
+          helperText="Use as setas para navegar e Enter para escolher."
           autoFocus
           testID={`${testID}-search`}
         />
@@ -206,37 +271,52 @@ export function ReferenceField(props: ReferenceFieldProps) {
                 label={EMPTY_SELECTION_LABEL}
                 description={null}
                 isSelected={props.value === null}
+                isHighlighted={false}
                 onPress={() => choose(null)}
                 testID={`${testID}-option-none`}
               />
             ) : null}
-            {visibleOptions.map((option) =>
+            {visibleOptions.map((option, index) =>
               props.isMultiple ? (
-                <Checkbox
+                <View
                   key={option.value}
-                  label={option.label}
-                  description={
-                    option.description ? (
-                      <AppText variant="caption" color="textSecondary">
-                        {option.description}
-                      </AppText>
-                    ) : undefined
-                  }
-                  isSelected={values.includes(option.value)}
-                  onToggle={() => choose(option.value)}
-                  testID={`${testID}-option-${option.value}`}
-                />
+                  style={[
+                    styles.checkboxRow,
+                    isHighlightVisible && index === highlightedIndex && styles.optionHighlighted,
+                  ]}
+                >
+                  <Checkbox
+                    label={option.label}
+                    description={
+                      option.description ? (
+                        <AppText variant="caption" color="textSecondary">
+                          {option.description}
+                        </AppText>
+                      ) : undefined
+                    }
+                    isSelected={values.includes(option.value)}
+                    onToggle={() => choose(option.value)}
+                    testID={`${testID}-option-${option.value}`}
+                  />
+                </View>
               ) : (
                 <SingleOptionRow
                   key={option.value}
                   label={option.label}
                   description={option.description}
                   isSelected={props.value === option.value}
+                  isHighlighted={isHighlightVisible && index === highlightedIndex}
                   onPress={() => choose(option.value)}
                   testID={`${testID}-option-${option.value}`}
                 />
               ),
             )}
+            {hiddenCount > 0 ? (
+              <AppText variant="caption" color="textSecondary" testID={`${testID}-more`}>
+                Mostrando {visibleOptions.length} de {matchingOptions.length}. Refine a busca para
+                encontrar os demais.
+              </AppText>
+            ) : null}
             {!isLoading && visibleOptions.length === 0 ? (
               <AppText variant="small" color="textSecondary">
                 Nenhum registro encontrado.
@@ -278,6 +358,15 @@ const styles = StyleSheet.create({
   },
   optionHovered: { backgroundColor: colors.backgroundSecondary },
   optionSelected: { backgroundColor: colors.backgroundSecondary },
+  optionHighlighted: { borderLeftWidth: 3, borderLeftColor: colors.textPrimary },
   optionText: { flex: 1, minWidth: 0 },
+  checkboxRow: { borderRadius: radius.md, paddingLeft: spacing.xs },
+  footer: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
   focused: { outlineColor: colors.focus, outlineWidth: 2, outlineStyle: 'solid', outlineOffset: 1 },
 });
