@@ -52,4 +52,37 @@ test.describe('navegação mobile', () => {
     await menu.getByRole('link', { name: 'Produtos' }).click();
     await expect(page).toHaveURL(/\/admin\/produtos/);
   });
+
+  test('listagem do admin no celular vira cartões ordenáveis e abre o formulário à vista', async ({
+    page,
+  }) => {
+    await login(page, 'admin@demo.puraforca.com.br');
+    await gotoApp(page, '/admin/produtos');
+    await expect(byTestId(page, 'data-table-cards')).toBeVisible();
+    await expect(page.getByRole('table')).toHaveCount(0);
+
+    const priceChip = byTestId(page, 'data-table-mobile-sort-2');
+    await priceChip.click();
+    await expect(priceChip).toContainText('↑');
+    await priceChip.click();
+    await expect(priceChip).toContainText('↓');
+
+    // The form opens above the list; editing the last card must bring it into view.
+    const lastActions = page.locator('[data-testid^="actions-"]').filter({ visible: true }).last();
+    const actionsTestId = (await lastActions.getAttribute('data-testid')) ?? '';
+    await lastActions.click();
+    await byTestId(page, actionsTestId.replace('actions-', 'edit-')).click();
+    await expect(byTestId(page, 'field-name')).toBeInViewport();
+  });
+
+  test('dashboard do admin mostra duas métricas por linha no celular', async ({ page }) => {
+    await login(page, 'admin@demo.puraforca.com.br');
+    await gotoApp(page, '/admin');
+
+    const ticket = await page.getByText('Ticket médio', { exact: true }).boundingBox();
+    const awaiting = await page.getByText('Aguardando pagamento', { exact: true }).boundingBox();
+    expect(ticket).not.toBeNull();
+    expect(awaiting).not.toBeNull();
+    expect(Math.abs((ticket?.y ?? 0) - (awaiting?.y ?? 0))).toBeLessThan(2);
+  });
 });

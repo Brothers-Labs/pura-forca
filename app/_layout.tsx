@@ -11,6 +11,7 @@ import { Platform } from 'react-native';
 
 import { AppProviders } from '@/core/providers/app-providers';
 import { HydrationMarker } from '@/core/providers/hydration-marker';
+import { UnsavedChangesDialogHost } from '@/shared/components/unsaved-changes-dialog';
 
 export default function RootLayout() {
   const [areFontsLoaded] = useFonts({
@@ -30,6 +31,7 @@ export default function RootLayout() {
       <HydrationMarker />
       <StatusBar style="light" />
       <Slot />
+      <UnsavedChangesDialogHost />
     </AppProviders>
   );
 }

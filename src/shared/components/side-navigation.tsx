@@ -1,4 +1,4 @@
-import { Link, usePathname, type Href } from 'expo-router';
+import { Link, router, usePathname, type Href } from 'expo-router';
 import { ChevronDown, ChevronRight, ChevronUp } from 'lucide-react-native';
 import { useState, type ComponentType } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
@@ -12,6 +12,7 @@ import {
   navigationGroupKey,
   useNavigationPreferencesStore,
 } from '@/shared/store/navigation-preferences.store';
+import { useUnsavedChangesStore } from '@/shared/store/unsaved-changes.store';
 
 import { AppText } from './app-text';
 import type { IconComponentProps } from './button';
@@ -54,8 +55,19 @@ function NavigationLink({ item, isActive }: { item: SideNavigationItem; isActive
   const { isHovered, isFocused, handlers } = useInteractionState();
   const Icon = item.icon;
   const foreground = isActive ? colors.textInverse : colors.textPrimary;
+  const hasUnsavedChanges = useUnsavedChangesStore((state) => state.dirtySourceIds.length > 0);
+  const requestLeave = useUnsavedChangesStore((state) => state.requestLeave);
   return (
-    <Link href={item.href} asChild>
+    <Link
+      href={item.href}
+      asChild
+      onPress={(event) => {
+        if (!hasUnsavedChanges) return;
+        // Prevented events are not followed by the Link; navigation resumes once confirmed.
+        event.preventDefault();
+        requestLeave(() => router.push(item.href));
+      }}
+    >
       <Pressable
         {...handlers}
         role="link"
@@ -86,13 +98,14 @@ function NavigationLink({ item, isActive }: { item: SideNavigationItem; isActive
 function NavigationActionButton({ action }: { action: SideNavigationAction }) {
   const { isHovered, isFocused, handlers } = useInteractionState();
   const Icon = action.icon;
+  const requestLeave = useUnsavedChangesStore((state) => state.requestLeave);
   return (
     <Pressable
       {...handlers}
       accessibilityRole="button"
       accessibilityState={{ busy: action.isLoading === true }}
       disabled={action.isLoading}
-      onPress={action.onPress}
+      onPress={() => requestLeave(action.onPress)}
       testID={action.testID}
       style={[styles.row, isHovered && styles.rowHovered, isFocused && styles.focused]}
     >

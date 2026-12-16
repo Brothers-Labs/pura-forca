@@ -103,6 +103,9 @@ Pendente de validação pela Pura Força:
 
 ## Quality gates da última entrega
 
+`feat/admin-navigation-guard-mobile` (16/12/2026): lint, typecheck, 233 testes
+unitários/integração, build web sem cache, geração de SEO e 270 testes E2E (4 viewports, nenhum
+pulado) aprovados localmente.
 `feat/admin-usability` (16/12/2026): lint, typecheck, 233 testes unitários/integração, build web
 sem cache, geração de SEO e 267 testes E2E (4 viewports) aprovados localmente.
 `feat/whatsapp-orders-lifecycle-backend` (16/12/2026): lint, typecheck, 227 testes
@@ -132,6 +135,9 @@ A migration `20261216000000_whatsapp_orders.sql` passou em `supabase/tests/whats
   campos de referência com teclado, limite de opções e cadastro rápido; formulários avisam sobre
   alterações não salvas; o menu lembra os grupos abertos; estoque da vitrine atualizado após
   converter pedido WhatsApp.
+- `feat/admin-navigation-guard-mobile`: menu lateral confirma antes de sair com alterações não
+  salvas; admin no celular com ordenação dos cartões, métricas em duas colunas e formulário
+  sempre à vista; ações do menu “Ações” rodam depois que ele fecha.
 - Pendente com autorização: aplicar as migrations `20261130000000_whatsapp_order_channels.sql` e
   `20261216000000_whatsapp_orders.sql` em homologação/produção.
 
