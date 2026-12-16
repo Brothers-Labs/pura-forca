@@ -9,7 +9,10 @@ import { TextField } from '@/shared/components/text-field';
 import { colors, radius, spacing } from '@/shared/theme';
 import { formatCentsForInput, parseCurrencyInputToCents } from '@/shared/utils/money';
 
+import { useReferenceOptions } from '../hooks/use-admin';
+import type { ReferenceOption, ReferenceResource } from '../models/reference-option';
 import { getAtPath, setAtPath } from '../utils/object-path';
+import { ReferenceField } from './reference-field';
 
 export type FieldDescriptor =
   | { readonly kind: 'text' | 'multiline' | 'nullableText'; readonly path: string; readonly label: string }
@@ -22,7 +25,22 @@ export type FieldDescriptor =
       readonly path: string;
       readonly label: string;
       readonly options: readonly { readonly value: string; readonly label: string }[];
-    };
+    }
+  | ReferenceFieldDescriptor;
+
+/** A link to other records by id, edited by picking them by name. */
+export interface ReferenceFieldDescriptor {
+  readonly kind: 'reference' | 'referenceList';
+  readonly path: string;
+  readonly label: string;
+  readonly resource: ReferenceResource;
+  /** Single references only: allows clearing the link (stored as null). */
+  readonly isOptional?: boolean;
+  /** Narrows the choices using the record being edited, e.g. subcategories of its category. */
+  readonly filterOptions?: (option: ReferenceOption, draft: unknown) => boolean;
+  /** Paths reset to null when this value changes, e.g. the subcategory when the category changes. */
+  readonly clearsPaths?: readonly string[];
+}
 
 export interface FieldSection {
   readonly title: string;
@@ -70,6 +88,45 @@ function fromInputText(field: FieldDescriptor, text: string): unknown {
   }
 }
 
+function toIdList(value: unknown): readonly string[] {
+  return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : [];
+}
+
+function ReferenceInput({
+  field,
+  draft,
+  error,
+  onChange,
+}: {
+  field: ReferenceFieldDescriptor;
+  draft: unknown;
+  error: string | null;
+  onChange: (value: unknown) => void;
+}) {
+  const { options, isLoading } = useReferenceOptions(field.resource);
+  const { filterOptions } = field;
+  const value = getAtPath(draft, field.path);
+  const selected = field.kind === 'referenceList' ? toIdList(value) : [value];
+  // Records already linked stay listed even outside the filter, so they show by name.
+  const visibleOptions = filterOptions
+    ? options.filter((option) => filterOptions(option, draft) || selected.includes(option.value))
+    : options;
+  const common = { label: field.label, options: visibleOptions, isLoading, error, testID: `field-${field.path}` };
+
+  if (field.kind === 'referenceList') {
+    return <ReferenceField {...common} isMultiple value={toIdList(value)} onChange={onChange} />;
+  }
+  return (
+    <ReferenceField
+      {...common}
+      isMultiple={false}
+      isOptional={field.isOptional === true}
+      value={typeof value === 'string' && value !== '' ? value : null}
+      onChange={onChange}
+    />
+  );
+}
+
 function issuesByPath(error: unknown): Record<string, string> {
   if (!(error instanceof AppError) || error.code !== 'VALIDATION_FAILED') return {};
   const details = error.details as { path?: string | null } | null;
@@ -108,6 +165,23 @@ export function EntityForm<TEntity>({
     const errorMessage = fieldErrors[field.path] ?? null;
     if (field.kind === 'boolean') {
       return <Checkbox key={field.path} label={field.label} isSelected={value === true} onToggle={() => update(field, value !== true)} />;
+    }
+    if (field.kind === 'reference' || field.kind === 'referenceList') {
+      return (
+        <ReferenceInput
+          key={field.path}
+          field={field}
+          draft={draft}
+          error={errorMessage}
+          onChange={(next) =>
+            setDraft((current) => {
+              const updated = setAtPath(current, field.path, next);
+              if (getAtPath(current, field.path) === next) return updated;
+              return (field.clearsPaths ?? []).reduce((entity, path) => setAtPath(entity, path, null), updated);
+            })
+          }
+        />
+      );
     }
     if (field.kind === 'select') {
       return (

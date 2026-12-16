@@ -65,6 +65,30 @@ test.describe('acesso e administração', () => {
     await expect(page.getByText('Acesso não autorizado')).toBeVisible();
   });
 
+  test('ligações por ID são escolhidas pelo nome em uma lista com busca', async ({ page }) => {
+    await login(page, 'admin@demo.puraforca.com.br');
+    await gotoApp(page, '/admin/produtos');
+    await byTestId(page, 'actions-prd_001').click();
+    await byTestId(page, 'edit-prd_001').click();
+
+    const category = byTestId(page, 'field-categoryId');
+    await expect(category).toContainText('Creatina');
+    await expect(byTestId(page, 'field-brandId')).toContainText('Essential Nutrition');
+    await expect(byTestId(page, 'field-manufacturerId')).not.toContainText('manufacturer_');
+
+    await category.click();
+    await byTestId(page, 'field-categoryId-search').fill('whey');
+    await expect(byTestId(page, 'field-categoryId-option-cat_creatina')).toHaveCount(0);
+    await byTestId(page, 'field-categoryId-option-cat_whey_protein').click();
+    await expect(category).toContainText('Whey Protein');
+
+    await byTestId(page, 'entity-save').click();
+    await expect(page.getByText('Alterações salvas.')).toBeVisible();
+    await byTestId(page, 'actions-prd_001').click();
+    await byTestId(page, 'edit-prd_001').click();
+    await expect(byTestId(page, 'field-categoryId')).toContainText('Whey Protein');
+  });
+
   test('alteração administrativa de produto reflete na loja', async ({ page }) => {
     await login(page, 'admin@demo.puraforca.com.br');
     await gotoApp(page, '/admin/produtos');

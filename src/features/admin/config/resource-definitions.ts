@@ -6,7 +6,19 @@ import { generateId } from '@/shared/utils/id';
 import { formatCurrency } from '@/shared/utils/money';
 
 import type { FieldSection } from '../components/entity-form';
+import type { ReferenceOption } from '../models/reference-option';
+import { getAtPath } from '../utils/object-path';
 import type { AdminEntityMap, AdminResource } from '../repositories/admin.repository';
+
+/** Products link to a top-level category; subcategories are chosen in their own field. */
+const isRootCategory = (option: ReferenceOption): boolean => option.parentId === null;
+
+const isSubcategoryOfDraftCategory = (option: ReferenceOption, draft: unknown): boolean =>
+  option.parentId !== null && option.parentId === getAtPath(draft, 'categoryId');
+
+/** Only top-level categories can be parents, and a category is never its own parent. */
+const isPossibleParentCategory = (option: ReferenceOption, draft: unknown): boolean =>
+  option.parentId === null && option.value !== getAtPath(draft, 'id');
 
 export interface ResourceColumn<TEntity> {
   readonly label: string;
@@ -52,10 +64,24 @@ const products: AdminResourceDefinition<'products'> = {
         { kind: 'text', path: 'name', label: 'Nome' },
         { kind: 'text', path: 'sku', label: 'SKU' },
         { kind: 'text', path: 'slug', label: 'Slug' },
-        { kind: 'text', path: 'categoryId', label: 'ID da categoria' },
-        { kind: 'nullableText', path: 'subcategoryId', label: 'ID da subcategoria' },
-        { kind: 'text', path: 'brandId', label: 'ID da marca' },
-        { kind: 'text', path: 'manufacturerId', label: 'ID do fabricante' },
+        {
+          kind: 'reference',
+          path: 'categoryId',
+          label: 'Categoria',
+          resource: 'categories',
+          filterOptions: isRootCategory,
+          clearsPaths: ['subcategoryId'],
+        },
+        {
+          kind: 'reference',
+          path: 'subcategoryId',
+          label: 'Subcategoria',
+          resource: 'categories',
+          isOptional: true,
+          filterOptions: isSubcategoryOfDraftCategory,
+        },
+        { kind: 'reference', path: 'brandId', label: 'Marca', resource: 'brands' },
+        { kind: 'reference', path: 'manufacturerId', label: 'Fabricante', resource: 'manufacturers' },
         { kind: 'text', path: 'shortDescription', label: 'Descrição curta' },
         { kind: 'multiline', path: 'description', label: 'Descrição' },
         { kind: 'list', path: 'tags', label: 'Tags' },
@@ -168,7 +194,14 @@ const categories: AdminResourceDefinition<'categories'> = {
       fields: [
         { kind: 'text', path: 'name', label: 'Nome' },
         { kind: 'text', path: 'slug', label: 'Slug' },
-        { kind: 'nullableText', path: 'parentId', label: 'ID da categoria pai (subcategoria)' },
+        {
+          kind: 'reference',
+          path: 'parentId',
+          label: 'Categoria pai (preencha para criar uma subcategoria)',
+          resource: 'categories',
+          isOptional: true,
+          filterOptions: isPossibleParentCategory,
+        },
         { kind: 'nullableText', path: 'description', label: 'Descrição' },
         { kind: 'integer', path: 'position', label: 'Ordem' },
         { kind: 'boolean', path: 'showInMenu', label: 'Exibir no menu' },
@@ -205,7 +238,7 @@ const brands: AdminResourceDefinition<'brands'> = {
       fields: [
         { kind: 'text', path: 'name', label: 'Nome' },
         { kind: 'text', path: 'slug', label: 'Slug' },
-        { kind: 'text', path: 'manufacturerId', label: 'ID do fabricante' },
+        { kind: 'reference', path: 'manufacturerId', label: 'Fabricante', resource: 'manufacturers' },
         { kind: 'nullableText', path: 'logoUrl', label: 'Logo (caminho ou URL autorizada)' },
         { kind: 'integer', path: 'position', label: 'Ordem' },
         { kind: 'boolean', path: 'featured', label: 'Exibir em Principais Marcas' },
@@ -422,10 +455,10 @@ const coupons: AdminResourceDefinition<'coupons'> = {
         { kind: 'nullableInteger', path: 'usageLimitPerCustomer', label: 'Limite por cliente' },
         { kind: 'boolean', path: 'firstPurchaseOnly', label: 'Somente primeira compra' },
         { kind: 'boolean', path: 'combinableWithPromotions', label: 'Vale para produtos em promoção' },
-        { kind: 'list', path: 'eligibleCategoryIds', label: 'Categorias elegíveis (IDs)' },
-        { kind: 'list', path: 'eligibleProductIds', label: 'Produtos elegíveis (IDs)' },
-        { kind: 'list', path: 'eligibleManufacturerIds', label: 'Fabricantes elegíveis (IDs)' },
-        { kind: 'nullableText', path: 'partnerId', label: 'ID do parceiro vinculado' },
+        { kind: 'referenceList', path: 'eligibleCategoryIds', label: 'Categorias elegíveis', resource: 'categories' },
+        { kind: 'referenceList', path: 'eligibleProductIds', label: 'Produtos elegíveis', resource: 'products' },
+        { kind: 'referenceList', path: 'eligibleManufacturerIds', label: 'Fabricantes elegíveis', resource: 'manufacturers' },
+        { kind: 'reference', path: 'partnerId', label: 'Parceiro vinculado', resource: 'partners', isOptional: true },
         { kind: 'nullableText', path: 'campaignName', label: 'Campanha' },
         { kind: 'nullableText', path: 'startsAt', label: 'Início (ISO 8601)' },
         { kind: 'nullableText', path: 'expiresAt', label: 'Expiração (ISO 8601)' },
@@ -475,8 +508,8 @@ const promotions: AdminResourceDefinition<'promotions'> = {
       fields: [
         { kind: 'text', path: 'name', label: 'Nome' },
         { kind: 'multiline', path: 'description', label: 'Descrição' },
-        { kind: 'list', path: 'productIds', label: 'Produtos (IDs)' },
-        { kind: 'list', path: 'categoryIds', label: 'Categorias (IDs)' },
+        { kind: 'referenceList', path: 'productIds', label: 'Produtos', resource: 'products' },
+        { kind: 'referenceList', path: 'categoryIds', label: 'Categorias', resource: 'categories' },
         { kind: 'nullableText', path: 'startsAt', label: 'Início (ISO 8601)' },
         { kind: 'nullableText', path: 'endsAt', label: 'Fim (ISO 8601)' },
         { kind: 'boolean', path: 'active', label: 'Ativa' },

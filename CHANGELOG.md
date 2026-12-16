@@ -7,6 +7,11 @@ tem versões publicadas; as entradas são agrupadas por entrega em `staging`.
 
 ### Adicionado
 
+- Campos que ligam registros por ID viram seleção pelo nome, com busca por nome, código ou ID:
+  categoria, subcategoria, marca e fabricante do produto; categoria pai; fabricante da marca;
+  parceiro, categorias, produtos e fabricantes elegíveis do cupom; produtos e categorias da
+  promoção. A subcategoria lista só as filhas da categoria escolhida e é limpa quando a categoria
+  muda. Um ID sem registro aparece como “(não encontrado)” em vez de sumir.
 - Menu do admin com grupos recolhíveis: Dashboard fixo no topo e Catálogo, Vendas, Parceiros,
   Conteúdo da loja, Sistema e Minha conta (por último) abrindo e fechando pelo título. O grupo da
   página atual já vem aberto. Administradores veem o mesmo menu em Minha conta. No celular, o

@@ -103,17 +103,19 @@ Pendente de validação pela Pura Força:
 
 ## Quality gates da última entrega
 
-`feat/whatsapp-orders-and-channel-coupons` (15/12/2026): lint, typecheck, 209 testes
-unitários/integração, build web e 256 testes E2E (4 viewports) aprovados localmente, incluindo o
-registro do pedido do WhatsApp, a tela “Pedidos WhatsApp” do admin e o cupom restrito ao canal.
+`feat/admin-collapsible-navigation` e `feat/admin-reference-selects` (15/12/2026): lint,
+typecheck, 211 testes unitários/integração, build web sem cache e 259 testes E2E (4 viewports)
+aprovados localmente. A `staging` anterior (`6f59d17`) também foi validada num checkout limpo,
+como no CI: lint, typecheck, 209 testes, build e 256 E2E.
 
 ## Último commit relevante
 
-`feat/whatsapp-orders-and-channel-coupons`: pedidos do WhatsApp registrados na loja (número `WA-n`
-na mensagem, admin com situação do atendimento), canal de compra nos cupons (`WHATSAPP-AMIGOS` só no
-WhatsApp) e saudação e formas de pagamento da mensagem editáveis em Configurações. No modo
-`supabase` esses fluxos usam o contrato REST; ainda não há tabela `whatsapp_orders` nem coluna
-`coupons.sales_channel` propostas.
+- `fix/ci-expo-web-types`: o GitHub Actions falhava no typecheck desde o zoom de imagem porque
+  `src/shared/types/expo-env.d.ts` era ignorado pelo `.gitignore`; a regra agora vale só na raiz.
+- `feat/admin-collapsible-navigation`: menu do admin com grupos recolhíveis e Minha conta por
+  último; administradores veem o mesmo menu na área do cliente.
+- `feat/admin-reference-selects`: campos ligados por ID escolhidos pelo nome, com busca, em todos
+  os cadastros.
 ## Próxima tarefa recomendada
 
 Ver [docs/NEXT_STEPS.md](docs/NEXT_STEPS.md): liberar a vitrine no Supabase (com autorização) e decidir
