@@ -14,16 +14,17 @@ import { ToastHost } from '@/shared/components/toast';
 import { useBreakpoint } from '@/shared/hooks/use-breakpoint';
 import { colors, spacing } from '@/shared/theme';
 
-import { adminNavigationGroups } from '../config/admin-navigation';
+import { useAdminNavigationGroups } from '../hooks/use-admin-navigation';
 
 function AdminNavigation() {
   const { user } = useSession();
   const logout = useLogout();
+  const groups = useAdminNavigationGroups();
   return (
     <SideNavigation
       ariaLabel="Administração"
       header={{ title: user?.name ?? 'Administração', subtitle: user?.email }}
-      groups={adminNavigationGroups}
+      groups={groups}
       actions={[
         {
           label: 'Sair',
