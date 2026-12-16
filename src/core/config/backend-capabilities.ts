@@ -34,7 +34,7 @@ const FULL_CAPABILITIES: BackendCapabilities = {
   adminRoutes: 'all',
 };
 
-/** Storefront, account and WhatsApp orders: the domains already served by Supabase. */
+/** Storefront, account, WhatsApp orders and customers: the domains already served by Supabase. */
 const SUPABASE_CAPABILITIES: BackendCapabilities = {
   onlineCheckout: false,
   coupons: false,
@@ -42,12 +42,14 @@ const SUPABASE_CAPABILITIES: BackendCapabilities = {
   addressLookup: false,
   stockAlerts: false,
   partnerProgram: false,
-  adminRoutes: ['/admin/pedidos-whatsapp'],
+  adminRoutes: ['/admin', '/admin/pedidos-whatsapp', '/admin/clientes'],
 };
 
-/** Pages that exist only for a feature; any path below them requires it too. */
+/**
+ * Pages that exist only for a feature; any path below them requires it too. "Meus pedidos"
+ * (/minha-conta/pedidos) is not here: it also lists the WhatsApp orders.
+ */
 const FEATURE_ROUTES: readonly { readonly path: string; readonly feature: BackendFeature }[] = [
-  { path: '/minha-conta/pedidos', feature: 'onlineCheckout' },
   { path: '/pedidos', feature: 'onlineCheckout' },
   { path: '/parceiros', feature: 'partnerProgram' },
 ];

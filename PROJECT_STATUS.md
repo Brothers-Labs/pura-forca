@@ -33,12 +33,14 @@ Screen → Hook → Service → Repository (interface) → Mock, HTTP ou Supabas
 | Demonstração na Vercel                            | Integração Git ativa; aguarda merge em `main`      |
 | SEO técnico (pré-renderização, sitemap, robots)   | Concluída (`feat/seo-foundation`); ver SEO.md      |
 | Compra pelo WhatsApp (carrinho, admin, banco)     | Em produção no Supabase; testada ponta a ponta     |
+| Clientes, dashboard e Meus pedidos no Supabase    | Prontos; migration `20261217000000` sem aplicar    |
 | Menu lateral das áreas logadas                    | Concluída (`feat/account-sidebar`)                 |
 
 ## Funcionalidades
 
 - **Reais (Supabase)**: leitura de catálogo, Home e configurações; login, cadastro, recuperação e troca
-  de senha; perfil e endereços. Leitura dos números de WhatsApp pronta, dependente da migration.
+  de senha; perfil e endereços; compra pelo WhatsApp. Cadastro de clientes pelos pedidos, Clientes e
+  Dashboard no admin e pedidos WhatsApp em "Meus pedidos" dependem da migration `20261217000000`.
 - **Mockadas**: todo o fluxo em Mock Mode, incluindo carrinho, cupons, frete, checkout, pagamentos,
   pedidos, parceiros e admin.
 - **Somente contrato REST**: pedidos, carrinho, cupons, checkout, pagamentos, parceiros e admin no
@@ -69,6 +71,11 @@ Pendente de validação pela Pura Força:
 - **Avaliações**: as dos clientes da marca não foram copiadas.
 
 ## Bloqueios (dependem de autorização ou decisão)
+
+0. **Migration `20261217000000_customer_contacts.sql`** (contatos, leitura dos próprios pedidos
+   WhatsApp e listagem de contas para o admin): validada localmente, ainda não aplicada em
+   produção. Sem ela, o app em produção mostra erro em Clientes, no Dashboard e em "Meus pedidos".
+   Aplicar antes do deploy desta versão, com autorização.
 
 Aplicado no projeto de produção em 16/12/2026, com autorização: `migration repair` do baseline, as
 migrations `20261126010000`, `20261130000000` e `20261216000000`, os seeds `store_settings_structure`,
@@ -108,6 +115,13 @@ migrations `20261126010000`, `20261130000000` e `20261216000000`, os seeds `stor
 
 ## Quality gates da última entrega
 
+`feat/customer-contacts-dashboard` (16/12/2026): lint, typecheck, 280 testes
+unitários/integração, build web sem cache, geração de SEO e 281 testes E2E (4 viewports, nenhum
+pulado) aprovados localmente; a migration `20261217000000` passou no Supabase local
+(`supabase db reset`, `supabase/tests/whatsapp_orders.sql` com contatos, isolamento e listagem de
+contas, e o backfill numa transação desfeita), e o app em modo Supabase apontado para a stack local
+passou em 25 de 26 checagens (a que falhou procurava links num grupo do menu recolhido; a captura
+confirma o menu). Nada foi aplicado ao projeto remoto.
 `feat/supabase-whatsapp-launch` (16/12/2026): lint, typecheck, 267 testes
 unitários/integração, build web sem cache, geração de SEO e 280 testes E2E (4 viewports,
 nenhum pulado) aprovados localmente; migrations e seeds validados num Postgres local
@@ -185,6 +199,10 @@ A migration `20261216000000_whatsapp_orders.sql` passou em `supabase/tests/whats
   idempotente); seeds listados em `supabase/config.jsonc`. Teste ponta a ponta no banco real
   (24 checagens) e pelo app apontado para ele (9 checagens), com os dados de teste removidos. Os
   testes consumiram os números WA-1001 a WA-1005: o primeiro pedido real será o WA-1006.
+- `feat/customer-contacts-dashboard`: cadastro de clientes pelos pedidos WhatsApp
+  (`customer_contacts`, CPF como chave, por gatilho), Clientes no admin juntando contas e contatos,
+  Dashboard servido pelo Supabase com ticket médio do WhatsApp e "Meus pedidos" com os pedidos
+  WhatsApp feitos com login. Migration `20261217000000` aguardando autorização para produção.
 
 ## Próxima tarefa recomendada
 

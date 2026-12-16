@@ -32,13 +32,21 @@ export function useConfirmCheckout() {
   });
 }
 
-/** Registers the order sent through WhatsApp; the cart stays intact until the deal is closed. */
+/**
+ * Registers the order sent through WhatsApp; the cart stays intact until the deal is closed. The
+ * admin list and the customer's own orders show it next.
+ */
 export function useCreateWhatsAppOrder() {
   const { whatsAppOrders } = useDependencies();
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: (request: WhatsAppOrderRequestInput) => whatsAppOrders.create(request),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.admin.whatsAppOrders }),
+    onSuccess: () =>
+      Promise.all(
+        [queryKeys.admin.whatsAppOrders, queryKeys.account.whatsAppOrders].map((queryKey) =>
+          queryClient.invalidateQueries({ queryKey }),
+        ),
+      ),
   });
 }

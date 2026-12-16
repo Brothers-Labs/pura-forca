@@ -1,19 +1,23 @@
--- Integration test for supabase/migrations/20261216000000_whatsapp_orders.sql.
+-- Integration test for supabase/migrations/20261216000000_whatsapp_orders.sql and
+-- 20261217000000_customer_contacts.sql.
 -- Runs ONLY against a disposable local database, never against the remote project:
 --   docker run -d --name pf-sqltest -e POSTGRES_PASSWORD=postgres public.ecr.aws/supabase/postgres:17.12.0.000
 --   apply supabase/migrations/*.sql in order as postgres (the baseline stops at the storage
 --   buckets, which this image lacks; nothing after that point is needed here), then:
 --   docker exec pf-sqltest psql -h localhost -U supabase_admin -d postgres -f /tmp/whatsapp_orders.sql
 -- It ends with "ALL WHATSAPP ORDER TESTS PASSED"; any failed assertion stops it with an error.
+-- With the Supabase CLI: `supabase db reset --no-seed`, then run this file with psql.
 \set ON_ERROR_STOP on
 
 -- Fixtures (as postgres) -------------------------------------------------------------------------
 INSERT INTO auth.users (id, email) VALUES
   ('00000000-0000-0000-0000-0000000000a1', 'admin@test.local'),
-  ('00000000-0000-0000-0000-0000000000c1', 'customer@test.local')
+  ('00000000-0000-0000-0000-0000000000c1', 'customer@test.local'),
+  ('00000000-0000-0000-0000-0000000000c2', 'other@test.local')
 ON CONFLICT DO NOTHING;
 INSERT INTO public.profiles (id) VALUES
-  ('00000000-0000-0000-0000-0000000000a1'), ('00000000-0000-0000-0000-0000000000c1')
+  ('00000000-0000-0000-0000-0000000000a1'), ('00000000-0000-0000-0000-0000000000c1'),
+  ('00000000-0000-0000-0000-0000000000c2')
 ON CONFLICT DO NOTHING;
 INSERT INTO public.user_roles (user_id, role) VALUES ('00000000-0000-0000-0000-0000000000a1', 'admin')
 ON CONFLICT DO NOTHING;
@@ -160,10 +164,13 @@ BEGIN
   ASSERT (o->>'subtotal_cents')::bigint = 15000 AND (o->>'discount_cents')::bigint = 2000, 'fixed discount';
   ASSERT o->>'customer_id' = '00000000-0000-0000-0000-0000000000c1', 'signed-in customer linked';
 END $$;
--- Customers cannot read nor change orders.
+-- Customers read only the orders placed while signed in, and cannot change them.
 DO $$
 BEGIN
-  ASSERT (SELECT count(*) FROM public.whatsapp_orders) = 0, 'RLS hides orders from customers';
+  ASSERT (SELECT count(*) FROM public.whatsapp_orders) = 1, 'RLS shows only the own order';
+  ASSERT (SELECT order_number FROM public.whatsapp_orders) = 1002, 'the signed-in order';
+  ASSERT (SELECT count(*) FROM public.whatsapp_order_items) = 1, 'only the own items';
+  ASSERT (SELECT count(*) FROM public.customer_contacts) = 0, 'contacts are admin-only';
 END $$;
 SELECT pg_temp.expect_error(
   $q$SELECT public.update_whatsapp_order_status((SELECT id FROM public.whatsapp_orders LIMIT 1), 'lost')$q$,
@@ -267,4 +274,89 @@ SELECT pg_temp.expect_error(
   $q$SELECT public.update_whatsapp_order_status((SELECT id FROM public.whatsapp_orders WHERE order_number = 1002), NULL)$q$,
   'CONFLICT', 'Esta mudança de situação não é permitida para o pedido.');
 COMMIT;
+-- 8. Customer contacts ---------------------------------------------------------------------------
+-- Orders 1001 (visitor) and 1002 (signed in) share the CPF: one contact, latest details, linked.
+DO $$
+DECLARE c public.customer_contacts;
+BEGIN
+  ASSERT (SELECT count(*) FROM public.customer_contacts) = 1, 'one contact per CPF';
+  SELECT * INTO c FROM public.customer_contacts WHERE cpf = '52998224725';
+  ASSERT c.whatsapp_orders_count = 2, 'two orders, the idempotent retry not counted';
+  ASSERT c.name = 'Cliente Teste' AND c.email = 'c@e.com' AND c.phone = '4799999999', 'latest details';
+  ASSERT c.customer_id = '00000000-0000-0000-0000-0000000000c1', 'linked to the signed-in account';
+  ASSERT (SELECT count(*) FROM public.whatsapp_orders WHERE contact_id = c.id) = 2, 'orders point to the contact';
+END $$;
+
+-- A later visitor order keeps the linked account; a new CPF creates another contact.
+BEGIN;
+SET LOCAL role anon;
+SET LOCAL request.jwt.claims = '{"role":"anon"}';
+DO $$
+BEGIN
+  PERFORM public.create_whatsapp_order('idem-key-0010', '50000000-0000-0000-0000-000000000001',
+    '{"name":"Maria Souza","email":"maria@novo.com","phone":"47988887777","cpf":"529.982.247-25"}',
+    '[{"productId":"30000000-0000-0000-0000-000000000001","variantId":"40000000-0000-0000-0000-000000000002","quantity":1}]', NULL);
+  PERFORM public.create_whatsapp_order('idem-key-0011', '50000000-0000-0000-0000-000000000001',
+    '{"name":"João Lima","email":"joao@email.com","phone":"4733334444","cpf":"111.444.777-35"}',
+    '[{"productId":"30000000-0000-0000-0000-000000000001","variantId":"40000000-0000-0000-0000-000000000002","quantity":1}]', NULL);
+  -- A retry of an order already registered changes no contact.
+  PERFORM public.create_whatsapp_order('idem-key-0011', '50000000-0000-0000-0000-000000000001',
+    '{"name":"João Lima","email":"joao@email.com","phone":"4733334444","cpf":"11144477735"}',
+    '[{"productId":"30000000-0000-0000-0000-000000000001","variantId":"40000000-0000-0000-0000-000000000002","quantity":1}]', NULL);
+END $$;
+COMMIT;
+DO $$
+DECLARE c public.customer_contacts;
+BEGIN
+  ASSERT (SELECT count(*) FROM public.customer_contacts) = 2, 'two contacts';
+  SELECT * INTO c FROM public.customer_contacts WHERE cpf = '52998224725';
+  ASSERT c.whatsapp_orders_count = 3 AND c.email = 'maria@novo.com' AND c.name = 'Maria Souza', 'refreshed';
+  ASSERT c.customer_id = '00000000-0000-0000-0000-0000000000c1', 'visitor order keeps the link';
+  SELECT * INTO c FROM public.customer_contacts WHERE cpf = '11144477735';
+  ASSERT c.whatsapp_orders_count = 1 AND c.customer_id IS NULL, 'new visitor contact';
+  ASSERT c.last_whatsapp_order_at IS NOT NULL, 'last order date';
+END $$;
+
+-- Admins read contacts and list accounts; customers and visitors cannot.
+BEGIN;
+SET LOCAL role authenticated;
+SET LOCAL request.jwt.claims = '{"role":"authenticated","sub":"00000000-0000-0000-0000-0000000000a1"}';
+SET LOCAL request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000a1';
+DO $$
+BEGIN
+  ASSERT (SELECT count(*) FROM public.customer_contacts) = 2, 'admin reads contacts';
+  ASSERT (SELECT count(*) FROM public.list_customer_accounts()) = 3, 'admin lists accounts';
+  ASSERT (SELECT email FROM public.list_customer_accounts() WHERE id = '00000000-0000-0000-0000-0000000000c1') = 'customer@test.local', 'account e-mail';
+  ASSERT (SELECT 'admin' = ANY (a.roles) FROM public.list_customer_accounts() a WHERE a.id = '00000000-0000-0000-0000-0000000000a1'), 'account roles';
+END $$;
+COMMIT;
+BEGIN;
+SET LOCAL role authenticated;
+SET LOCAL request.jwt.claims = '{"role":"authenticated","sub":"00000000-0000-0000-0000-0000000000c2"}';
+SET LOCAL request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000c2';
+DO $$
+BEGIN
+  ASSERT (SELECT count(*) FROM public.whatsapp_orders) = 0, 'another customer sees no order';
+  ASSERT (SELECT count(*) FROM public.whatsapp_order_items) = 0, 'nor their items';
+  ASSERT (SELECT count(*) FROM public.customer_contacts) = 0, 'nor contacts';
+END $$;
+SELECT pg_temp.expect_error($q$SELECT * FROM public.list_customer_accounts()$q$,
+  'FORBIDDEN', 'Você não tem permissão para acessar este conteúdo.');
+COMMIT;
+BEGIN;
+SET LOCAL role anon;
+DO $$
+BEGIN
+  PERFORM 1 FROM public.customer_contacts;
+  RAISE EXCEPTION 'anon must not read customer_contacts';
+EXCEPTION WHEN insufficient_privilege THEN NULL;
+END $$;
+DO $$
+BEGIN
+  PERFORM public.list_customer_accounts();
+  RAISE EXCEPTION 'anon must not list accounts';
+EXCEPTION WHEN insufficient_privilege THEN NULL;
+END $$;
+COMMIT;
+
 SELECT 'ALL WHATSAPP ORDER TESTS PASSED' AS result;

@@ -86,6 +86,13 @@ function sumInventory(variants: readonly ProductVariant[]): Inventory {
   return toInventory({ on_hand: availableQuantity, reserved: 0, updated_at: '', variant_id: '' });
 }
 
+/** Product-level stock: the sum of the active variants when there is a choice, else the default one. */
+export function toProductInventory(variants: readonly VariantRow[]): Inventory {
+  const activeVariants = variants.filter((variant) => variant.active);
+  if (activeVariants.length > 1) return sumInventory(activeVariants.map(toVariant));
+  return toInventory(selectDefaultVariant(variants)?.inventory ?? null);
+}
+
 /**
  * In the database price, SKU, stock and dimensions live on variants. The domain exposes
  * them at product level (from the default variant) and lists variants only when there is
@@ -121,7 +128,7 @@ export function toProduct(row: ProductRow): Product | null {
       priceInCents: defaultVariant.price_cents,
       compareAtPriceInCents: defaultVariant.compare_at_price_cents,
     },
-    inventory: activeVariants.length > 1 ? sumInventory(activeVariants) : toInventory(defaultVariant.inventory),
+    inventory: toProductInventory(row.product_variants),
     images: [...row.product_images]
       .sort((a, b) => a.position - b.position)
       .map((image) => ({ id: image.id, url: image.url, alt: image.alt ?? row.name, position: image.position })),

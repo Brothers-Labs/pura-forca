@@ -1,3 +1,7 @@
+import {
+  buildCustomerDirectory,
+  type CustomerDirectoryEntry,
+} from '@/features/customers/utils/customer-directory';
 import { storeSettingsSchema } from '@/features/store/models/store-settings.schema';
 import { parseOrThrow } from '@/shared/utils/validation';
 
@@ -25,6 +29,8 @@ export interface AdminService extends Omit<AdminRepository, 'collections' | 'sav
   ): Promise<BatchResult>;
   removeMany(resource: AdminResource, ids: readonly string[]): Promise<BatchResult>;
   saveSettings(input: unknown): ReturnType<AdminRepository['saveSettings']>;
+  /** Accounts and WhatsApp contacts as one customer list. */
+  listCustomerDirectory(): Promise<CustomerDirectoryEntry[]>;
 }
 
 export function createAdminService(repository: AdminRepository): AdminService {
@@ -56,6 +62,14 @@ export function createAdminService(repository: AdminRepository): AdminService {
     updateWhatsAppOrderStatus: (whatsAppOrderId, status) =>
       repository.updateWhatsAppOrderStatus(whatsAppOrderId, status),
     listCustomers: () => repository.listCustomers(),
+    listCustomerContacts: () => repository.listCustomerContacts(),
+    listCustomerDirectory: async () => {
+      const [accounts, contacts] = await Promise.all([
+        repository.listCustomers(),
+        repository.listCustomerContacts(),
+      ]);
+      return buildCustomerDirectory(accounts, contacts);
+    },
     listCommissions: () => repository.listCommissions(),
     updateCommissionStatus: (commissionId, status) =>
       repository.updateCommissionStatus(commissionId, status),

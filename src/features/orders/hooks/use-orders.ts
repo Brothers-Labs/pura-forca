@@ -7,13 +7,14 @@ import { useCartStore } from '@/features/cart/store/cart.store';
 
 import type { Order } from '../models/order.schema';
 
+/** Online checkout orders; never requested from a data source without online checkout. */
 export function useMyOrders() {
-  const { orders } = useDependencies();
+  const { orders, capabilities } = useDependencies();
   const { isAuthenticated } = useSession();
   return useQuery({
     queryKey: queryKeys.account.orders,
     queryFn: () => orders.listMine(),
-    enabled: isAuthenticated,
+    enabled: isAuthenticated && capabilities.onlineCheckout,
   });
 }
 

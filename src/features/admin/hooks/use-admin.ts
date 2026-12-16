@@ -96,12 +96,13 @@ export function useAdminRemoveMany(resource: AdminResource) {
   });
 }
 
+/** Online checkout orders; never requested from a data source without online checkout. */
 export function useAdminOrders() {
-  const { admin } = useDependencies();
+  const { admin, capabilities } = useDependencies();
   return useQuery({
     queryKey: queryKeys.admin.orders,
     queryFn: () => admin.listOrders(),
-    enabled: useIsAdmin(),
+    enabled: useIsAdmin() && capabilities.onlineCheckout,
   });
 }
 
@@ -144,7 +145,7 @@ export function useAdminCustomers() {
   const { admin } = useDependencies();
   return useQuery({
     queryKey: queryKeys.admin.customers,
-    queryFn: () => admin.listCustomers(),
+    queryFn: () => admin.listCustomerDirectory(),
     enabled: useIsAdmin(),
   });
 }

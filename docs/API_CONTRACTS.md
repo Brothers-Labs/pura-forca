@@ -36,10 +36,10 @@ estes endpoints e validam as respostas com os mesmos schemas Zod do domínio.
 | Checkout | `POST /checkout/confirm` (cria pedido e pagamento) · `validate`, `session` planejados | `HttpCheckoutRepository` |
 | Pagamentos | `GET /payment-methods`, `POST /payments`, `GET /payments/:id` | `BackendPaymentProvider` |
 | Auth | `POST /auth/login`, `/auth/register`, `/auth/logout`, `/auth/refresh`, `/auth/forgot-password`, `/auth/reset-password` | `HttpAuthRepository` |
-| Cliente | `GET/PATCH /customers/me`, `GET/POST /customers/me/addresses`, `PATCH/DELETE /customers/me/addresses/:id`, `GET /customers/me/orders`, `GET /customers/me/favorites`, `POST /customers/me/password` | `HttpCustomerRepository`, `HttpOrderRepository` |
+| Cliente | `GET/PATCH /customers/me`, `GET/POST /customers/me/addresses`, `PATCH/DELETE /customers/me/addresses/:id`, `GET /customers/me/orders`, `GET /customers/me/whatsapp-orders`, `GET /customers/me/favorites`, `POST /customers/me/password` | `HttpCustomerRepository`, `HttpOrderRepository`, `HttpWhatsAppOrderRepository` |
 | Pedidos | `GET /orders/:id`, `POST /orders/tracking`, `POST /orders/:id/reorder` | `HttpOrderRepository` |
 | Parceiros | `GET /partners/me`, `/dashboard`, `/coupons`, `/commissions`, `/wallet`, `/transactions`, `/benefit-requests`; `POST /withdrawals`, `/credit-conversions`, `/benefit-requests`; `POST /partners/applications` | `HttpPartnerRepository` |
-| Admin | `GET/PUT/DELETE /admin/{products,categories,brands,manufacturers,banners,benefits,home-sections,coupons,promotions,partners,whatsapp-channels}[/:id]`, `GET /admin/dashboard`, `GET /admin/orders`, `PATCH /admin/orders/:id/status`, `GET /admin/customers`, `GET /admin/commissions`, `PATCH /admin/commissions/:id/status`, `GET /admin/whatsapp-orders`, `PATCH /admin/whatsapp-orders/:id/status`, `GET/PUT /admin/settings` | `HttpAdminRepository` |
+| Admin | `GET/PUT/DELETE /admin/{products,categories,brands,manufacturers,banners,benefits,home-sections,coupons,promotions,partners,whatsapp-channels}[/:id]`, `GET /admin/dashboard`, `GET /admin/orders`, `PATCH /admin/orders/:id/status`, `GET /admin/customers`, `GET /admin/customer-contacts`, `GET /admin/commissions`, `PATCH /admin/commissions/:id/status`, `GET /admin/whatsapp-orders`, `PATCH /admin/whatsapp-orders/:id/status`, `GET/PUT /admin/settings` | `HttpAdminRepository` |
 
 ### `GET /products` — parâmetros
 
@@ -64,6 +64,16 @@ responde `COUPON_INVALID`), numera o pedido (`WA-<n>`) com situação `awaiting_
 com o `WhatsAppOrder`. Não reserva estoque nem cria cobrança. Chaves repetidas retornam o mesmo
 pedido.
 
+Cada pedido registra ou atualiza o contato de quem comprou (`CustomerContact`), com o CPF como
+chave: nome, e-mail e telefone passam a ser os do último pedido, `whatsAppOrdersCount` soma um e
+`lastWhatsAppOrderAt` recebe a data do pedido. O pedido feito com login liga o contato à conta
+(`customerId`); um pedido posterior como visitante não desfaz a ligação. A repetição de uma chave
+de idempotência não conta de novo.
+
+`GET /customers/me/whatsapp-orders` devolve os pedidos WhatsApp feitos com login pela conta, do
+mais novo para o mais antigo. Pedidos feitos como visitante não aparecem, nem com o mesmo e-mail ou
+CPF, porque nenhum dos dois prova quem os digitou.
+
 ### Ciclo de vida do pedido WhatsApp
 
 O admin muda a situação por `PATCH /admin/whatsapp-orders/:id/status` com `{ status }`. Transições
@@ -80,13 +90,28 @@ Transição fora da tabela responde `409 CONFLICT`. Converter baixa o estoque do
 de forma atômica; sem estoque responde `INSUFFICIENT_STOCK` e nada muda. Pedidos em aberto sem
 atualização há 7 dias passam a `expired`; `GET /admin/whatsapp-orders` aplica a expiração antes de
 listar. `GET /admin/dashboard` inclui `whatsApp` com `ordersCount`, `openCount`, `convertedCount`,
-`conversionRatePercentage` (convertidos sobre encerrados, `null` sem encerrados) e
-`convertedRevenueInCents`.
+`conversionRatePercentage` (convertidos sobre encerrados, `null` sem encerrados),
+`convertedRevenueInCents` e `averageTicketInCents` (total estimado por pedido convertido, `null`
+sem convertidos). O resumo traz ainda `awaitingPaymentCount`, `lowStockCount`,
+`activeProductsCount`, `customersCount` (contas de cliente mais contatos do WhatsApp sem conta) e
+`pendingCommissionsInCents`; `awaitingPaymentCount` e `pendingCommissionsInCents` são `null` quando o
+backend não tem checkout online ou programa de parceiros.
+
+### Clientes no admin
+
+`GET /admin/customers` lista as contas (`Customer`) e `GET /admin/customer-contacts` os contatos do
+WhatsApp (`CustomerContact`: `id`, `name`, `email`, `phone`, `cpf`, `customerId`,
+`whatsAppOrdersCount`, `lastWhatsAppOrderAt`, `createdAt`). O app junta as duas listas em
+`buildCustomerDirectory`: o contato entra na conta ligada a ele ou, se não tiver ligação, na conta
+com o mesmo e-mail; os demais aparecem sozinhos, como clientes sem conta.
 
 No modo Supabase, o registro, a listagem e a mudança de situação usam as funções
 `create_whatsapp_order`, `expire_stale_whatsapp_orders` e `update_whatsapp_order_status`
 (`supabase/migrations/20261216000000_whatsapp_orders.sql`); as regras de negócio chegam ao app como
-SQLSTATE `P0001` com o código de erro do app na mensagem.
+SQLSTATE `P0001` com o código de erro do app na mensagem. O contato é registrado por um gatilho na
+inclusão do pedido (`customer_contacts`), o cliente lê os próprios pedidos pela política
+`owner_read` e o admin lista as contas pela função `list_customer_accounts`
+(`supabase/migrations/20261217000000_customer_contacts.sql`).
 
 ### Cupons e configurações do WhatsApp
 

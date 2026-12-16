@@ -4,6 +4,7 @@ import type {
   WhatsAppOrderRequest,
 } from '@/features/checkout/models/whatsapp-order.schema';
 import type { WhatsAppOrderRepository } from '@/features/checkout/repositories/whatsapp-order.repository';
+import type { CustomerContact } from '@/features/customers/models/customer.schema';
 import { nowIso } from '@/shared/utils/date';
 import { generateId } from '@/shared/utils/id';
 
@@ -11,7 +12,7 @@ import { validateCouponAgainstDatabase } from './mock-coupon.repository';
 import type { MockDatabase } from './mock-database';
 import { priceLines, sumLineTotals, toCouponLines, type PricedLine } from './mock-order-pricing';
 import type { MockRuntime } from './mock-runtime';
-import type { CurrentUserReader } from './mock-session';
+import { requireCurrentUser, type CurrentUserReader } from './mock-session';
 
 const FIRST_WHATSAPP_ORDER_NUMBER = 1000;
 
@@ -21,6 +22,44 @@ function nextWhatsAppOrderNumber(orders: readonly WhatsAppOrder[]): string {
     return Number.isFinite(numeric) ? Math.max(max, numeric) : max;
   }, FIRST_WHATSAPP_ORDER_NUMBER);
   return `WA-${highest + 1}`;
+}
+
+/**
+ * Mirrors the backend registration of WhatsApp contacts: keyed by CPF, the latest details win and
+ * a visitor order keeps the account linked by an earlier signed-in one.
+ */
+export function registerWhatsAppOrderContact(
+  contacts: readonly CustomerContact[],
+  order: WhatsAppOrder,
+): CustomerContact[] {
+  const { name, email, phone, cpf } = order.customer;
+  const existing = contacts.find((contact) => contact.cpf === cpf);
+  if (!existing) {
+    return [
+      ...contacts,
+      {
+        id: generateId('contact'),
+        name,
+        email,
+        phone,
+        cpf,
+        customerId: order.customerId,
+        whatsAppOrdersCount: 1,
+        lastWhatsAppOrderAt: order.createdAt,
+        createdAt: order.createdAt,
+      },
+    ];
+  }
+  const updated: CustomerContact = {
+    ...existing,
+    name,
+    email,
+    phone,
+    customerId: order.customerId ?? existing.customerId,
+    whatsAppOrdersCount: existing.whatsAppOrdersCount + 1,
+    lastWhatsAppOrderAt: order.createdAt,
+  };
+  return contacts.map((contact) => (contact === existing ? updated : contact));
 }
 
 /**
@@ -86,11 +125,22 @@ export class MockWhatsAppOrderRepository implements WhatsAppOrderRepository {
     };
 
     await this.database.update('whatsAppOrders', (current) => [...current, order]);
+    await this.database.update('customerContacts', (contacts) =>
+      registerWhatsAppOrderContact(contacts, order),
+    );
     await this.database.update('whatsAppOrderIdempotency', (entries) => [
       ...entries,
       { key: request.idempotencyKey, whatsAppOrderId: order.id },
     ]);
     return order;
+  }
+
+  async listMine(): Promise<readonly WhatsAppOrder[]> {
+    await this.runtime.delay();
+    const user = requireCurrentUser(this.readCurrentUser);
+    const orders = await this.database.read('whatsAppOrders');
+    // Records are appended in creation order, so reversing lists the newest first.
+    return orders.filter((order) => order.customerId === user.id).reverse();
   }
 
   private async findIdempotentOrder(key: string): Promise<WhatsAppOrder | null> {
