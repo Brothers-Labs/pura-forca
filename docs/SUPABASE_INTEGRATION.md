@@ -170,11 +170,14 @@ migrations `20261126010000`, `20261130000000` e `20261216000000`, e os seeds lis
 Site URL e Redirect URLs do Auth foram aplicados com `supabase config push` a partir de um config
 mínimo (só essas propriedades), para não levar ao remoto as configurações locais.
 
+Em seguida, também com autorização, a migration `20261217000000_customer_contacts.sql`
+(`npx supabase db push --remote`), depois de um novo backup. A verificação no banco real rodou numa
+transação desfeita, com pedidos de número fixo para não consumir a sequência: gatilho dos contatos,
+leitura só dos próprios pedidos e itens pelo cliente, contatos e `list_customer_accounts` só para
+admin e nenhum acesso de visitante.
+
 ## Pendências que dependem de autorização
 
-- Migration `20261217000000_customer_contacts.sql`: validada num Supabase local (migrations, teste
-  SQL `supabase/tests/whatsapp_orders.sql`, backfill e o app apontado para ele); aplicar com
-  `npx supabase db push --remote` antes do deploy que traz Clientes, Dashboard e "Meus pedidos".
 - Estoque real: o catálogo entrou com o estoque fictício do Mock Mode.
 - Template de recuperação de senha (`supabase/templates/recovery.html`): o plano Free só permite
   editar templates com SMTP próprio. Até lá a recuperação de senha pelo app não funciona.

@@ -26,7 +26,7 @@ de dados (`EXPO_PUBLIC_DATA_SOURCE`).
 | Pagamentos (Asaas) | Simulado | Contrato REST; bloqueado por credenciais sandbox | 15% |
 | Portal de parceiros | Completo | Contrato REST | 30% |
 | Painel administrativo | Completo | Contrato REST; sem upload no Storage | 30% |
-| Compra pelo WhatsApp | Completo | Registro, listagem e ciclo de vida dos pedidos implementados no banco (`create_whatsapp_order`, `update_whatsapp_order_status`, `expire_stale_whatsapp_orders`) e no app (`SupabaseWhatsAppOrderRepository`, `SupabaseAdminRepository`); migrations e seeds aplicados em produção em 16/12/2026 e testados ponta a ponta no banco real; cadastro de clientes pelos pedidos, Clientes e Dashboard no admin e "Meus pedidos" prontos na migration `20261217000000` (não aplicada); edição dos números via contrato REST (oculta no modo Supabase) | 90% |
+| Compra pelo WhatsApp | Completo | Registro, listagem e ciclo de vida dos pedidos implementados no banco (`create_whatsapp_order`, `update_whatsapp_order_status`, `expire_stale_whatsapp_orders`) e no app (`SupabaseWhatsAppOrderRepository`, `SupabaseAdminRepository`); migrations e seeds aplicados em produção em 16/12/2026 e testados ponta a ponta no banco real; cadastro de clientes pelos pedidos, Clientes e Dashboard no admin e "Meus pedidos" na migration `20261217000000`, aplicada em produção em 16/12/2026; edição dos números via contrato REST (oculta no modo Supabase) | 90% |
 | Banco (schema, RLS, baseline) | n/a | Baseline versionado e auditado | 90% |
 | Deploy web (Vercel) | `vercel.json` pronto; integração Git ativa | Aguarda merge em `main` | 70% |
 
