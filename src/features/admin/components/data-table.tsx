@@ -4,6 +4,7 @@ import { Pressable, ScrollView, StyleSheet, View, type ViewStyle } from 'react-n
 
 import { AppText } from '@/shared/components/app-text';
 import { Button } from '@/shared/components/button';
+import { Chip } from '@/shared/components/selection-controls';
 import { TextField } from '@/shared/components/text-field';
 import { useBreakpoint } from '@/shared/hooks/use-breakpoint';
 import { useInteractionState } from '@/shared/hooks/use-interaction-state';
@@ -166,7 +167,10 @@ export function DataTable<TRow>({
           Nenhum registro encontrado para “{search.trim()}”.
         </AppText>
       ) : isMobile ? (
-        <DataTableCards rows={page.rows} columns={columns} getKey={getKey} />
+        <>
+          <MobileSortChips columns={columns} sample={rows[0]} sort={sort} onToggle={toggleSort} />
+          <DataTableCards rows={page.rows} columns={columns} getKey={getKey} />
+        </>
       ) : (
         <ScrollView horizontal style={styles.wrapper} contentContainerStyle={styles.content}>
           <View role="table" style={styles.table}>
@@ -235,6 +239,44 @@ export function DataTable<TRow>({
   );
 }
 
+/** Phones have no column headers, so the sortable columns are offered as chips above the cards. */
+function MobileSortChips<TRow>({
+  columns,
+  sample,
+  sort,
+  onToggle,
+}: {
+  columns: readonly DataTableColumn<TRow>[];
+  sample: TRow | undefined;
+  sort: TableSort | null;
+  onToggle: (columnIndex: number) => void;
+}) {
+  const sortableColumns = columns
+    .map((column, columnIndex) => ({ column, columnIndex }))
+    .filter(({ column }) => isSortable(column, sample));
+  if (sortableColumns.length === 0) return null;
+  return (
+    <View style={styles.mobileSort} testID="data-table-mobile-sort">
+      <AppText variant="label">Ordenar por</AppText>
+      <View style={styles.mobileSortChips}>
+        {sortableColumns.map(({ column, columnIndex }) => {
+          const direction = sort?.columnIndex === columnIndex ? sort.direction : null;
+          const arrow = direction === 'ascending' ? ' ↑' : direction === 'descending' ? ' ↓' : '';
+          return (
+            <Chip
+              key={column.label}
+              label={`${column.label}${arrow}`}
+              isSelected={direction !== null}
+              onToggle={() => onToggle(columnIndex)}
+              testID={`data-table-mobile-sort-${columnIndex}`}
+            />
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+
 /** Phone layout: the first column titles the card, actions sit beside it, the rest is labelled. */
 function DataTableCards<TRow>({
   rows,
@@ -297,6 +339,8 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   paginationButtons: { flexDirection: 'row', gap: spacing.sm },
+  mobileSort: { gap: spacing.xs },
+  mobileSortChips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
   cards: { gap: spacing.sm },
   card: {
     gap: spacing.xs,

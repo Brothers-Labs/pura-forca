@@ -57,7 +57,11 @@ export function AdminResourceScreen<Resource extends ListedAdminResource>({
   ];
 
   return (
-    <AdminShell title={title ?? definition.title}>
+    // New records have no id yet; the key still has to differ from "no panel".
+    <AdminShell
+      title={title ?? definition.title}
+      openPanelKey={editing ? `edit:${editing.id}` : null}
+    >
       {editing ? (
         <Surface>
           <EntityForm<Entity>

@@ -26,6 +26,7 @@ import { Chip } from '@/shared/components/selection-controls';
 import { ErrorState, LoadingIndicator } from '@/shared/components/state-views';
 import { Surface } from '@/shared/components/surface';
 import { toast } from '@/shared/components/toast';
+import { useBreakpoint } from '@/shared/hooks/use-breakpoint';
 import { colors, radius, spacing } from '@/shared/theme';
 import { formatDate } from '@/shared/utils/date';
 import { formatPhone, maskCpf } from '@/shared/utils/document';
@@ -52,8 +53,9 @@ import {
 import { AdminResourceScreen } from './admin-resource-screen';
 
 function Metric({ label, value }: { label: string; value: string }) {
+  const { isMobile } = useBreakpoint();
   return (
-    <View style={styles.metric}>
+    <View style={[styles.metric, isMobile && styles.metricCompact]}>
       <AppText variant="caption" color="textSecondary">
         {label}
       </AppText>
@@ -170,7 +172,7 @@ export function AdminOrdersScreen() {
   };
 
   return (
-    <AdminShell title="Pedidos">
+    <AdminShell title="Pedidos" openPanelKey={selectedId}>
       {orders.isPending ? <LoadingIndicator /> : null}
       {orders.isError ? <ErrorState error={orders.error} onRetry={() => void orders.refetch()} /> : null}
       {selected ? (
@@ -546,6 +548,8 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     gap: spacing.xs,
   },
+  // Two metrics per row on phones instead of a long single column.
+  metricCompact: { flexBasis: 140, padding: spacing.md },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
   sectionRow: {
     flexDirection: 'row',

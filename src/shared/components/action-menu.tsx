@@ -1,6 +1,6 @@
 import { ChevronDown } from 'lucide-react-native';
 import { useRef, useState, type ComponentRef } from 'react';
-import { Modal, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Modal, Platform, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 
 import { useInteractionState } from '@/shared/hooks/use-interaction-state';
 import { colors, radius, spacing } from '@/shared/theme';
@@ -30,6 +30,8 @@ interface MenuAnchor {
 
 const MENU_GAP = 4;
 const MENU_MIN_WIDTH = 200;
+/** Android does not report when a Modal is dismissed, so its actions run right away. */
+const RUNS_ACTION_AFTER_DISMISS = Platform.OS !== 'android';
 
 /**
  * Compact "Ações" trigger that opens the row actions in a popover. The popover lives in a
@@ -43,6 +45,7 @@ export function ActionMenu({
 }: ActionMenuProps) {
   const triggerRef = useRef<ComponentRef<typeof View>>(null);
   const [anchor, setAnchor] = useState<MenuAnchor | null>(null);
+  const pendingItemRef = useRef<ActionMenuItem | null>(null);
   const { width: windowWidth } = useWindowDimensions();
 
   const open = () => {
@@ -54,9 +57,19 @@ export function ActionMenu({
   };
   const close = () => setAnchor(null);
 
+  // The chosen action runs once the menu is gone: on the web the closing menu gives focus back to
+  // its trigger (scrolling it into view), which would undo an action that moves the page or opens
+  // a dialog; iOS cannot present a new modal while this one is being dismissed.
   const select = (item: ActionMenuItem) => {
     close();
-    item.onPress();
+    if (RUNS_ACTION_AFTER_DISMISS) pendingItemRef.current = item;
+    else item.onPress();
+  };
+
+  const runPendingItem = () => {
+    const item = pendingItemRef.current;
+    pendingItemRef.current = null;
+    item?.onPress();
   };
 
   return (
@@ -72,7 +85,13 @@ export function ActionMenu({
         onPress={open}
         testID={testID}
       />
-      <Modal visible={anchor !== null} transparent animationType="none" onRequestClose={close}>
+      <Modal
+        visible={anchor !== null}
+        transparent
+        animationType="none"
+        onRequestClose={close}
+        onDismiss={runPendingItem}
+      >
         <Pressable
           style={StyleSheet.absoluteFill}
           onPress={close}
