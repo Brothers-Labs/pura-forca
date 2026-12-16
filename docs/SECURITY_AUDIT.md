@@ -69,8 +69,8 @@ implementada.
 
 | ID | Severidade | Achado | Situação |
 | --- | --- | --- | --- |
-| SEC-01 | P0 | Visitante sem `SELECT` em `inventory` derruba a listagem de produtos | Migration proposta, aguardando autorização |
-| SEC-02 | P1 | Newsletter sem permissão de inserção para visitantes | Na mesma migration |
+| SEC-01 | P0 | Visitante sem `SELECT` em `inventory` derruba a listagem de produtos | Corrigido: migration aplicada em 16/12/2026 |
+| SEC-02 | P1 | Newsletter sem permissão de inserção para visitantes | Corrigido na mesma migration |
 | SEC-03 | P1 | `reviews` com `select('*')` era negado por grant de coluna | Corrigido no código |
 | SEC-04 | P1 | Banco não aceita pedido de visitante (`orders.customer_id NOT NULL`) | Decisão de produto pendente |
 | SEC-05 | P2 | Política de leitura dos buckets públicos permite listar arquivos | Restringir a leitura por caminho |

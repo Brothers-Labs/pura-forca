@@ -151,16 +151,21 @@ de autorização:
 
 3. SMTP próprio (ex.: Resend) antes da produção; o SMTP padrão do Supabase tem limite baixo de envio.
 
+## Aplicado em produção (16/12/2026)
+
+Com autorização explícita, no projeto `pura-forca-backend`: `migration repair` do baseline, as
+migrations `20261126010000`, `20261130000000` e `20261216000000`, e os seeds listados em
+`supabase/config.jsonc` (`store_settings_structure`, `whatsapp_order` e `catalog`), com
+`npx supabase db push --remote --include-seed`. O seed do catálogo é gerado por
+`node scripts/generate-catalog-seed.mjs` a partir de `src/mocks/data`: ids determinísticos e
+`ON CONFLICT DO NOTHING`, então rodar de novo não duplica nem sobrescreve preços e estoque.
+Site URL e Redirect URLs do Auth foram aplicados com `supabase config push` a partir de um config
+mínimo (só essas propriedades), para não levar ao remoto as configurações locais.
+
 ## Pendências que dependem de autorização
 
-- Aplicar a migration `20261126010000_storefront_public_access.sql`.
-- Aplicar o seed `supabase/seeds/store_settings_structure.sql`.
-- Aplicar a migration `20261130000000_whatsapp_order_channels.sql` e o seed
-  `supabase/seeds/whatsapp_order.sql` (número inicial 55 47 99965-8995).
-- Aplicar a migration `20261216000000_whatsapp_orders.sql` (pedidos WhatsApp e canal dos cupons) e
-  marcar `WHATSAPP-AMIGOS` com `sales_channel = 'whatsapp'`. Opcional: agendar
-  `expire_stale_whatsapp_orders()` no `pg_cron`.
-- Cadastrar o catálogo real (ou importar os dados demonstrativos em um projeto de homologação, nunca
-  em produção).
-- Configurar o Supabase Auth (URLs e template de recuperação) e homologar login, cadastro e
-  recuperação com uma conta de teste.
+- Estoque real: o catálogo entrou com o estoque fictício do Mock Mode.
+- Template de recuperação de senha (`supabase/templates/recovery.html`): o plano Free só permite
+  editar templates com SMTP próprio. Até lá a recuperação de senha pelo app não funciona.
+- SMTP próprio (Resend) para os e-mails do Auth.
+- Opcional: agendar `expire_stale_whatsapp_orders()` no `pg_cron` (o admin já expira ao listar).
