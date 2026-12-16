@@ -3,6 +3,7 @@ import { MessageCircle, Pencil, ShoppingBag } from 'lucide-react-native';
 import { useRef, useState } from 'react';
 import { Linking, StyleSheet, View } from 'react-native';
 
+import { useDependencies } from '@/core/providers/dependencies-context';
 import { CartItemRow } from '@/features/cart/components/cart-item-row';
 import { CartSummary } from '@/features/cart/components/cart-summary';
 import { CouponInput } from '@/features/cart/components/coupon-input';
@@ -55,6 +56,7 @@ function WhatsAppCheckoutSeo() {
  */
 export function WhatsAppCheckoutScreen() {
   const { isDesktop } = useBreakpoint();
+  const { capabilities } = useDependencies();
   const settings = useStoreSettings();
   const channels = useWhatsAppChannels();
   const { items, totals, couponCode, couponValidation } = useCartSummary({ channel: 'whatsapp' });
@@ -110,7 +112,11 @@ export function WhatsAppCheckoutScreen() {
         <EmptyState
           icon={MessageCircle}
           title="Compra pelo WhatsApp indisponível"
-          description="No momento, finalize sua compra pelo site."
+          description={
+            capabilities.onlineCheckout
+              ? 'No momento, finalize sua compra pelo site.'
+              : 'No momento, não estamos recebendo pedidos. Tente novamente mais tarde.'
+          }
           action={<Button label="Voltar ao carrinho" onPress={() => router.push('/carrinho')} />}
         />
       </StoreScreen>

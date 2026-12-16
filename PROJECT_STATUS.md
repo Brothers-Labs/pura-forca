@@ -103,6 +103,10 @@ Pendente de validação pela Pura Força:
 
 ## Quality gates da última entrega
 
+`feat/whatsapp-launch-readiness` (16/12/2026): lint, typecheck, 262 testes
+unitários/integração, build web sem cache, geração de SEO e 280 testes E2E (4 viewports,
+nenhum pulado) aprovados localmente; build com as capacidades do Supabase verificado no navegador
+(20 checagens de carrinho, produto, checkout, rodapé, menus e admin).
 `feat/admin-batch-actions-csv` (16/12/2026): lint, typecheck, 256 testes
 unitários/integração, build web sem cache, geração de SEO e 280 testes E2E (4 viewports, nenhum
 pulado) aprovados localmente.
@@ -161,6 +165,11 @@ A migration `20261216000000_whatsapp_orders.sql` passou em `supabase/tests/whats
 - `feat/admin-batch-actions-csv`: ações em lote (ativar, desativar/suspender, excluir) nos
   cadastros e exportação CSV em todas as listagens do admin. O lote chama o salvamento registro a
   registro; com volume real, um endpoint de lote no backend evita várias requisições.
+- `feat/whatsapp-launch-readiness`: primeira entrega só com compra pelo WhatsApp. Capacidades por
+  fonte de dados (`src/core/config/backend-capabilities.ts`): no modo Supabase, checkout online,
+  cupons, frete, CEP, aviso de estoque, pedidos do cliente, parceiros e as páginas do admin além
+  de Pedidos WhatsApp ficam ocultos ou indisponíveis. Ao publicar um domínio no Supabase, ligar a
+  capacidade correspondente nesse arquivo.
 - Pendente com autorização: aplicar as migrations `20261130000000_whatsapp_order_channels.sql` e
   `20261216000000_whatsapp_orders.sql` em homologação/produção.
 

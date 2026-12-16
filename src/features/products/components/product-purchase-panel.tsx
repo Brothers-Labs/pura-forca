@@ -3,8 +3,10 @@ import { ShoppingCart, Star } from 'lucide-react-native';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { useDependencies } from '@/core/providers/dependencies-context';
 import { useAddToCart } from '@/features/cart/hooks/use-cart';
 import { MAX_QUANTITY_PER_ITEM } from '@/features/cart/models/cart.types';
+import { useCheckoutHref } from '@/features/checkout/hooks/use-checkout';
 import { FavoriteButton } from '@/features/favorites/components/favorite-button';
 import { usePriceConditions } from '@/features/store/hooks/use-store';
 import { AppText } from '@/shared/components/app-text';
@@ -33,8 +35,10 @@ export function ProductPurchasePanel({
   product: Product;
   reviewSummary: ReviewSummary | null;
 }) {
+  const { capabilities } = useDependencies();
   const conditions = usePriceConditions();
   const addToCart = useAddToCart();
+  const checkoutHref = useCheckoutHref();
   const [variantId, setVariantId] = useState(() => getDefaultVariant(product)?.id ?? null);
   const [quantity, setQuantity] = useState(1);
   const variant = product.variants.find((item) => item.id === variantId) ?? null;
@@ -45,7 +49,7 @@ export function ProductPurchasePanel({
 
   const buy = (goToCheckout: boolean) => {
     const added = addToCart(product, variant, quantity, { openDrawer: !goToCheckout });
-    if (added && goToCheckout) router.push('/checkout');
+    if (added && goToCheckout) router.push(checkoutHref);
   };
 
   return (
@@ -133,7 +137,7 @@ export function ProductPurchasePanel({
           onPress={() => buy(false)}
           testID="add-to-cart"
         />
-        {!isAvailable ? (
+        {!isAvailable && capabilities.stockAlerts ? (
           // Keyed by variant: switching flavor starts a fresh request.
           <StockAlertForm
             key={variantId ?? product.id}

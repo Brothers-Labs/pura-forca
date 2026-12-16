@@ -2,6 +2,7 @@ import { X } from 'lucide-react-native';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { useDependencies } from '@/core/providers/dependencies-context';
 import type { SalesChannel } from '@/features/coupons/models/coupon.schema';
 import { AppText } from '@/shared/components/app-text';
 import { Button } from '@/shared/components/button';
@@ -13,7 +14,13 @@ import { formatCurrency } from '@/shared/utils/money';
 import { useCartSummary } from '../hooks/use-cart';
 import { useCartStore } from '../store/cart.store';
 
+/** Hidden while the data source cannot validate coupons, so none is promised at checkout. */
 export function CouponInput({ channel = 'site' }: { readonly channel?: SalesChannel }) {
+  const { capabilities } = useDependencies();
+  return capabilities.coupons ? <CouponField channel={channel} /> : null;
+}
+
+function CouponField({ channel }: { readonly channel: SalesChannel }) {
   const [code, setCode] = useState('');
   const { couponCode, couponValidation, isValidatingCoupon } = useCartSummary({ channel });
   const applyCoupon = useCartStore((state) => state.applyCoupon);

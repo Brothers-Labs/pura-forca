@@ -7,6 +7,7 @@ import { useDependencies } from '@/core/providers/dependencies-context';
 import { useCartStore } from '@/features/cart/store/cart.store';
 import { AccountShell } from '@/features/customers/components/account-shell';
 import { StoreScreen } from '@/features/store/components/store-screen';
+import { withBackendCapability } from '@/features/store/components/with-backend-capability';
 import { AppText } from '@/shared/components/app-text';
 import { Button } from '@/shared/components/button';
 import { Seo } from '@/shared/components/seo';
@@ -29,7 +30,7 @@ import {
 } from '../hooks/use-orders';
 import type { Order } from '../models/order.schema';
 
-export function OrdersListScreen() {
+function OrdersListPage() {
   const { data, isPending, isError, error, refetch } = useMyOrders();
   return (
     <AccountShell title="Meus pedidos" path="/minha-conta/pedidos">
@@ -150,7 +151,7 @@ function OrderDetails({ order }: { order: Order }) {
   );
 }
 
-export function OrderDetailScreen() {
+function OrderDetailPage() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { data, isPending, isError, error, refetch } = useOrder(typeof id === 'string' ? id : '');
   return (
@@ -162,7 +163,7 @@ export function OrderDetailScreen() {
   );
 }
 
-export function TrackOrderScreen() {
+function TrackOrderPage() {
   const { numero } = useLocalSearchParams<{ numero?: string }>();
   const [orderNumber, setOrderNumber] = useState(typeof numero === 'string' ? numero : '');
   const [email, setEmail] = useState('');
@@ -220,6 +221,10 @@ export function TrackOrderScreen() {
     </StoreScreen>
   );
 }
+
+export const OrdersListScreen = withBackendCapability('onlineCheckout', OrdersListPage);
+export const OrderDetailScreen = withBackendCapability('onlineCheckout', OrderDetailPage);
+export const TrackOrderScreen = withBackendCapability('onlineCheckout', TrackOrderPage);
 
 const styles = StyleSheet.create({
   orderCard: { gap: spacing.xs },

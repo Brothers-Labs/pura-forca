@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import type { Href } from 'expo-router';
 
 import { queryKeys } from '@/core/api/query-keys';
 import { useDependencies } from '@/core/providers/dependencies-context';
@@ -6,6 +7,12 @@ import { useCartStore } from '@/features/cart/store/cart.store';
 
 import type { CheckoutRequestInput } from '../models/checkout.schema';
 import type { WhatsAppOrderRequestInput } from '../models/whatsapp-order.schema';
+
+/** Where "Finalizar compra" leads: the online checkout, or WhatsApp while there is none. */
+export function useCheckoutHref(): Href {
+  const { capabilities } = useDependencies();
+  return capabilities.onlineCheckout ? '/checkout' : '/checkout/whatsapp';
+}
 
 export function useConfirmCheckout() {
   const { checkout } = useDependencies();
