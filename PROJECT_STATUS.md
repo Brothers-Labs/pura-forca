@@ -103,10 +103,9 @@ Pendente de validação pela Pura Força:
 
 ## Quality gates da última entrega
 
-`feat/admin-collapsible-navigation` e `feat/admin-reference-selects` (15/12/2026): lint,
-typecheck, 211 testes unitários/integração, build web sem cache e 259 testes E2E (4 viewports)
-aprovados localmente. A `staging` anterior (`6f59d17`) também foi validada num checkout limpo,
-como no CI: lint, typecheck, 209 testes, build e 256 E2E.
+`feat/admin-partner-benefit-models-select` (15/12/2026): lint, typecheck, 211 testes
+unitários/integração, build web sem cache e 261 testes E2E (4 viewports) aprovados localmente.
+`fix/admin-full-width-tables` passou nos mesmos gates com 260 E2E.
 
 ## Último commit relevante
 
@@ -116,6 +115,12 @@ como no CI: lint, typecheck, 209 testes, build e 256 E2E.
   último; administradores veem o mesmo menu na área do cliente.
 - `feat/admin-reference-selects`: campos ligados por ID escolhidos pelo nome, com busca, em todos
   os cadastros.
+- `fix/admin-full-width-tables`: listagens do admin ocupam toda a largura do card; botões de
+  criação com gênero correto ("Nova marca").
+- `feat/admin-partner-benefit-models-select`: modalidades autorizadas do parceiro escolhidas num
+  select múltiplo.
+- Pendente: o schema do parceiro não exige que a modalidade ativa esteja entre as autorizadas.
+
 ## Próxima tarefa recomendada
 
 Ver [docs/NEXT_STEPS.md](docs/NEXT_STEPS.md): liberar a vitrine no Supabase (com autorização) e decidir
