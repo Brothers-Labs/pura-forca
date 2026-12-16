@@ -37,6 +37,22 @@ export interface ResourceColumn<TEntity> {
   readonly sortValue?: (entity: TEntity) => SortValue;
 }
 
+/** How a record is switched on and off, which enables the batch Ativar/Desativar actions. */
+export interface ActivationRule<TEntity> {
+  readonly isActive: (entity: TEntity) => boolean;
+  readonly withActive: (entity: TEntity, isActive: boolean) => TEntity;
+  /** Wording of switching off; partners are suspended rather than deactivated. */
+  readonly deactivation?: { readonly label: string; readonly pastParticiple: string };
+}
+
+/** Records with a top-level `active` flag. */
+function activeFlagRule<TEntity extends { readonly active: boolean }>(): ActivationRule<TEntity> {
+  return {
+    isActive: (entity) => entity.active,
+    withActive: (entity, isActive) => ({ ...entity, active: isActive }),
+  };
+}
+
 export interface AdminResourceDefinition<Resource extends AdminResource> {
   readonly resource: Resource;
   readonly title: string;
@@ -45,6 +61,7 @@ export interface AdminResourceDefinition<Resource extends AdminResource> {
   readonly createLabel: string;
   readonly columns: readonly ResourceColumn<AdminEntityMap[Resource]>[];
   readonly quickFilters?: readonly QuickFilter<AdminEntityMap[Resource]>[];
+  readonly activation?: ActivationRule<AdminEntityMap[Resource]>;
   readonly sections: readonly FieldSection[];
   readonly createEmpty: () => AdminEntityMap[Resource];
 }
@@ -66,6 +83,10 @@ const products: AdminResourceDefinition<'products'> = {
   title: 'Produtos',
   singular: 'produto',
   createLabel: 'Novo produto',
+  activation: {
+    isActive: (product) => product.flags.active,
+    withActive: (product, isActive) => ({ ...product, flags: { ...product.flags, active: isActive } }),
+  },
   columns: [
     { label: 'Produto', render: (product) => product.name },
     { label: 'SKU', render: (product) => product.sku },
@@ -206,6 +227,7 @@ const categories: AdminResourceDefinition<'categories'> = {
   title: 'Categorias',
   singular: 'categoria',
   createLabel: 'Nova categoria',
+  activation: activeFlagRule(),
   columns: [
     { label: 'Nome', render: (category) => category.name },
     { label: 'Slug', render: (category) => category.slug },
@@ -252,6 +274,7 @@ const brands: AdminResourceDefinition<'brands'> = {
   title: 'Marcas',
   singular: 'marca',
   createLabel: 'Nova marca',
+  activation: activeFlagRule(),
   columns: [
     { label: 'Nome', render: (brand) => brand.name },
     { label: 'Slug', render: (brand) => brand.slug },
@@ -288,6 +311,7 @@ const manufacturers: AdminResourceDefinition<'manufacturers'> = {
   title: 'Fabricantes',
   singular: 'fabricante',
   createLabel: 'Novo fabricante',
+  activation: activeFlagRule(),
   columns: [
     { label: 'Nome', render: (manufacturer) => manufacturer.name },
     { label: 'País', render: (manufacturer) => manufacturer.country },
@@ -329,6 +353,7 @@ const banners: AdminResourceDefinition<'banners'> = {
   title: 'Banners',
   singular: 'banner',
   createLabel: 'Novo banner',
+  activation: activeFlagRule(),
   columns: [
     { label: 'Título', render: (banner) => banner.title },
     { label: 'Posição', render: (banner) => (banner.placement === 'hero' ? 'Carrossel' : 'Secundário') },
@@ -390,6 +415,7 @@ const benefits: AdminResourceDefinition<'benefits'> = {
   title: 'Benefícios',
   singular: 'benefício',
   createLabel: 'Novo benefício',
+  activation: activeFlagRule(),
   columns: [
     { label: 'Título', render: (benefit) => benefit.title },
     { label: 'Descrição', render: (benefit) => benefit.description },
@@ -454,6 +480,7 @@ const coupons: AdminResourceDefinition<'coupons'> = {
   title: 'Cupons',
   singular: 'cupom',
   createLabel: 'Novo cupom',
+  activation: activeFlagRule(),
   columns: [
     { label: 'Código', render: (coupon) => coupon.code },
     { label: 'Tipo', render: (coupon) => couponTypeOptions.find((option) => option.value === coupon.type)?.label ?? coupon.type },
@@ -532,6 +559,7 @@ const promotions: AdminResourceDefinition<'promotions'> = {
   title: 'Promoções',
   singular: 'promoção',
   createLabel: 'Nova promoção',
+  activation: activeFlagRule(),
   columns: [
     { label: 'Nome', render: (promotion) => promotion.name },
     { label: 'Produtos', render: (promotion) => String(promotion.productIds.length) },
@@ -570,6 +598,12 @@ const partners: AdminResourceDefinition<'partners'> = {
   title: 'Parceiros',
   singular: 'parceiro',
   createLabel: 'Novo parceiro',
+  // Pending partners become active too: activating is how the administration approves them.
+  activation: {
+    isActive: (partner) => partner.status === 'active',
+    withActive: (partner, isActive) => ({ ...partner, status: isActive ? 'active' : 'suspended' }),
+    deactivation: { label: 'Suspender', pastParticiple: 'suspenso' },
+  },
   columns: [
     { label: 'Nome', render: (partner) => partner.name },
     { label: 'Tipo', render: (partner) => partnerTypeLabels[partner.type] },
@@ -645,6 +679,7 @@ const whatsAppChannels: AdminResourceDefinition<'whatsAppChannels'> = {
   title: 'WhatsApp de vendas',
   singular: 'número de WhatsApp',
   createLabel: 'Novo número de WhatsApp',
+  activation: activeFlagRule(),
   columns: [
     { label: 'Identificação', render: (channel) => channel.label },
     { label: 'Número', render: (channel) => formatInternationalPhone(channel.phoneNumber) },

@@ -9,7 +9,7 @@ import type { OrderStatus } from '@/features/orders/models/order.schema';
 import type { CommissionStatus } from '@/features/partners/models/partner.schema';
 
 import { toReferenceOptions, type ReferenceResource } from '../models/reference-option';
-import type { AdminResource } from '../repositories/admin.repository';
+import type { AdminEntityMap, AdminResource } from '../repositories/admin.repository';
 
 function useIsAdmin() {
   return useSession().hasRole('admin');
@@ -72,6 +72,27 @@ export function useAdminRemove(resource: AdminResource) {
   return useMutation({
     mutationFn: (id: string) => admin.remove(resource, id),
     onSuccess: () => invalidateStorefront(queryClient),
+  });
+}
+
+/** Saves several records of a resource; the result lists what failed instead of throwing. */
+export function useAdminSaveMany<Resource extends AdminResource>(resource: Resource) {
+  const { admin } = useDependencies();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (entities: readonly AdminEntityMap[Resource][]) =>
+      admin.saveMany(resource, entities),
+    // Partial batches changed data too, so the caches refresh whatever the outcome.
+    onSettled: () => invalidateStorefront(queryClient),
+  });
+}
+
+export function useAdminRemoveMany(resource: AdminResource) {
+  const { admin } = useDependencies();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (ids: readonly string[]) => admin.removeMany(resource, ids),
+    onSettled: () => invalidateStorefront(queryClient),
   });
 }
 

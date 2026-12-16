@@ -103,6 +103,9 @@ Pendente de validação pela Pura Força:
 
 ## Quality gates da última entrega
 
+`feat/admin-batch-actions-csv` (16/12/2026): lint, typecheck, 256 testes
+unitários/integração, build web sem cache, geração de SEO e 280 testes E2E (4 viewports, nenhum
+pulado) aprovados localmente.
 `feat/admin-badge-dashboard-validation` (16/12/2026): lint, typecheck, 249 testes
 unitários/integração, build web sem cache, geração de SEO e 277 testes E2E (4 viewports, nenhum
 pulado) aprovados localmente.
@@ -155,6 +158,9 @@ A migration `20261216000000_whatsapp_orders.sql` passou em `supabase/tests/whats
   WhatsApp; formulários validam antes de salvar, com erro no campo e foco no primeiro.
   O desempenho por período é calculado no app a partir das listas de pedidos; com volume real,
   mover a agregação para um endpoint do backend.
+- `feat/admin-batch-actions-csv`: ações em lote (ativar, desativar/suspender, excluir) nos
+  cadastros e exportação CSV em todas as listagens do admin. O lote chama o salvamento registro a
+  registro; com volume real, um endpoint de lote no backend evita várias requisições.
 - Pendente com autorização: aplicar as migrations `20261130000000_whatsapp_order_channels.sql` e
   `20261216000000_whatsapp_orders.sql` em homologação/produção.
 

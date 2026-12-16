@@ -1,19 +1,46 @@
 import { useState } from 'react';
 
+import { getErrorMessage } from '@/core/errors/app-error';
 import { ActionMenu } from '@/shared/components/action-menu';
 import { Button } from '@/shared/components/button';
 import { ConfirmDialog } from '@/shared/components/modal-dialog';
 import { EmptyState, ErrorState, LoadingIndicator } from '@/shared/components/state-views';
 import { Surface } from '@/shared/components/surface';
 import { toast } from '@/shared/components/toast';
+import { slugify } from '@/shared/utils/text';
 
 import { AdminShell } from '../components/admin-shell';
-import { actionsColumn, DataTable, type DataTableColumn } from '../components/data-table';
+import {
+  actionsColumn,
+  DataTable,
+  type DataTableBatchAction,
+  type DataTableColumn,
+} from '../components/data-table';
 import { EntityForm, type FieldSection } from '../components/entity-form';
 import { adminResourceDefinitions, type ListedAdminResource } from '../config/resource-definitions';
-import { useAdminRemove, useAdminResource, useAdminSave } from '../hooks/use-admin';
+import {
+  useAdminRemove,
+  useAdminRemoveMany,
+  useAdminResource,
+  useAdminSave,
+  useAdminSaveMany,
+} from '../hooks/use-admin';
 import { adminResourceSchemas } from '../models/admin-resources';
 import type { AdminEntityMap } from '../repositories/admin.repository';
+import { describeBatchResult, type BatchResult } from '../utils/batch';
+
+const DEFAULT_DEACTIVATION = { label: 'Desativar', pastParticiple: 'desativado' } as const;
+
+interface PendingBatchRemoval {
+  readonly ids: readonly string[];
+  readonly clearSelection: () => void;
+}
+
+function reportBatch(result: BatchResult, pastParticiple: string): void {
+  const message = describeBatchResult(result, pastParticiple);
+  if (result.failures.length > 0) toast.error(message);
+  else toast.success(message);
+}
 
 interface AdminResourceScreenProps<Resource extends ListedAdminResource> {
   readonly resource: Resource;
@@ -34,8 +61,72 @@ export function AdminResourceScreen<Resource extends ListedAdminResource>({
   const list = useAdminResource(resource);
   const save = useAdminSave(resource);
   const remove = useAdminRemove(resource);
+  const saveMany = useAdminSaveMany(resource);
+  const removeMany = useAdminRemoveMany(resource);
   const [editing, setEditing] = useState<Entity | null>(null);
   const [pendingRemoval, setPendingRemoval] = useState<Entity | null>(null);
+  const [pendingBatchRemoval, setPendingBatchRemoval] = useState<PendingBatchRemoval | null>(null);
+  const [runningActivation, setRunningActivation] = useState<boolean | null>(null);
+  const { activation } = definition;
+  const deactivation = activation?.deactivation ?? DEFAULT_DEACTIVATION;
+
+  const setActive = (
+    entities: readonly Entity[],
+    isActive: boolean,
+    clearSelection: () => void,
+  ) => {
+    if (!activation) return;
+    const changed = entities
+      .filter((entity) => activation.isActive(entity) !== isActive)
+      .map((entity) => activation.withActive(entity, isActive));
+    const pastParticiple = isActive ? 'ativado' : deactivation.pastParticiple;
+    if (changed.length === 0) {
+      toast.info(`Os registros selecionados já estão ${pastParticiple}s.`);
+      clearSelection();
+      return;
+    }
+    setRunningActivation(isActive);
+    saveMany.mutate(changed, {
+      onSuccess: (result) => {
+        reportBatch(result, pastParticiple);
+        clearSelection();
+      },
+      onError: (error) => toast.error(getErrorMessage(error)),
+      onSettled: () => setRunningActivation(null),
+    });
+  };
+
+  // Offered only with no form open: a batch change would leave the form holding stale values.
+  const batchActions: readonly DataTableBatchAction<Entity>[] = editing
+    ? []
+    : [
+        ...(activation
+          ? [
+              {
+                key: 'ativar',
+                label: 'Ativar',
+                isLoading: runningActivation === true,
+                onPress: (rows: readonly Entity[], clear: () => void) =>
+                  setActive(rows, true, clear),
+              },
+              {
+                key: 'desativar',
+                label: deactivation.label,
+                isLoading: runningActivation === false,
+                onPress: (rows: readonly Entity[], clear: () => void) =>
+                  setActive(rows, false, clear),
+              },
+            ]
+          : []),
+        {
+          key: 'excluir',
+          label: 'Excluir',
+          isDestructive: true,
+          onPress: (rows, clearSelection) =>
+            setPendingBatchRemoval({ ids: rows.map((row) => row.id), clearSelection }),
+        },
+      ];
+  const batchRemovalCount = pendingBatchRemoval?.ids.length ?? 0;
 
   // The first column holds the row title (name, code…), which identifies the row's actions.
   const describeEntity = (entity: Entity): string => {
@@ -101,6 +192,8 @@ export function AdminResourceScreen<Resource extends ListedAdminResource>({
           columns={columns}
           getKey={(entity) => entity.id}
           quickFilters={definition.quickFilters}
+          exportFileName={slugify(title ?? definition.title)}
+          batchActions={batchActions}
         />
       ) : null}
       <ConfirmDialog
@@ -118,6 +211,30 @@ export function AdminResourceScreen<Resource extends ListedAdminResource>({
               setPendingRemoval(null);
               toast.success('Registro excluído.');
             },
+          })
+        }
+      />
+      <ConfirmDialog
+        isVisible={pendingBatchRemoval !== null}
+        title={
+          batchRemovalCount === 1
+            ? 'Excluir 1 registro?'
+            : `Excluir ${batchRemovalCount} registros?`
+        }
+        message="Esta ação não pode ser desfeita. Registros vinculados podem ficar inconsistentes."
+        confirmLabel="Excluir"
+        isDestructive
+        isLoading={removeMany.isPending}
+        onCancel={() => setPendingBatchRemoval(null)}
+        onConfirm={() =>
+          pendingBatchRemoval &&
+          removeMany.mutate(pendingBatchRemoval.ids, {
+            onSuccess: (result) => {
+              reportBatch(result, 'excluído');
+              pendingBatchRemoval.clearSelection();
+            },
+            onError: (error) => toast.error(getErrorMessage(error)),
+            onSettled: () => setPendingBatchRemoval(null),
           })
         }
       />
