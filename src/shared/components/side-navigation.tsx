@@ -1,5 +1,5 @@
 import { Link, usePathname, type Href } from 'expo-router';
-import { ChevronDown, ChevronUp } from 'lucide-react-native';
+import { ChevronDown, ChevronRight, ChevronUp } from 'lucide-react-native';
 import { useState, type ComponentType } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
@@ -7,7 +7,7 @@ import { useBreakpoint } from '@/shared/hooks/use-breakpoint';
 import { useInteractionState } from '@/shared/hooks/use-interaction-state';
 import { colors, radius, spacing } from '@/shared/theme';
 import { findActiveHref } from '@/shared/utils/active-route';
-import { getInitials } from '@/shared/utils/text';
+import { getInitials, slugify } from '@/shared/utils/text';
 
 import { AppText } from './app-text';
 import type { IconComponentProps } from './button';
@@ -23,6 +23,8 @@ export interface SideNavigationItem {
 export interface SideNavigationGroup {
   readonly title?: string;
   readonly items: readonly SideNavigationItem[];
+  /** Titled groups only: the title toggles the items. The group holding the current page opens. */
+  readonly isCollapsible?: boolean;
 }
 
 export interface SideNavigationAction {
@@ -124,24 +126,93 @@ function NavigationHeader({ title, subtitle }: SideNavigationProps['header']) {
   );
 }
 
+function GroupToggle({
+  title,
+  isExpanded,
+  onToggle,
+}: {
+  title: string;
+  isExpanded: boolean;
+  onToggle: () => void;
+}) {
+  const { isHovered, isFocused, handlers } = useInteractionState();
+  const Chevron = isExpanded ? ChevronDown : ChevronRight;
+  return (
+    <Pressable
+      {...handlers}
+      accessibilityRole="button"
+      accessibilityLabel={title}
+      aria-expanded={isExpanded}
+      onPress={onToggle}
+      testID={`side-navigation-group-${slugify(title)}`}
+      style={[styles.groupToggle, isHovered && styles.rowHovered, isFocused && styles.focused]}
+    >
+      <AppText
+        variant="caption"
+        color="textMuted"
+        uppercase
+        numberOfLines={1}
+        style={[styles.rowLabel, styles.groupTitleText]}
+      >
+        {title}
+      </AppText>
+      <Chevron size={16} color={colors.textMuted} strokeWidth={1.8} />
+    </Pressable>
+  );
+}
+
+function NavigationGroupSection({
+  group,
+  activeHref,
+  isExpanded,
+  onToggle,
+}: {
+  group: SideNavigationGroup;
+  activeHref: string | null;
+  isExpanded: boolean;
+  onToggle: () => void;
+}) {
+  const { title } = group;
+  const isCollapsible = group.isCollapsible === true && title !== undefined;
+  return (
+    <View style={styles.group}>
+      {isCollapsible ? (
+        <GroupToggle title={title} isExpanded={isExpanded} onToggle={onToggle} />
+      ) : title ? (
+        <AppText variant="caption" color="textMuted" uppercase style={styles.groupTitle}>
+          {title}
+        </AppText>
+      ) : null}
+      {!isCollapsible || isExpanded
+        ? group.items.map((item) => (
+            <NavigationLink key={item.href} item={item} isActive={item.href === activeHref} />
+          ))
+        : null}
+    </View>
+  );
+}
+
 function NavigationBody({
   groups,
   actions,
   activeHref,
-}: Pick<SideNavigationProps, 'groups' | 'actions'> & { activeHref: string | null }) {
+  isGroupExpanded,
+  onToggleGroup,
+}: Pick<SideNavigationProps, 'groups' | 'actions'> & {
+  activeHref: string | null;
+  isGroupExpanded: (group: SideNavigationGroup) => boolean;
+  onToggleGroup: (group: SideNavigationGroup) => void;
+}) {
   return (
     <View style={styles.body}>
       {groups.map((group, index) => (
-        <View key={group.title ?? `group-${index}`} style={styles.group}>
-          {group.title ? (
-            <AppText variant="caption" color="textMuted" uppercase style={styles.groupTitle}>
-              {group.title}
-            </AppText>
-          ) : null}
-          {group.items.map((item) => (
-            <NavigationLink key={item.href} item={item} isActive={item.href === activeHref} />
-          ))}
-        </View>
+        <NavigationGroupSection
+          key={group.title ?? `group-${index}`}
+          group={group}
+          activeHref={activeHref}
+          isExpanded={isGroupExpanded(group)}
+          onToggle={() => onToggleGroup(group)}
+        />
       ))}
       {actions && actions.length > 0 ? (
         <View style={[styles.group, styles.actions]}>
@@ -163,6 +234,8 @@ export function SideNavigation({ ariaLabel, header, groups, actions }: SideNavig
   const pathname = usePathname();
   const { isDesktop } = useBreakpoint();
   const [isExpanded, setIsExpanded] = useState(false);
+  // Only groups the user toggled are stored; the others follow the current page.
+  const [groupOverrides, setGroupOverrides] = useState<Readonly<Record<string, boolean>>>({});
   const toggle = useInteractionState();
 
   const items = groups.flatMap((group) => group.items);
@@ -171,9 +244,20 @@ export function SideNavigation({ ariaLabel, header, groups, actions }: SideNavig
     items.map((item) => item.href),
   );
   const activeItem = items.find((item) => item.href === activeHref);
+  const activeGroup = groups.find((group) => group.items.some((item) => item === activeItem));
   const isOpen = isDesktop || isExpanded;
   const ToggleIcon = isExpanded ? ChevronUp : ChevronDown;
   const ActiveIcon = activeItem?.icon;
+
+  const isGroupExpanded = (group: SideNavigationGroup) =>
+    (group.title ? groupOverrides[group.title] : undefined) ?? group === activeGroup;
+
+  const toggleGroup = (group: SideNavigationGroup) => {
+    const { title } = group;
+    if (!title) return;
+    const nextValue = !isGroupExpanded(group);
+    setGroupOverrides((current) => ({ ...current, [title]: nextValue }));
+  };
 
   return (
     <View style={styles.card} role="navigation" aria-label={ariaLabel}>
@@ -195,13 +279,28 @@ export function SideNavigation({ ariaLabel, header, groups, actions }: SideNavig
           {ActiveIcon ? (
             <ActiveIcon size={ICON_SIZE} color={colors.textPrimary} strokeWidth={1.8} />
           ) : null}
-          <AppText variant="label" numberOfLines={1} style={styles.rowLabel}>
-            {activeItem?.label ?? 'Menu'}
-          </AppText>
+          <View style={styles.rowLabel}>
+            {activeGroup?.title ? (
+              <AppText variant="caption" color="textMuted" uppercase numberOfLines={1}>
+                {activeGroup.title}
+              </AppText>
+            ) : null}
+            <AppText variant="label" numberOfLines={1}>
+              {activeItem?.label ?? 'Menu'}
+            </AppText>
+          </View>
           <ToggleIcon size={ICON_SIZE} color={colors.textSecondary} strokeWidth={1.8} />
         </Pressable>
       )}
-      {isOpen ? <NavigationBody groups={groups} actions={actions} activeHref={activeHref} /> : null}
+      {isOpen ? (
+        <NavigationBody
+          groups={groups}
+          actions={actions}
+          activeHref={activeHref}
+          isGroupExpanded={isGroupExpanded}
+          onToggleGroup={toggleGroup}
+        />
+      ) : null}
     </View>
   );
 }
@@ -248,6 +347,15 @@ const styles = StyleSheet.create({
   },
   group: { gap: spacing.xxs },
   groupTitle: { paddingHorizontal: spacing.md, paddingBottom: spacing.xs, letterSpacing: 0.6 },
+  groupToggle: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    minHeight: 36,
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.md,
+  },
+  groupTitleText: { letterSpacing: 0.6 },
   actions: { paddingTop: spacing.md, borderTopWidth: 1, borderTopColor: colors.border },
   row: {
     flexDirection: 'row',
