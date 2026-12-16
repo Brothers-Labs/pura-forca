@@ -8,8 +8,11 @@ import {
   toAddressRow,
   toAuthSession,
   toCustomer,
+  toCustomerAccount,
+  toCustomerContact,
   toUserRole,
   type AccountRows,
+  type CustomerAccountRow,
 } from './account.mapper';
 
 const timestamp = '2026-11-26T12:00:00.123456+00:00';
@@ -159,5 +162,77 @@ describe('address mapping', () => {
     };
 
     expect(() => toAddress(row)).toThrow();
+  });
+});
+
+describe('toCustomerAccount', () => {
+  function accountRow(overrides: Partial<CustomerAccountRow> = {}): CustomerAccountRow {
+    return {
+      id: 'user-1',
+      email: 'maria@example.com',
+      full_name: 'Maria Souza',
+      phone: '11999990000',
+      roles: ['customer'],
+      partner_id: null,
+      user_metadata: {},
+      created_at: timestamp,
+      ...overrides,
+    };
+  }
+
+  it('maps an account listed to admins like the signed-in user', () => {
+    expect(toCustomerAccount(accountRow({ roles: ['admin', 'customer'] }))).toEqual({
+      id: 'user-1',
+      name: 'Maria Souza',
+      email: 'maria@example.com',
+      phone: '11999990000',
+      cpf: null,
+      role: 'admin',
+      partnerId: null,
+      communicationPreferences: { email: false, whatsapp: false },
+      createdAt: timestamp,
+    });
+  });
+
+  it('falls back to the registration metadata and the e-mail for an empty profile', () => {
+    const withMetadata = toCustomerAccount(
+      accountRow({
+        full_name: null,
+        phone: null,
+        user_metadata: { full_name: 'Maria Souza', phone: '11988887777' },
+      }),
+    );
+    expect(withMetadata).toMatchObject({ name: 'Maria Souza', phone: '11988887777' });
+
+    const withoutName = toCustomerAccount(accountRow({ full_name: null, user_metadata: null }));
+    expect(withoutName.name).toBe('maria');
+  });
+});
+
+describe('toCustomerContact', () => {
+  it('maps a contact registered by WhatsApp orders', () => {
+    const row: Tables<'customer_contacts'> = {
+      id: 'contact-1',
+      cpf: '52998224725',
+      name: 'Maria Silva',
+      email: 'maria@email.com',
+      phone: '47999991234',
+      customer_id: null,
+      whatsapp_orders_count: 2,
+      last_whatsapp_order_at: timestamp,
+      created_at: timestamp,
+      updated_at: timestamp,
+    };
+    expect(toCustomerContact(row)).toEqual({
+      id: 'contact-1',
+      name: 'Maria Silva',
+      email: 'maria@email.com',
+      phone: '47999991234',
+      cpf: '52998224725',
+      customerId: null,
+      whatsAppOrdersCount: 2,
+      lastWhatsAppOrderAt: timestamp,
+      createdAt: timestamp,
+    });
   });
 });

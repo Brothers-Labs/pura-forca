@@ -583,6 +583,53 @@ export type Database = {
           },
         ]
       }
+      customer_contacts: {
+        Row: {
+          cpf: string
+          created_at: string
+          customer_id: string | null
+          email: string
+          id: string
+          last_whatsapp_order_at: string | null
+          name: string
+          phone: string
+          updated_at: string
+          whatsapp_orders_count: number
+        }
+        Insert: {
+          cpf: string
+          created_at?: string
+          customer_id?: string | null
+          email: string
+          id?: string
+          last_whatsapp_order_at?: string | null
+          name: string
+          phone: string
+          updated_at?: string
+          whatsapp_orders_count?: number
+        }
+        Update: {
+          cpf?: string
+          created_at?: string
+          customer_id?: string | null
+          email?: string
+          id?: string
+          last_whatsapp_order_at?: string | null
+          name?: string
+          phone?: string
+          updated_at?: string
+          whatsapp_orders_count?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "customer_contacts_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       favorites: {
         Row: {
           created_at: string
@@ -2618,6 +2665,7 @@ export type Database = {
       whatsapp_orders: {
         Row: {
           channel_id: string
+          contact_id: string | null
           converted_at: string | null
           coupon_code: string | null
           coupon_id: string | null
@@ -2638,6 +2686,7 @@ export type Database = {
         }
         Insert: {
           channel_id: string
+          contact_id?: string | null
           converted_at?: string | null
           coupon_code?: string | null
           coupon_id?: string | null
@@ -2658,6 +2707,7 @@ export type Database = {
         }
         Update: {
           channel_id?: string
+          contact_id?: string | null
           converted_at?: string | null
           coupon_code?: string | null
           coupon_id?: string | null
@@ -2682,6 +2732,13 @@ export type Database = {
             columns: ["channel_id"]
             isOneToOne: false
             referencedRelation: "whatsapp_channels"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "whatsapp_orders_contact_id_fkey"
+            columns: ["contact_id"]
+            isOneToOne: false
+            referencedRelation: "customer_contacts"
             referencedColumns: ["id"]
           },
           {
@@ -2733,6 +2790,19 @@ export type Database = {
         Returns: Json
       }
       expire_stale_whatsapp_orders: { Args: never; Returns: number }
+      list_customer_accounts: {
+        Args: never
+        Returns: {
+          created_at: string
+          email: string
+          full_name: string
+          id: string
+          partner_id: string
+          phone: string
+          roles: string[]
+          user_metadata: Json
+        }[]
+      }
       update_whatsapp_order_status: {
         Args: { p_order_id: string; p_status: string }
         Returns: Json

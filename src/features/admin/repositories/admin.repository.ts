@@ -5,7 +5,7 @@ import type {
 } from '@/features/checkout/models/whatsapp-order.schema';
 import type { WhatsAppOrdersSummary } from '@/features/checkout/utils/whatsapp-order-lifecycle';
 import type { Coupon } from '@/features/coupons/models/coupon.schema';
-import type { Customer } from '@/features/customers/models/customer.schema';
+import type { Customer, CustomerContact } from '@/features/customers/models/customer.schema';
 import type { Banner, Benefit, HomeSection } from '@/features/home/models/home.schema';
 import type { Order, OrderStatus } from '@/features/orders/models/order.schema';
 import type {
@@ -40,15 +40,16 @@ export interface AdminEntityMap {
 
 export type AdminResource = keyof AdminEntityMap;
 
+/** Current state of the store; sales of a period come from the order listings instead. */
 export interface AdminDashboardSummary {
-  readonly ordersCount: number;
-  readonly revenueInCents: number;
-  readonly averageTicketInCents: number;
-  readonly awaitingPaymentCount: number;
+  /** Null when the data source has no online checkout. */
+  readonly awaitingPaymentCount: number | null;
   readonly lowStockCount: number;
   readonly activeProductsCount: number;
+  /** Customer accounts plus people known only from WhatsApp orders. */
   readonly customersCount: number;
-  readonly pendingCommissionsInCents: number;
+  /** Null when the data source has no partner program. */
+  readonly pendingCommissionsInCents: number | null;
   readonly whatsApp: WhatsAppOrdersSummary;
 }
 
@@ -64,7 +65,10 @@ export interface AdminRepository {
     whatsAppOrderId: string,
     status: WhatsAppOrderStatus,
   ): Promise<WhatsAppOrder>;
+  /** Storefront accounts. */
   listCustomers(): Promise<readonly Customer[]>;
+  /** People who placed WhatsApp orders, registered by the backend when each order arrives. */
+  listCustomerContacts(): Promise<readonly CustomerContact[]>;
   listCommissions(): Promise<readonly PartnerCommission[]>;
   updateCommissionStatus(
     commissionId: string,

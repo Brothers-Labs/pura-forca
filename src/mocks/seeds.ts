@@ -7,7 +7,11 @@ import {
 } from '@/features/catalog/models/catalog.schema';
 import { whatsAppOrderSchema } from '@/features/checkout/models/whatsapp-order.schema';
 import { couponSchema } from '@/features/coupons/models/coupon.schema';
-import { addressSchema, customerSchema } from '@/features/customers/models/customer.schema';
+import {
+  addressSchema,
+  customerContactSchema,
+  customerSchema,
+} from '@/features/customers/models/customer.schema';
 import { bannerSchema, benefitSchema, homeSectionSchema } from '@/features/home/models/home.schema';
 import { orderSchema } from '@/features/orders/models/order.schema';
 import {
@@ -104,6 +108,7 @@ export const mockCollectionSchemas = {
   checkoutIdempotency: z.array(z.object({ key: z.string(), orderId: z.string() })),
   whatsAppOrders: z.array(whatsAppOrderSchema),
   whatsAppOrderIdempotency: z.array(z.object({ key: z.string(), whatsAppOrderId: z.string() })),
+  customerContacts: z.array(customerContactSchema),
   storeSettings: storeSettingsSchema,
   navigation: navigationSchema,
   whatsAppChannels: z.array(whatsAppChannelSchema),
@@ -144,6 +149,7 @@ const rawSeeds: Readonly<Record<MockCollectionName, unknown>> = {
   checkoutIdempotency: [],
   whatsAppOrders: [],
   whatsAppOrderIdempotency: [],
+  customerContacts: [],
   storeSettings: storeSettingsSeed,
   navigation: navigationSeed,
   whatsAppChannels: whatsAppChannelsSeed,

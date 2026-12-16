@@ -34,6 +34,24 @@ export const customerSchema = z.object({
 });
 export type Customer = z.infer<typeof customerSchema>;
 
+/**
+ * Someone who placed a WhatsApp order, keyed by CPF, with the latest contact details informed.
+ * Not an account: a visitor never signs up to order through WhatsApp.
+ */
+export const customerContactSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  email: z.email(),
+  phone: z.string().regex(/^\d{10,11}$/),
+  cpf: z.string().regex(/^\d{11}$/),
+  /** The account that ordered with this CPF while signed in, if any. */
+  customerId: z.string().nullable(),
+  whatsAppOrdersCount: z.number().int().min(0),
+  lastWhatsAppOrderAt: isoDateTimeSchema.nullable(),
+  createdAt: isoDateTimeSchema,
+});
+export type CustomerContact = z.infer<typeof customerContactSchema>;
+
 export const addressSchema = z.object({
   id: z.string().min(1),
   customerId: z.string().min(1),

@@ -29,6 +29,7 @@ export const queryKeys = {
     addresses: ['account', 'addresses'] as const,
     orders: ['account', 'orders'] as const,
     order: (orderId: string) => ['account', 'orders', orderId] as const,
+    whatsAppOrders: ['account', 'whatsapp-orders'] as const,
   },
   partner: {
     all: ['partner'] as const,

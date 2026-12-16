@@ -194,5 +194,48 @@ test.describe('fluxo de compra', () => {
     await gotoApp(page, '/admin');
     await expect(byTestId(page, 'dashboard-period')).toContainText('Conversão WhatsApp');
     await expect(byTestId(page, 'dashboard-period')).toContainText('100%');
+    // R$ 320,00 less the 10% coupon, over one converted order.
+    await expect(byTestId(page, 'dashboard-period')).toContainText('Ticket médio WhatsApp');
+    await expect(byTestId(page, 'dashboard-period')).toContainText('R$ 288,00');
+
+    // The visitor was registered as a customer from the order, without an account.
+    await gotoApp(page, '/admin/clientes');
+    await byTestId(page, 'data-table-filter-somente-whatsapp').click();
+    await expect(page.getByText('Cliente E2E', { exact: true })).toBeVisible();
+    await expect(page.getByText('cliente.e2e@example.com', { exact: true })).toBeVisible();
+    await expect(page.getByText('Sem conta', { exact: true })).toBeVisible();
+  });
+
+  test('pedido pelo WhatsApp com login aparece em Meus pedidos e no cadastro do cliente', async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      window.open = () => null;
+    });
+    await login(page, 'cliente@demo.puraforca.com.br');
+    await addProductToCart(page, 'crealift-creatina-creapure-300g');
+    await openCart(page);
+    await byTestId(page, 'cart-whatsapp-checkout').click();
+    await byTestId(page, 'checkout-name').fill('Cliente Demonstração');
+    await byTestId(page, 'checkout-email').fill('cliente@demo.puraforca.com.br');
+    await byTestId(page, 'checkout-phone').fill('11999990000');
+    await byTestId(page, 'checkout-cpf').fill('52998224725');
+    await byTestId(page, 'checkout-identification-next').click();
+    await expect(byTestId(page, 'whatsapp-checkout-order-number')).toContainText('WA-1001');
+
+    await gotoApp(page, '/minha-conta/pedidos');
+    await expect(page.getByRole('heading', { name: 'Pedidos pelo WhatsApp' })).toBeVisible();
+    const order = byTestId(page, 'whatsapp-order-WA-1001');
+    await expect(order).toContainText('Aguardando atendimento');
+    await expect(order).toContainText('Crealift');
+    await expect(order).toContainText('R$ 320,00');
+    // The online orders of the same account are still listed.
+    await expect(page.getByRole('heading', { name: 'Pedidos pelo site' })).toBeVisible();
+
+    await login(page, 'admin@demo.puraforca.com.br');
+    await gotoApp(page, '/admin/clientes');
+    await byTestId(page, 'data-table-filter-com-pedido-whatsapp').click();
+    await expect(page.getByText('cliente@demo.puraforca.com.br', { exact: true })).toBeVisible();
+    await expect(page.getByText('Cliente Demonstração', { exact: true })).toBeVisible();
   });
 });
