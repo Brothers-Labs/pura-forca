@@ -7,6 +7,7 @@ import { formatCurrency } from '@/shared/utils/money';
 
 import type { FieldSection, SelectOption } from '../components/entity-form';
 import type { ReferenceOption } from '../models/reference-option';
+import type { SortValue } from '../utils/table-query';
 import { getAtPath } from '../utils/object-path';
 import type { AdminEntityMap, AdminResource } from '../repositories/admin.repository';
 
@@ -31,6 +32,8 @@ const isAuthorizedBenefitModel = (option: SelectOption, draft: unknown): boolean
 export interface ResourceColumn<TEntity> {
   readonly label: string;
   readonly render: (entity: TEntity) => string;
+  /** Sorts formatted values (money, dates, counts) by their raw value instead of the text. */
+  readonly sortValue?: (entity: TEntity) => SortValue;
 }
 
 export interface AdminResourceDefinition<Resource extends AdminResource> {
@@ -64,8 +67,8 @@ const products: AdminResourceDefinition<'products'> = {
   columns: [
     { label: 'Produto', render: (product) => product.name },
     { label: 'SKU', render: (product) => product.sku },
-    { label: 'Preço', render: (product) => formatCurrency(product.pricing.priceInCents) },
-    { label: 'Estoque', render: (product) => String(product.inventory.availableQuantity) },
+    { label: 'Preço', render: (product) => formatCurrency(product.pricing.priceInCents), sortValue: (product) => product.pricing.priceInCents },
+    { label: 'Estoque', render: (product) => String(product.inventory.availableQuantity), sortValue: (product) => product.inventory.availableQuantity },
     { label: 'Ativo', render: (product) => yesNo(product.flags.active) },
   ],
   sections: [
@@ -446,8 +449,8 @@ const coupons: AdminResourceDefinition<'coupons'> = {
     { label: 'Código', render: (coupon) => coupon.code },
     { label: 'Tipo', render: (coupon) => couponTypeOptions.find((option) => option.value === coupon.type)?.label ?? coupon.type },
     { label: 'Canal', render: (coupon) => couponSalesChannelOptions.find((option) => option.value === coupon.salesChannel)?.label ?? coupon.salesChannel },
-    { label: 'Uso', render: (coupon) => `${coupon.usageCount}${coupon.usageLimit ? `/${coupon.usageLimit}` : ''}` },
-    { label: 'Validade', render: (coupon) => (coupon.expiresAt ? formatDate(coupon.expiresAt) : 'Sem expiração') },
+    { label: 'Uso', render: (coupon) => `${coupon.usageCount}${coupon.usageLimit ? `/${coupon.usageLimit}` : ''}`, sortValue: (coupon) => coupon.usageCount },
+    { label: 'Validade', render: (coupon) => (coupon.expiresAt ? formatDate(coupon.expiresAt) : 'Sem expiração'), sortValue: (coupon) => coupon.expiresAt },
     { label: 'Ativo', render: (coupon) => yesNo(coupon.active) },
   ],
   sections: [
@@ -557,7 +560,7 @@ const partners: AdminResourceDefinition<'partners'> = {
     { label: 'Nome', render: (partner) => partner.name },
     { label: 'Tipo', render: (partner) => partnerTypeLabels[partner.type] },
     { label: 'Modalidade', render: (partner) => benefitModelLabels[partner.benefitModel] },
-    { label: 'Comissão', render: (partner) => `${partner.commissionPercentage}%` },
+    { label: 'Comissão', render: (partner) => `${partner.commissionPercentage}%`, sortValue: (partner) => partner.commissionPercentage },
     { label: 'Situação', render: (partner) => partnerStatusLabels[partner.status] },
   ],
   sections: [
