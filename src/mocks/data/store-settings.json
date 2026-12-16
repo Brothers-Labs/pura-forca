@@ -37,10 +37,7 @@
   "newsletterEnabled": true,
   "whatsAppOrder": {
     "enabled": true,
-    "highlights": {
-      "discount": "Desconto exclusivo para pedidos feitos pelo WhatsApp",
-      "delivery": "Facilidade na entrega: combine com a equipe a melhor forma de receber",
-      "specialConditions": "Condições especiais de pagamento para o seu pedido"
-    }
+    "greeting": "Olá! Você está no canal exclusivo da Pura Força Suplementos. Tabela de preço especial para amigos!",
+    "paymentMethods": ["Pix", "Pix parcelado (até 3x)", "Link de pagamento"]
   }
 }

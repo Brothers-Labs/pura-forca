@@ -5,6 +5,7 @@ import {
   categorySchema,
   manufacturerSchema,
 } from '@/features/catalog/models/catalog.schema';
+import { whatsAppOrderSchema } from '@/features/checkout/models/whatsapp-order.schema';
 import { couponSchema } from '@/features/coupons/models/coupon.schema';
 import { addressSchema, customerSchema } from '@/features/customers/models/customer.schema';
 import { bannerSchema, benefitSchema, homeSectionSchema } from '@/features/home/models/home.schema';
@@ -101,6 +102,8 @@ export const mockCollectionSchemas = {
   stockAlerts: z.array(stockAlertSchema),
   passwordResets: z.array(mockPasswordResetSchema),
   checkoutIdempotency: z.array(z.object({ key: z.string(), orderId: z.string() })),
+  whatsAppOrders: z.array(whatsAppOrderSchema),
+  whatsAppOrderIdempotency: z.array(z.object({ key: z.string(), whatsAppOrderId: z.string() })),
   storeSettings: storeSettingsSchema,
   navigation: navigationSchema,
   whatsAppChannels: z.array(whatsAppChannelSchema),
@@ -139,6 +142,8 @@ const rawSeeds: Readonly<Record<MockCollectionName, unknown>> = {
   stockAlerts: [],
   passwordResets: [],
   checkoutIdempotency: [],
+  whatsAppOrders: [],
+  whatsAppOrderIdempotency: [],
   storeSettings: storeSettingsSeed,
   navigation: navigationSeed,
   whatsAppChannels: whatsAppChannelsSeed,

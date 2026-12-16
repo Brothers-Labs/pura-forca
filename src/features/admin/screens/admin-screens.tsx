@@ -1,8 +1,14 @@
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Linking, StyleSheet, View } from 'react-native';
 
 import { useDependencies } from '@/core/providers/dependencies-context';
 import { getErrorMessage } from '@/core/errors/app-error';
+import {
+  whatsAppOrderStatusSchema,
+  type WhatsAppOrder,
+  type WhatsAppOrderStatus,
+} from '@/features/checkout/models/whatsapp-order.schema';
+import { buildWhatsAppUrl } from '@/features/checkout/utils/whatsapp-order';
 import type { HomeSection } from '@/features/home/models/home.schema';
 import { OrderStatusBadge, orderStatusLabels } from '@/features/orders/components/order-status';
 import { orderStatusSchema, type OrderStatus } from '@/features/orders/models/order.schema';
@@ -10,7 +16,7 @@ import { commissionStatusLabels, commissionStatusTones } from '@/features/partne
 import { commissionStatusSchema } from '@/features/partners/models/partner.schema';
 import { ActionMenu } from '@/shared/components/action-menu';
 import { AppText } from '@/shared/components/app-text';
-import { Badge } from '@/shared/components/badge';
+import { Badge, type BadgeTone } from '@/shared/components/badge';
 import { Button } from '@/shared/components/button';
 import { ConfirmDialog } from '@/shared/components/modal-dialog';
 import { Chip } from '@/shared/components/selection-controls';
@@ -19,7 +25,7 @@ import { Surface } from '@/shared/components/surface';
 import { toast } from '@/shared/components/toast';
 import { colors, radius, spacing } from '@/shared/theme';
 import { formatDate } from '@/shared/utils/date';
-import { maskCpf } from '@/shared/utils/document';
+import { formatPhone, maskCpf } from '@/shared/utils/document';
 import { formatCurrency } from '@/shared/utils/money';
 
 import { AdminShell } from '../components/admin-shell';
@@ -33,10 +39,12 @@ import {
   useAdminResource,
   useAdminSave,
   useAdminSettings,
+  useAdminWhatsAppOrders,
   useResetDemoData,
   useSaveSettings,
   useUpdateCommissionStatus,
   useUpdateOrderStatus,
+  useUpdateWhatsAppOrderStatus,
 } from '../hooks/use-admin';
 import { AdminResourceScreen } from './admin-resource-screen';
 
@@ -179,6 +187,100 @@ export function AdminOrdersScreen() {
                 <ActionMenu
                   accessibilityLabel={`pedido ${order.number}`}
                   items={[{ label: 'Gerenciar pedido', onPress: () => setSelectedId(order.id) }]}
+                />
+              ),
+            },
+          ]}
+        />
+      ) : null}
+    </AdminShell>
+  );
+}
+
+const whatsAppOrderStatusLabels: Readonly<Record<WhatsAppOrderStatus, string>> = {
+  awaiting_contact: 'Aguardando contato',
+  in_negotiation: 'Em negociação',
+  converted: 'Convertido',
+  lost: 'Perdido',
+};
+
+const whatsAppOrderStatusTones: Readonly<Record<WhatsAppOrderStatus, BadgeTone>> = {
+  awaiting_contact: 'warning',
+  in_negotiation: 'info',
+  converted: 'success',
+  lost: 'neutral',
+};
+
+function openCustomerChat(phone: string) {
+  // Customer phones are stored as Brazilian national digits; wa.me needs the country code.
+  Linking.openURL(buildWhatsAppUrl(`55${phone}`, '')).catch((error: unknown) => {
+    console.error('Failed to open WhatsApp chat with the customer.', error);
+    toast.error('Não foi possível abrir o WhatsApp.');
+  });
+}
+
+/** Orders sent through WhatsApp: sales leads the team follows up until the deal is closed. */
+export function AdminWhatsAppOrdersScreen() {
+  const orders = useAdminWhatsAppOrders();
+  const updateStatus = useUpdateWhatsAppOrderStatus();
+
+  const changeStatus = (order: WhatsAppOrder, status: WhatsAppOrderStatus) => {
+    updateStatus.mutate(
+      { whatsAppOrderId: order.id, status },
+      {
+        onSuccess: () => toast.success(`Pedido ${order.number}: ${whatsAppOrderStatusLabels[status]}.`),
+        onError: (error) => toast.error(getErrorMessage(error)),
+      },
+    );
+  };
+
+  return (
+    <AdminShell title="Pedidos WhatsApp">
+      <AppText variant="small" color="textSecondary">
+        Pedidos enviados pelo WhatsApp não reservam estoque nem geram cobrança. Atualize a situação conforme a
+        negociação avança na conversa.
+      </AppText>
+      {orders.isPending ? <LoadingIndicator /> : null}
+      {orders.isError ? <ErrorState error={orders.error} onRetry={() => void orders.refetch()} /> : null}
+      {orders.data?.length === 0 ? (
+        <AppText variant="small" testID="admin-whatsapp-orders-empty">
+          Nenhum pedido recebido pelo WhatsApp até o momento.
+        </AppText>
+      ) : null}
+      {orders.data?.length ? (
+        <DataTable
+          rows={orders.data}
+          getKey={(order) => order.id}
+          columns={[
+            { label: 'Pedido', render: (order) => order.number },
+            { label: 'Data', render: (order) => formatDate(order.createdAt) },
+            { label: 'Cliente', width: 220, render: (order) => order.customer.name },
+            { label: 'Telefone', render: (order) => formatPhone(order.customer.phone) },
+            { label: 'Cupom', render: (order) => order.coupon?.code ?? '—' },
+            { label: 'Total estimado', render: (order) => formatCurrency(order.totals.estimatedTotalInCents) },
+            {
+              label: 'Situação',
+              width: 180,
+              render: (order) => (
+                <Badge label={whatsAppOrderStatusLabels[order.status]} tone={whatsAppOrderStatusTones[order.status]} />
+              ),
+            },
+            {
+              label: 'Ações',
+              width: ACTIONS_COLUMN_WIDTH,
+              render: (order) => (
+                <ActionMenu
+                  accessibilityLabel={`pedido ${order.number}`}
+                  testID={`whatsapp-order-actions-${order.number}`}
+                  items={[
+                    { label: 'Conversar com o cliente', onPress: () => openCustomerChat(order.customer.phone) },
+                    ...whatsAppOrderStatusSchema.options
+                      .filter((status) => status !== order.status)
+                      .map((status) => ({
+                        label: `Marcar como ${whatsAppOrderStatusLabels[status].toLowerCase()}`,
+                        onPress: () => changeStatus(order, status),
+                      })),
+                  ]}
                 />
               ),
             },
@@ -342,12 +444,12 @@ const settingsSections: readonly FieldSection[] = [
     title: 'Compra pelo WhatsApp (números em “WhatsApp”)',
     fields: [
       { kind: 'boolean', path: 'whatsAppOrder.enabled', label: 'Exibir compra pelo WhatsApp no carrinho' },
-      { kind: 'nullableText', path: 'whatsAppOrder.highlights.discount', label: 'Destaque de desconto' },
-      { kind: 'nullableText', path: 'whatsAppOrder.highlights.delivery', label: 'Destaque de entrega' },
+      { kind: 'nullableText', path: 'whatsAppOrder.greeting', label: 'Saudação no início da mensagem' },
       {
-        kind: 'nullableText',
-        path: 'whatsAppOrder.highlights.specialConditions',
-        label: 'Destaque de condições especiais',
+        kind: 'list',
+        path: 'whatsAppOrder.paymentMethods',
+        label: 'Formas de pagamento listadas na mensagem',
+        helper: 'Separe por vírgula, na ordem em que devem aparecer.',
       },
     ],
   },

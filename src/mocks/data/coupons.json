@@ -187,6 +187,7 @@
     "eligibleManufacturerIds": [],
     "combinableWithPromotions": true,
     "stackable": false,
+    "salesChannel": "whatsapp",
     "active": true,
     "startsAt": null,
     "expiresAt": null

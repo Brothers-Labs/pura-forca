@@ -2,6 +2,7 @@ import { X } from 'lucide-react-native';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import type { SalesChannel } from '@/features/coupons/models/coupon.schema';
 import { AppText } from '@/shared/components/app-text';
 import { Button } from '@/shared/components/button';
 import { IconButton } from '@/shared/components/icon-button';
@@ -12,9 +13,9 @@ import { formatCurrency } from '@/shared/utils/money';
 import { useCartSummary } from '../hooks/use-cart';
 import { useCartStore } from '../store/cart.store';
 
-export function CouponInput() {
+export function CouponInput({ channel = 'site' }: { readonly channel?: SalesChannel }) {
   const [code, setCode] = useState('');
-  const { couponCode, couponValidation, isValidatingCoupon } = useCartSummary();
+  const { couponCode, couponValidation, isValidatingCoupon } = useCartSummary({ channel });
   const applyCoupon = useCartStore((state) => state.applyCoupon);
   const removeCoupon = useCartStore((state) => state.removeCoupon);
 

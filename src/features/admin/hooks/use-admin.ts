@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tansta
 import { queryKeys } from '@/core/api/query-keys';
 import { useDependencies } from '@/core/providers/dependencies-context';
 import { useSession } from '@/features/auth/hooks/use-auth';
+import type { WhatsAppOrderStatus } from '@/features/checkout/models/whatsapp-order.schema';
 import type { OrderStatus } from '@/features/orders/models/order.schema';
 import type { CommissionStatus } from '@/features/partners/models/partner.schema';
 
@@ -82,6 +83,30 @@ export function useUpdateOrderStatus() {
     mutationFn: ({ orderId, status }: { orderId: string; status: OrderStatus }) =>
       admin.updateOrderStatus(orderId, status, null),
     onSuccess: () => invalidateStorefront(queryClient),
+  });
+}
+
+export function useAdminWhatsAppOrders() {
+  const { admin } = useDependencies();
+  return useQuery({
+    queryKey: queryKeys.admin.whatsAppOrders,
+    queryFn: () => admin.listWhatsAppOrders(),
+    enabled: useIsAdmin(),
+  });
+}
+
+export function useUpdateWhatsAppOrderStatus() {
+  const { admin } = useDependencies();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      whatsAppOrderId,
+      status,
+    }: {
+      whatsAppOrderId: string;
+      status: WhatsAppOrderStatus;
+    }) => admin.updateWhatsAppOrderStatus(whatsAppOrderId, status),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.admin.whatsAppOrders }),
   });
 }
 

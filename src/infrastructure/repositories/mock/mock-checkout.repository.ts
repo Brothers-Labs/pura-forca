@@ -3,13 +3,11 @@ import { calculateTotals } from '@/features/cart/utils/cart-pricing';
 import type { CheckoutRequest } from '@/features/checkout/models/checkout.schema';
 import type { CheckoutRepository } from '@/features/checkout/repositories/checkout.repository';
 import type { CouponValidation } from '@/features/coupons/models/coupon.schema';
-import type { CouponLineItem } from '@/features/coupons/utils/coupon-validation';
-import type { Order, OrderItem } from '@/features/orders/models/order.schema';
+import type { Order } from '@/features/orders/models/order.schema';
 import type { Partner, PartnerCommission } from '@/features/partners/models/partner.schema';
 import type { Payment } from '@/features/payments/models/payment.schema';
 import type { PaymentProvider } from '@/features/payments/repositories/payment-provider';
-import type { ProductRecord, ProductVariant } from '@/features/products/models/product.schema';
-import { isInventoryAvailable } from '@/features/products/utils/product-pricing';
+import type { ProductRecord } from '@/features/products/models/product.schema';
 import type { ShippingProvider } from '@/features/shipping/repositories/shipping-provider';
 import { calculateInstallmentPlan, calculatePercentageOf } from '@/shared/utils/money';
 import { nowIso } from '@/shared/utils/date';
@@ -17,74 +15,11 @@ import { generateId } from '@/shared/utils/id';
 
 import { validateCouponAgainstDatabase } from './mock-coupon.repository';
 import type { MockDatabase } from './mock-database';
+import { priceLines, sumLineTotals, toCouponLines, type PricedLine } from './mock-order-pricing';
 import type { MockRuntime } from './mock-runtime';
 import type { CurrentUserReader } from './mock-session';
 
 const FIRST_ORDER_NUMBER = 100500;
-
-interface PricedLine {
-  readonly product: ProductRecord;
-  readonly variant: ProductVariant | null;
-  readonly item: OrderItem;
-}
-
-function priceLines(
-  request: CheckoutRequest,
-  products: readonly ProductRecord[],
-  variants: readonly ProductVariant[],
-): PricedLine[] {
-  return request.items.map((requested, index) => {
-    const product = products.find((candidate) => candidate.id === requested.productId);
-    if (!product || !product.flags.active) {
-      throw new AppError('PRODUCT_UNAVAILABLE', undefined, {
-        details: { productId: requested.productId },
-      });
-    }
-    const variant = requested.variantId
-      ? (variants.find((candidate) => candidate.id === requested.variantId) ?? null)
-      : null;
-    if (requested.variantId && !variant) throw new AppError('PRODUCT_UNAVAILABLE');
-
-    const inventory = variant?.inventory ?? product.inventory;
-    if (!isInventoryAvailable(inventory) || inventory.availableQuantity < requested.quantity) {
-      throw new AppError(
-        'INSUFFICIENT_STOCK',
-        `Estoque insuficiente para ${product.name}. Disponível: ${inventory.availableQuantity}.`,
-        { details: { productId: product.id, variantId: variant?.id ?? null } },
-      );
-    }
-
-    const unitPriceInCents = variant?.priceInCents ?? product.pricing.priceInCents;
-    return {
-      product,
-      variant,
-      item: {
-        id: `item_${index + 1}`,
-        productId: product.id,
-        variantId: variant?.id ?? null,
-        sku: variant?.sku ?? product.sku,
-        name: product.name,
-        variantName: variant?.name ?? null,
-        imageUrl: product.images[0]?.url ?? null,
-        unitPriceInCents,
-        quantity: requested.quantity,
-        totalInCents: unitPriceInCents * requested.quantity,
-      },
-    };
-  });
-}
-
-function toCouponLines(lines: readonly PricedLine[]): CouponLineItem[] {
-  return lines.map(({ product, item }) => ({
-    productId: product.id,
-    categoryId: product.categoryId,
-    manufacturerId: product.manufacturerId,
-    totalInCents: item.totalInCents,
-    onSale:
-      product.pricing.compareAtPriceInCents !== null &&
-      product.pricing.compareAtPriceInCents > item.unitPriceInCents,
-  }));
-}
 
 function nextOrderNumber(orders: readonly Order[]): string {
   const highest = orders.reduce((max, order) => {
@@ -132,8 +67,8 @@ export class MockCheckoutRepository implements CheckoutRepository {
       this.database.read('partners'),
     ]);
 
-    const lines = priceLines(request, products, variants);
-    const subtotalInCents = lines.reduce((total, line) => total + line.item.totalInCents, 0);
+    const lines = priceLines(request.items, products, variants);
+    const subtotalInCents = sumLineTotals(lines);
     const couponValidation = await this.validateCoupon(request, customerId, lines, subtotalInCents);
     const shippingOption = await this.resolveShippingOption(request);
 
@@ -240,6 +175,7 @@ export class MockCheckoutRepository implements CheckoutRepository {
       code: request.couponCode,
       items: toCouponLines(lines),
       subtotalInCents,
+      channel: 'site',
     });
     if (!validation.valid) throw new AppError('COUPON_INVALID', validation.message);
     return validation;

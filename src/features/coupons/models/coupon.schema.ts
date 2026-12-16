@@ -15,6 +15,13 @@ export const couponOriginSchema = z.enum([
 ]);
 export type CouponOrigin = z.infer<typeof couponOriginSchema>;
 
+/** Where a purchase is placed: the regular site checkout or the WhatsApp sales channel. */
+export const salesChannelSchema = z.enum(['site', 'whatsapp']);
+export type SalesChannel = z.infer<typeof salesChannelSchema>;
+
+export const couponSalesChannelSchema = z.enum(['all', ...salesChannelSchema.options]);
+export type CouponSalesChannel = z.infer<typeof couponSalesChannelSchema>;
+
 export const couponSchema = z.object({
   id: z.string().min(1),
   code: z
@@ -43,6 +50,8 @@ export const couponSchema = z.object({
   /** When false, items already on sale are excluded from the discount base. */
   combinableWithPromotions: z.boolean(),
   stackable: z.boolean(),
+  /** Coupons created before channels existed apply everywhere, hence the default. */
+  salesChannel: couponSalesChannelSchema.default('all'),
   active: z.boolean(),
   startsAt: isoDateTimeSchema.nullable(),
   expiresAt: isoDateTimeSchema.nullable(),
@@ -59,6 +68,7 @@ export const couponRejectionReasonSchema = z.enum([
   'first_purchase_only',
   'minimum_order_not_reached',
   'no_eligible_items',
+  'sales_channel_not_allowed',
 ]);
 export type CouponRejectionReason = z.infer<typeof couponRejectionReasonSchema>;
 

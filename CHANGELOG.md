@@ -7,6 +7,17 @@ tem versões publicadas; as entradas são agrupadas por entrega em `staging`.
 
 ### Adicionado
 
+- Pedidos do WhatsApp registrados na loja: ao abrir a conversa, o pedido ganha um número (`WA-1001`,
+  `WA-1002`…) que vai no início da mensagem e aparece na tela. Preços e cupom são recalculados pela
+  loja; reenviar o mesmo pedido não gera duplicado (chave de idempotência). O pedido não reserva
+  estoque nem gera cobrança. Se o registro falhar, a conversa abre mesmo assim, sem número.
+- Admin “Pedidos WhatsApp”: lista com número, data, cliente, telefone, cupom, total estimado e
+  situação (Aguardando contato, Em negociação, Convertido, Perdido), com ações para mudar a situação
+  e abrir a conversa com o cliente. Contrato REST `POST /whatsapp-orders`,
+  `GET /admin/whatsapp-orders` e `PATCH /admin/whatsapp-orders/:id/status`.
+- Canal de compra nos cupons (“Site e WhatsApp”, “Somente site”, “Somente WhatsApp”), editável no
+  admin. `WHATSAPP-AMIGOS` passa a valer somente no WhatsApp; no carrinho do site aparece “Este
+  cupom é válido somente para compras pelo WhatsApp.”.
 - Cupom `WHATSAPP-AMIGOS` no Mock Mode: 10% de desconto, sem pedido mínimo nem teto, uso ilimitado,
   sem validade e aplicável também a produtos em promoção. Aceito em minúsculas (`whatsapp-amigos`).
 - Marcas Nutra Gold e True no catálogo do Mock Mode, com 9 produtos: Whey DUO Protein 900g (Açaí,
@@ -39,6 +50,10 @@ tem versões publicadas; as entradas são agrupadas por entrega em `staging`.
 
 ### Alterado
 
+- Saudação e formas de pagamento da mensagem do WhatsApp saem do código e passam a ser editadas em
+  Admin › Configurações. Sem saudação, a mensagem usa “Olá! Segue meu pedido na {loja}.”; sem
+  formas de pagamento, a seção é omitida. Os destaques do canal, que não apareciam mais na loja,
+  foram removidos das configurações; dados antigos continuam sendo lidos.
 - Mensagem da compra pelo WhatsApp simplificada a pedido da loja: nova saudação do canal exclusivo,
   itens sem código e separados por linha em branco, sem o modelo de endereço de entrega e com as
   formas de pagamento (Pix, Pix parcelado em até 3x e link de pagamento).

@@ -151,7 +151,8 @@ export function toStoreSettings(settings: SettingsMap): StoreSettings {
     ),
     whatsAppOrder: readOptionalSetting(settings, keys.whatsAppOrder, storeFields.whatsAppOrder, {
       enabled: false,
-      highlights: { discount: null, delivery: null, specialConditions: null },
+      greeting: null,
+      paymentMethods: [],
     }),
   };
 }

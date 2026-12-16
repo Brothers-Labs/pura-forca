@@ -1,6 +1,13 @@
 import { expect, test } from '@playwright/test';
 
-import { gotoApp, byTestId, addProductToCart, fillCheckoutUntilPayment, openCart } from './helpers';
+import {
+  gotoApp,
+  byTestId,
+  addProductToCart,
+  fillCheckoutUntilPayment,
+  login,
+  openCart,
+} from './helpers';
 
 test.describe('fluxo de compra', () => {
   test('home → catálogo → produto → carrinho → cupom → frete → checkout → pedido', async ({
@@ -58,6 +65,16 @@ test.describe('fluxo de compra', () => {
     await expect(byTestId(page, 'coupon-error')).toContainText('Cupom não encontrado');
   });
 
+  test('cupom exclusivo do WhatsApp é recusado na compra pelo site', async ({ page }) => {
+    await addProductToCart(page, 'crealift-creatina-creapure-300g');
+    await openCart(page);
+    await byTestId(page, 'coupon-input').fill('WHATSAPP-AMIGOS');
+    await byTestId(page, 'coupon-submit').click();
+    await expect(byTestId(page, 'coupon-error')).toContainText(
+      'Este cupom é válido somente para compras pelo WhatsApp.',
+    );
+  });
+
   test('produto indisponível não pode ser comprado', async ({ page }) => {
     await gotoApp(page, '/produto/red-berry-whey-frutas-vermelhas-450g');
     await expect(byTestId(page, 'add-to-cart')).toBeDisabled();
@@ -92,7 +109,7 @@ test.describe('fluxo de compra', () => {
     await expect(byTestId(page, 'cart-item-crealift-creatina-creapure-300g')).toBeVisible();
   });
 
-  test('compra pelo WhatsApp identifica o cliente, aceita cupom e abre a conversa com o pedido', async ({
+  test('compra pelo WhatsApp registra o pedido, aceita o cupom do canal e abre a conversa', async ({
     page,
   }) => {
     // Captures the link instead of leaving the site, so the test does not depend on wa.me.
@@ -110,9 +127,9 @@ test.describe('fluxo de compra', () => {
     await byTestId(page, 'cart-whatsapp-checkout').click();
     await expect(byTestId(page, 'whatsapp-checkout-screen')).toBeVisible();
 
-    await byTestId(page, 'coupon-input').fill('CREATINA20');
+    await byTestId(page, 'coupon-input').fill('WHATSAPP-AMIGOS');
     await byTestId(page, 'coupon-submit').click();
-    await expect(byTestId(page, 'coupon-applied')).toContainText('Desconto de R$ 20,00');
+    await expect(byTestId(page, 'coupon-applied')).toContainText('Desconto de R$ 32,00');
 
     // Identification is required before the chat opens.
     await byTestId(page, 'checkout-identification-next').click();
@@ -133,12 +150,27 @@ test.describe('fluxo de compra', () => {
     const url = new URL(String(await openedUrl.jsonValue()));
     expect(`${url.origin}${url.pathname}`).toBe('https://wa.me/5547999658995');
     const message = url.searchParams.get('text') ?? '';
+    // Greeting and payment methods come from the store settings managed in the admin.
+    expect(message.startsWith('Olá! Você está no canal exclusivo da Pura Força Suplementos.')).toBe(
+      true,
+    );
+    expect(message).toContain('*Pedido:* WA-1001');
     expect(message).toContain('*Dados do cliente*\nNome: Cliente E2E');
     expect(message).toContain('Telefone: (11) 99999-0000');
     expect(message).toContain('CPF: 529.982.247-25');
     expect(message).toContain('Crealift');
-    expect(message).toContain('*Cupom CREATINA20:* - R$ 20,00');
-    expect(message).toContain('Forma de pagamento:');
+    expect(message).toContain('*Cupom WHATSAPP-AMIGOS:* - R$ 32,00');
+    expect(message).toContain('Forma de pagamento:\n1. Pix');
+    await expect(byTestId(page, 'whatsapp-checkout-order-number')).toContainText('WA-1001');
     await expect(byTestId(page, 'whatsapp-order-whatsapp_sales_main')).toBeVisible();
+
+    // The sales team follows the registered order up in the admin.
+    await login(page, 'admin@demo.puraforca.com.br');
+    await gotoApp(page, '/admin/pedidos-whatsapp');
+    await expect(page.getByText('WA-1001', { exact: true })).toBeVisible();
+    await expect(page.getByText('Aguardando contato')).toBeVisible();
+    await byTestId(page, 'whatsapp-order-actions-WA-1001').click();
+    await page.getByText('Marcar como convertido').click();
+    await expect(page.getByText('Pedido WA-1001: Convertido.')).toBeVisible();
   });
 });

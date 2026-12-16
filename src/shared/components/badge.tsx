@@ -4,7 +4,7 @@ import { colors, radius, spacing, type ColorToken } from '@/shared/theme';
 
 import { AppText } from './app-text';
 
-type BadgeTone = 'neutral' | 'success' | 'warning' | 'danger' | 'info' | 'dark';
+export type BadgeTone = 'neutral' | 'success' | 'warning' | 'danger' | 'info' | 'dark';
 
 const toneStyles: Readonly<Record<BadgeTone, { background: string; text: ColorToken }>> = {
   neutral: { background: colors.surface, text: 'textPrimary' },

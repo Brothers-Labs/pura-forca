@@ -6,7 +6,13 @@ import {
   checkoutRequestSchema,
   type CheckoutRequest,
 } from '@/features/checkout/models/checkout.schema';
+import {
+  whatsAppOrderRequestSchema,
+  whatsAppOrderSchema,
+  type WhatsAppOrderRequest,
+} from '@/features/checkout/models/whatsapp-order.schema';
 import type { CheckoutRepository } from '@/features/checkout/repositories/checkout.repository';
+import type { WhatsAppOrderRepository } from '@/features/checkout/repositories/whatsapp-order.repository';
 import { couponSchema, couponRejectionReasonSchema } from '@/features/coupons/models/coupon.schema';
 import type {
   CouponRepository,
@@ -36,6 +42,7 @@ export class HttpCouponRepository implements CouponRepository {
       body: {
         code: request.code,
         items: request.items.map(({ productId, totalInCents }) => ({ productId, totalInCents })),
+        channel: request.channel,
       },
       schema: dataResponseSchema(couponValidationSchema),
     });
@@ -53,6 +60,21 @@ export class HttpCheckoutRepository implements CheckoutRepository {
       body,
       idempotencyKey: body.idempotencyKey,
       schema: dataResponseSchema(orderSchema),
+    });
+    return response.data;
+  }
+}
+
+export class HttpWhatsAppOrderRepository implements WhatsAppOrderRepository {
+  constructor(private readonly http: HttpClient) {}
+
+  async create(request: WhatsAppOrderRequest) {
+    const body = whatsAppOrderRequestSchema.parse(request);
+    const response = await this.http.request('/whatsapp-orders', {
+      method: 'POST',
+      body,
+      idempotencyKey: body.idempotencyKey,
+      schema: dataResponseSchema(whatsAppOrderSchema),
     });
     return response.data;
   }
