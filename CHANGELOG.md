@@ -7,6 +7,9 @@ tem versões publicadas; as entradas são agrupadas por entrega em `staging`.
 
 ### Adicionado
 
+- A proteção de alterações não salvas vale também para o logo do cabeçalho e para os botões
+  Voltar/Avançar do navegador (e o Voltar do Android): “Sair sem salvar?” mantém a página e as
+  alterações ao escolher ficar.
 - Botão Salvar sempre à vista nos formulários do admin: a barra com Cancelar, Salvar e o aviso de
   alterações não salvas acompanha a rolagem até o fim do formulário (web).
 - Listagens do admin guardam busca, ordenação, página e filtro na URL (`?busca=`, `?ordem=-preco`,
@@ -118,6 +121,8 @@ tem versões publicadas; as entradas são agrupadas por entrega em `staging`.
 
 ### Corrigido
 
+- Menu lateral: cada clique recarregava a página inteira desde a proteção de alterações não
+  salvas; a navegação volta a acontecer dentro do app, sem novo carregamento.
 - Menu “Ações”: a ação escolhida só roda depois que o menu fecha. Antes, o foco devolvido ao botão
   rolava a página de volta para a lista e tirava o foco de diálogos abertos pela ação.
 - Admin: mudar a situação de um pedido WhatsApp atualiza também o estoque, o dashboard e a loja.

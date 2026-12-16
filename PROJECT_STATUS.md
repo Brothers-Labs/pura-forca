@@ -144,6 +144,9 @@ A migration `20261216000000_whatsapp_orders.sql` passou em `supabase/tests/whats
 - `feat/admin-sticky-save-url-filters`: Salvar sempre à vista nos formulários do admin; busca,
   ordenação, página e filtro das listagens na URL; filtros rápidos com contagem em produtos,
   cupons, parceiros, pedidos, pedidos WhatsApp e comissões.
+- `feat/admin-guard-header-back`: logo do cabeçalho e Voltar/Avançar do navegador (e Voltar do
+  Android) confirmam antes de sair com alterações não salvas; o menu lateral voltou a navegar sem
+  recarregar a página.
 - Pendente com autorização: aplicar as migrations `20261130000000_whatsapp_order_channels.sql` e
   `20261216000000_whatsapp_orders.sql` em homologação/produção.
 
