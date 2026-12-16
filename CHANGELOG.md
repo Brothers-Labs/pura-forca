@@ -7,6 +7,13 @@ tem versões publicadas; as entradas são agrupadas por entrega em `staging`.
 
 ### Adicionado
 
+- Lançamento com compra só pelo WhatsApp: o app sabe o que cada fonte de dados atende e, no modo
+  Supabase, esconde o que ainda não tem backend em vez de chamar uma API REST inexistente.
+  Carrinho sem “Finalizar compra”, frete e cupom; “Comprar agora” e o carrinho rápido levam ao
+  pedido pelo WhatsApp; `/checkout` redireciona para ele; produto esgotado sem “Avise-me” e sem
+  cálculo de frete; CEP sem preenchimento automático. Meus pedidos, rastreio e programa de
+  parceiros mostram “Página indisponível” e saem dos menus e do rodapé. No admin ficam só os
+  Pedidos WhatsApp, e as demais páginas levam a eles. Mock e API REST continuam com tudo.
 - Ações em lote nos cadastros do admin: caixas de seleção por linha (e por cartão no celular),
   “Selecionar todos desta página” e “Selecionar todos os N” da lista filtrada; Ativar, Desativar
   (Suspender nos parceiros) e Excluir com confirmação. Os registros são gravados um a um e uma

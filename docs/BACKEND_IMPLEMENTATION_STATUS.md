@@ -57,6 +57,10 @@ como destino final. O Mock Mode está completo e testado ponta a ponta.
 
 No modo `supabase`, os demais domínios usam os repositórios HTTP (`src/core/providers/dependencies.ts`).
 Sem `EXPO_PUBLIC_API_URL` válido eles falham com erro explícito: **não há fallback silencioso para mock**.
+Para que o visitante não chegue a essas falhas, `src/core/config/backend-capabilities.ts` declara o que
+o modo `supabase` atende (vitrine, conta e pedidos WhatsApp): checkout online, cupons, frete, CEP, aviso
+de estoque, pedidos do cliente, parceiros e as páginas do admin além de Pedidos WhatsApp ficam ocultos
+ou indisponíveis. Ao publicar um domínio no Supabase, ligar a capacidade correspondente.
 
 ## Tabelas usadas pelo app hoje
 
