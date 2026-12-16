@@ -1,6 +1,6 @@
 # Status de implementação
 
-Atualizado em 26/11/2026. Mostra o que é real, o que é mockado e o que falta, por módulo e por fonte
+Atualizado em 16/12/2026. Mostra o que é real, o que é mockado e o que falta, por módulo e por fonte
 de dados (`EXPO_PUBLIC_DATA_SOURCE`).
 
 ## Legenda
@@ -15,7 +15,7 @@ de dados (`EXPO_PUBLIC_DATA_SOURCE`).
 
 | Módulo | Mock Mode | Modo Supabase | Conclusão estimada* |
 | --- | --- | --- | --- |
-| Vitrine (Home, catálogo, busca, produto) | Completo | Aguardando homologação; bloqueado por migration (SEC-01) e catálogo vazio | 75% |
+| Vitrine (Home, catálogo, busca, produto) | Completo | Real e testado: migration aplicada e catálogo importado (41 produtos, estoque fictício a corrigir) | 90% |
 | Conteúdo e configurações | Completo | Real e testado (leitura) | 85% |
 | Autenticação (login, cadastro, recuperação, troca de senha) | Completo | Aguardando homologação; requer configuração do painel do Auth | 80% |
 | Perfil e endereços | Completo | Aguardando homologação; CPF não persiste | 75% |
@@ -26,7 +26,7 @@ de dados (`EXPO_PUBLIC_DATA_SOURCE`).
 | Pagamentos (Asaas) | Simulado | Contrato REST; bloqueado por credenciais sandbox | 15% |
 | Portal de parceiros | Completo | Contrato REST | 30% |
 | Painel administrativo | Completo | Contrato REST; sem upload no Storage | 30% |
-| Compra pelo WhatsApp | Completo | Registro, listagem e ciclo de vida dos pedidos implementados no banco (`create_whatsapp_order`, `update_whatsapp_order_status`, `expire_stale_whatsapp_orders`) e no app (`SupabaseWhatsAppOrderRepository`, `SupabaseAdminRepository`); migrations `whatsapp_channels` e `whatsapp_orders` propostas e testadas em Postgres local, não aplicadas; edição dos números e dashboard via contrato REST | 70% |
+| Compra pelo WhatsApp | Completo | Registro, listagem e ciclo de vida dos pedidos implementados no banco (`create_whatsapp_order`, `update_whatsapp_order_status`, `expire_stale_whatsapp_orders`) e no app (`SupabaseWhatsAppOrderRepository`, `SupabaseAdminRepository`); migrations e seeds aplicados em produção em 16/12/2026 e testados ponta a ponta no banco real; edição dos números e dashboard via contrato REST (ocultos no modo Supabase) | 90% |
 | Banco (schema, RLS, baseline) | n/a | Baseline versionado e auditado | 90% |
 | Deploy web (Vercel) | `vercel.json` pronto; integração Git ativa | Aguarda merge em `main` | 70% |
 

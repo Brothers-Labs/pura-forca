@@ -65,6 +65,7 @@ export function StoreFooter() {
     label: category.name,
     href: `/categorias/${category.slug}`,
   }));
+  const paymentBadges = settings?.paymentBadges ?? [];
   const legal = settings?.legal;
   const legalLine = [legal?.companyName, legal?.cnpj ? `CNPJ ${legal.cnpj}` : null, legal?.address]
     .filter(Boolean)
@@ -110,16 +111,20 @@ export function StoreFooter() {
               <NewsletterForm />
             </>
           ) : null}
-          <AppText variant="label" color="textInverse" role="heading" aria-level={2}>
-            Formas de pagamento
-          </AppText>
-          <View style={styles.badges}>
-            {(settings?.paymentBadges ?? []).map((badge) => (
-              <View key={badge} style={styles.paymentBadge}>
-                <AppText variant="caption">{badge}</AppText>
+          {paymentBadges.length > 0 ? (
+            <>
+              <AppText variant="label" color="textInverse" role="heading" aria-level={2}>
+                Formas de pagamento
+              </AppText>
+              <View style={styles.badges}>
+                {paymentBadges.map((badge) => (
+                  <View key={badge} style={styles.paymentBadge}>
+                    <AppText variant="caption">{badge}</AppText>
+                  </View>
+                ))}
               </View>
-            ))}
-          </View>
+            </>
+          ) : null}
         </View>
       </Container>
       <View style={styles.bottomBar}>

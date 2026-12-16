@@ -62,6 +62,11 @@ vercel                           # publica um preview (não é produção)
 
 O build **falha** com `mock` em `production` (`src/core/config/env.ts`).
 
+Com `supabase`, informe também `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`,
+`EXPO_PUBLIC_PAYMENT_PROVIDER=asaas` e `EXPO_PUBLIC_SHIPPING_PROVIDER=melhor-envio`: os providers `mock`
+só existem no Mock Mode e o build falha com eles. No lançamento só com WhatsApp esses providers não são
+chamados, porque checkout online e frete ficam ocultos (`src/core/config/backend-capabilities.ts`).
+
 ### Cabeçalhos
 
 `vercel.json` envia HSTS, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`,
