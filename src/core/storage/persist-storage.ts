@@ -8,7 +8,7 @@ function toPersistStorage(storage: KeyValueStorage) {
   return createJSONStorage(() => storage);
 }
 
-/** Non-sensitive UI state (cart, favorites, referral). */
+/** Non-sensitive UI state (cart, favorites, referral, menu groups). */
 export const localPersistStorage = toPersistStorage(keyValueStorage);
 
 /** Session state: keychain on native, tab-scoped on web (see secure-storage.web.ts). */
@@ -19,4 +19,5 @@ export const persistKeys = {
   favorites: 'pura-forca:favorites:v1',
   session: 'pura-forca:session:v1',
   referral: 'pura-forca:referral:v1',
+  navigation: 'pura-forca:navigation:v1',
 } as const;

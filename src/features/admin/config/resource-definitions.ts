@@ -5,18 +5,43 @@ import { formatInternationalPhone } from '@/shared/utils/document';
 import { generateId } from '@/shared/utils/id';
 import { formatCurrency } from '@/shared/utils/money';
 
-import type { FieldSection } from '../components/entity-form';
+import type { FieldSection, SelectOption } from '../components/entity-form';
+import type { ReferenceOption } from '../models/reference-option';
+import type { SortValue } from '../utils/table-query';
+import { getAtPath } from '../utils/object-path';
 import type { AdminEntityMap, AdminResource } from '../repositories/admin.repository';
+
+/** Products link to a top-level category; subcategories are chosen in their own field. */
+const isRootCategory = (option: ReferenceOption): boolean => option.parentId === null;
+
+const isSubcategoryOfDraftCategory = (option: ReferenceOption, draft: unknown): boolean =>
+  option.parentId !== null && option.parentId === getAtPath(draft, 'categoryId');
+
+/** Only top-level categories can be parents, and a category is never its own parent. */
+const isPossibleParentCategory = (option: ReferenceOption, draft: unknown): boolean =>
+  option.parentId === null && option.value !== getAtPath(draft, 'id');
+
+const benefitModelOptions = Object.entries(benefitModelLabels).map(([value, label]) => ({ value, label }));
+
+/** A partner's current model must be one of the models the administration authorized. */
+const isAuthorizedBenefitModel = (option: SelectOption, draft: unknown): boolean => {
+  const authorized = getAtPath(draft, 'allowedBenefitModels');
+  return Array.isArray(authorized) && authorized.includes(option.value);
+};
 
 export interface ResourceColumn<TEntity> {
   readonly label: string;
   readonly render: (entity: TEntity) => string;
+  /** Sorts formatted values (money, dates, counts) by their raw value instead of the text. */
+  readonly sortValue?: (entity: TEntity) => SortValue;
 }
 
 export interface AdminResourceDefinition<Resource extends AdminResource> {
   readonly resource: Resource;
   readonly title: string;
   readonly singular: string;
+  /** Explicit because Portuguese gender varies: "Nova marca", "Novo produto". */
+  readonly createLabel: string;
   readonly columns: readonly ResourceColumn<AdminEntityMap[Resource]>[];
   readonly sections: readonly FieldSection[];
   readonly createEmpty: () => AdminEntityMap[Resource];
@@ -38,11 +63,12 @@ const products: AdminResourceDefinition<'products'> = {
   resource: 'products',
   title: 'Produtos',
   singular: 'produto',
+  createLabel: 'Novo produto',
   columns: [
     { label: 'Produto', render: (product) => product.name },
     { label: 'SKU', render: (product) => product.sku },
-    { label: 'Preço', render: (product) => formatCurrency(product.pricing.priceInCents) },
-    { label: 'Estoque', render: (product) => String(product.inventory.availableQuantity) },
+    { label: 'Preço', render: (product) => formatCurrency(product.pricing.priceInCents), sortValue: (product) => product.pricing.priceInCents },
+    { label: 'Estoque', render: (product) => String(product.inventory.availableQuantity), sortValue: (product) => product.inventory.availableQuantity },
     { label: 'Ativo', render: (product) => yesNo(product.flags.active) },
   ],
   sections: [
@@ -52,10 +78,24 @@ const products: AdminResourceDefinition<'products'> = {
         { kind: 'text', path: 'name', label: 'Nome' },
         { kind: 'text', path: 'sku', label: 'SKU' },
         { kind: 'text', path: 'slug', label: 'Slug' },
-        { kind: 'text', path: 'categoryId', label: 'ID da categoria' },
-        { kind: 'nullableText', path: 'subcategoryId', label: 'ID da subcategoria' },
-        { kind: 'text', path: 'brandId', label: 'ID da marca' },
-        { kind: 'text', path: 'manufacturerId', label: 'ID do fabricante' },
+        {
+          kind: 'reference',
+          path: 'categoryId',
+          label: 'Categoria',
+          resource: 'categories',
+          filterOptions: isRootCategory,
+          clearsPaths: ['subcategoryId'],
+        },
+        {
+          kind: 'reference',
+          path: 'subcategoryId',
+          label: 'Subcategoria',
+          resource: 'categories',
+          isOptional: true,
+          filterOptions: isSubcategoryOfDraftCategory,
+        },
+        { kind: 'reference', path: 'brandId', label: 'Marca', resource: 'brands' },
+        { kind: 'reference', path: 'manufacturerId', label: 'Fabricante', resource: 'manufacturers' },
         { kind: 'text', path: 'shortDescription', label: 'Descrição curta' },
         { kind: 'multiline', path: 'description', label: 'Descrição' },
         { kind: 'list', path: 'tags', label: 'Tags' },
@@ -156,6 +196,7 @@ const categories: AdminResourceDefinition<'categories'> = {
   resource: 'categories',
   title: 'Categorias',
   singular: 'categoria',
+  createLabel: 'Nova categoria',
   columns: [
     { label: 'Nome', render: (category) => category.name },
     { label: 'Slug', render: (category) => category.slug },
@@ -168,7 +209,14 @@ const categories: AdminResourceDefinition<'categories'> = {
       fields: [
         { kind: 'text', path: 'name', label: 'Nome' },
         { kind: 'text', path: 'slug', label: 'Slug' },
-        { kind: 'nullableText', path: 'parentId', label: 'ID da categoria pai (subcategoria)' },
+        {
+          kind: 'reference',
+          path: 'parentId',
+          label: 'Categoria pai (preencha para criar uma subcategoria)',
+          resource: 'categories',
+          isOptional: true,
+          filterOptions: isPossibleParentCategory,
+        },
         { kind: 'nullableText', path: 'description', label: 'Descrição' },
         { kind: 'integer', path: 'position', label: 'Ordem' },
         { kind: 'boolean', path: 'showInMenu', label: 'Exibir no menu' },
@@ -194,6 +242,7 @@ const brands: AdminResourceDefinition<'brands'> = {
   resource: 'brands',
   title: 'Marcas',
   singular: 'marca',
+  createLabel: 'Nova marca',
   columns: [
     { label: 'Nome', render: (brand) => brand.name },
     { label: 'Slug', render: (brand) => brand.slug },
@@ -205,7 +254,7 @@ const brands: AdminResourceDefinition<'brands'> = {
       fields: [
         { kind: 'text', path: 'name', label: 'Nome' },
         { kind: 'text', path: 'slug', label: 'Slug' },
-        { kind: 'text', path: 'manufacturerId', label: 'ID do fabricante' },
+        { kind: 'reference', path: 'manufacturerId', label: 'Fabricante', resource: 'manufacturers' },
         { kind: 'nullableText', path: 'logoUrl', label: 'Logo (caminho ou URL autorizada)' },
         { kind: 'integer', path: 'position', label: 'Ordem' },
         { kind: 'boolean', path: 'featured', label: 'Exibir em Principais Marcas' },
@@ -229,6 +278,7 @@ const manufacturers: AdminResourceDefinition<'manufacturers'> = {
   resource: 'manufacturers',
   title: 'Fabricantes',
   singular: 'fabricante',
+  createLabel: 'Novo fabricante',
   columns: [
     { label: 'Nome', render: (manufacturer) => manufacturer.name },
     { label: 'País', render: (manufacturer) => manufacturer.country },
@@ -269,6 +319,7 @@ const banners: AdminResourceDefinition<'banners'> = {
   resource: 'banners',
   title: 'Banners',
   singular: 'banner',
+  createLabel: 'Novo banner',
   columns: [
     { label: 'Título', render: (banner) => banner.title },
     { label: 'Posição', render: (banner) => (banner.placement === 'hero' ? 'Carrossel' : 'Secundário') },
@@ -329,6 +380,7 @@ const benefits: AdminResourceDefinition<'benefits'> = {
   resource: 'benefits',
   title: 'Benefícios',
   singular: 'benefício',
+  createLabel: 'Novo benefício',
   columns: [
     { label: 'Título', render: (benefit) => benefit.title },
     { label: 'Descrição', render: (benefit) => benefit.description },
@@ -392,12 +444,13 @@ const coupons: AdminResourceDefinition<'coupons'> = {
   resource: 'coupons',
   title: 'Cupons',
   singular: 'cupom',
+  createLabel: 'Novo cupom',
   columns: [
     { label: 'Código', render: (coupon) => coupon.code },
     { label: 'Tipo', render: (coupon) => couponTypeOptions.find((option) => option.value === coupon.type)?.label ?? coupon.type },
     { label: 'Canal', render: (coupon) => couponSalesChannelOptions.find((option) => option.value === coupon.salesChannel)?.label ?? coupon.salesChannel },
-    { label: 'Uso', render: (coupon) => `${coupon.usageCount}${coupon.usageLimit ? `/${coupon.usageLimit}` : ''}` },
-    { label: 'Validade', render: (coupon) => (coupon.expiresAt ? formatDate(coupon.expiresAt) : 'Sem expiração') },
+    { label: 'Uso', render: (coupon) => `${coupon.usageCount}${coupon.usageLimit ? `/${coupon.usageLimit}` : ''}`, sortValue: (coupon) => coupon.usageCount },
+    { label: 'Validade', render: (coupon) => (coupon.expiresAt ? formatDate(coupon.expiresAt) : 'Sem expiração'), sortValue: (coupon) => coupon.expiresAt },
     { label: 'Ativo', render: (coupon) => yesNo(coupon.active) },
   ],
   sections: [
@@ -422,10 +475,10 @@ const coupons: AdminResourceDefinition<'coupons'> = {
         { kind: 'nullableInteger', path: 'usageLimitPerCustomer', label: 'Limite por cliente' },
         { kind: 'boolean', path: 'firstPurchaseOnly', label: 'Somente primeira compra' },
         { kind: 'boolean', path: 'combinableWithPromotions', label: 'Vale para produtos em promoção' },
-        { kind: 'list', path: 'eligibleCategoryIds', label: 'Categorias elegíveis (IDs)' },
-        { kind: 'list', path: 'eligibleProductIds', label: 'Produtos elegíveis (IDs)' },
-        { kind: 'list', path: 'eligibleManufacturerIds', label: 'Fabricantes elegíveis (IDs)' },
-        { kind: 'nullableText', path: 'partnerId', label: 'ID do parceiro vinculado' },
+        { kind: 'referenceList', path: 'eligibleCategoryIds', label: 'Categorias elegíveis', resource: 'categories' },
+        { kind: 'referenceList', path: 'eligibleProductIds', label: 'Produtos elegíveis', resource: 'products' },
+        { kind: 'referenceList', path: 'eligibleManufacturerIds', label: 'Fabricantes elegíveis', resource: 'manufacturers' },
+        { kind: 'reference', path: 'partnerId', label: 'Parceiro vinculado', resource: 'partners', isOptional: true },
         { kind: 'nullableText', path: 'campaignName', label: 'Campanha' },
         { kind: 'nullableText', path: 'startsAt', label: 'Início (ISO 8601)' },
         { kind: 'nullableText', path: 'expiresAt', label: 'Expiração (ISO 8601)' },
@@ -464,6 +517,7 @@ const promotions: AdminResourceDefinition<'promotions'> = {
   resource: 'promotions',
   title: 'Promoções',
   singular: 'promoção',
+  createLabel: 'Nova promoção',
   columns: [
     { label: 'Nome', render: (promotion) => promotion.name },
     { label: 'Produtos', render: (promotion) => String(promotion.productIds.length) },
@@ -475,8 +529,8 @@ const promotions: AdminResourceDefinition<'promotions'> = {
       fields: [
         { kind: 'text', path: 'name', label: 'Nome' },
         { kind: 'multiline', path: 'description', label: 'Descrição' },
-        { kind: 'list', path: 'productIds', label: 'Produtos (IDs)' },
-        { kind: 'list', path: 'categoryIds', label: 'Categorias (IDs)' },
+        { kind: 'referenceList', path: 'productIds', label: 'Produtos', resource: 'products' },
+        { kind: 'referenceList', path: 'categoryIds', label: 'Categorias', resource: 'categories' },
         { kind: 'nullableText', path: 'startsAt', label: 'Início (ISO 8601)' },
         { kind: 'nullableText', path: 'endsAt', label: 'Fim (ISO 8601)' },
         { kind: 'boolean', path: 'active', label: 'Ativa' },
@@ -501,11 +555,12 @@ const partners: AdminResourceDefinition<'partners'> = {
   resource: 'partners',
   title: 'Parceiros',
   singular: 'parceiro',
+  createLabel: 'Novo parceiro',
   columns: [
     { label: 'Nome', render: (partner) => partner.name },
     { label: 'Tipo', render: (partner) => partnerTypeLabels[partner.type] },
     { label: 'Modalidade', render: (partner) => benefitModelLabels[partner.benefitModel] },
-    { label: 'Comissão', render: (partner) => `${partner.commissionPercentage}%` },
+    { label: 'Comissão', render: (partner) => `${partner.commissionPercentage}%`, sortValue: (partner) => partner.commissionPercentage },
     { label: 'Situação', render: (partner) => partnerStatusLabels[partner.status] },
   ],
   sections: [
@@ -542,9 +597,10 @@ const partners: AdminResourceDefinition<'partners'> = {
           kind: 'select',
           path: 'benefitModel',
           label: 'Modalidade vigente',
-          options: Object.entries(benefitModelLabels).map(([value, label]) => ({ value, label })),
+          options: benefitModelOptions,
+          filterOptions: isAuthorizedBenefitModel,
         },
-        { kind: 'list', path: 'allowedBenefitModels', label: 'Modalidades autorizadas', helper: 'commission, store_credit, student_discount, hybrid' },
+        { kind: 'multiSelect', path: 'allowedBenefitModels', label: 'Modalidades autorizadas', options: benefitModelOptions },
         { kind: 'integer', path: 'commissionPercentage', label: 'Comissão (%)' },
       ],
     },
@@ -569,6 +625,7 @@ const whatsAppChannels: AdminResourceDefinition<'whatsAppChannels'> = {
   resource: 'whatsAppChannels',
   title: 'WhatsApp de vendas',
   singular: 'número de WhatsApp',
+  createLabel: 'Novo número de WhatsApp',
   columns: [
     { label: 'Identificação', render: (channel) => channel.label },
     { label: 'Número', render: (channel) => formatInternationalPhone(channel.phoneNumber) },

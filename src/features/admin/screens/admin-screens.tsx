@@ -4,16 +4,19 @@ import { Linking, StyleSheet, View } from 'react-native';
 import { useDependencies } from '@/core/providers/dependencies-context';
 import { getErrorMessage } from '@/core/errors/app-error';
 import {
-  whatsAppOrderStatusSchema,
   type WhatsAppOrder,
   type WhatsAppOrderStatus,
 } from '@/features/checkout/models/whatsapp-order.schema';
 import { buildWhatsAppUrl } from '@/features/checkout/utils/whatsapp-order';
+import {
+  getNextWhatsAppOrderStatuses,
+  WHATSAPP_ORDER_EXPIRATION_IN_DAYS,
+} from '@/features/checkout/utils/whatsapp-order-lifecycle';
 import type { HomeSection } from '@/features/home/models/home.schema';
 import { OrderStatusBadge, orderStatusLabels } from '@/features/orders/components/order-status';
-import { orderStatusSchema, type OrderStatus } from '@/features/orders/models/order.schema';
+import { orderStatusSchema, type Order, type OrderStatus } from '@/features/orders/models/order.schema';
 import { commissionStatusLabels, commissionStatusTones } from '@/features/partners/components/partner-labels';
-import { commissionStatusSchema } from '@/features/partners/models/partner.schema';
+import { commissionStatusSchema, type PartnerCommission } from '@/features/partners/models/partner.schema';
 import { ActionMenu } from '@/shared/components/action-menu';
 import { AppText } from '@/shared/components/app-text';
 import { Badge, type BadgeTone } from '@/shared/components/badge';
@@ -29,7 +32,7 @@ import { formatPhone, maskCpf } from '@/shared/utils/document';
 import { formatCurrency } from '@/shared/utils/money';
 
 import { AdminShell } from '../components/admin-shell';
-import { ACTIONS_COLUMN_WIDTH, DataTable } from '../components/data-table';
+import { actionsColumn, DataTable } from '../components/data-table';
 import { EntityForm, type FieldSection } from '../components/entity-form';
 import {
   useAdminCommissions,
@@ -81,6 +84,20 @@ export function AdminDashboardScreen() {
           <Metric label="Clientes" value={String(data.customersCount)} />
           <Metric label="Comissões a liberar" value={formatCurrency(data.pendingCommissionsInCents)} />
         </View>
+      ) : null}
+      {data ? (
+        <Surface title="Pedidos WhatsApp">
+          <View style={styles.metrics} testID="dashboard-whatsapp">
+            <Metric label="Recebidos" value={String(data.whatsApp.ordersCount)} />
+            <Metric label="Em aberto" value={String(data.whatsApp.openCount)} />
+            <Metric label="Convertidos" value={String(data.whatsApp.convertedCount)} />
+            <Metric
+              label="Taxa de conversão"
+              value={data.whatsApp.conversionRatePercentage === null ? '—' : `${data.whatsApp.conversionRatePercentage}%`}
+            />
+            <Metric label="Receita convertida" value={formatCurrency(data.whatsApp.convertedRevenueInCents)} />
+          </View>
+        </Surface>
       ) : null}
       {isMockMode ? (
         <Surface title="Dados demonstrativos">
@@ -176,20 +193,21 @@ export function AdminOrdersScreen() {
           getKey={(order) => order.id}
           columns={[
             { label: 'Pedido', render: (order) => order.number },
-            { label: 'Data', render: (order) => formatDate(order.createdAt) },
+            { label: 'Data', render: (order) => formatDate(order.createdAt), sortValue: (order) => order.createdAt },
             { label: 'Cliente', render: (order) => order.customer.name },
-            { label: 'Total', render: (order) => formatCurrency(order.totals.totalInCents) },
-            { label: 'Situação', width: 200, render: (order) => <OrderStatusBadge status={order.status} /> },
+            { label: 'Total', render: (order) => formatCurrency(order.totals.totalInCents), sortValue: (order) => order.totals.totalInCents },
             {
-              label: 'Ações',
-              width: ACTIONS_COLUMN_WIDTH,
-              render: (order) => (
+              label: 'Situação',
+              width: 200,
+              render: (order) => <OrderStatusBadge status={order.status} />,
+              sortValue: (order) => orderStatusLabels[order.status],
+            },
+            actionsColumn((order: Order) => (
                 <ActionMenu
                   accessibilityLabel={`pedido ${order.number}`}
                   items={[{ label: 'Gerenciar pedido', onPress: () => setSelectedId(order.id) }]}
                 />
-              ),
-            },
+              )),
           ]}
         />
       ) : null}
@@ -202,6 +220,7 @@ const whatsAppOrderStatusLabels: Readonly<Record<WhatsAppOrderStatus, string>> =
   in_negotiation: 'Em negociação',
   converted: 'Convertido',
   lost: 'Perdido',
+  expired: 'Expirado',
 };
 
 const whatsAppOrderStatusTones: Readonly<Record<WhatsAppOrderStatus, BadgeTone>> = {
@@ -209,6 +228,7 @@ const whatsAppOrderStatusTones: Readonly<Record<WhatsAppOrderStatus, BadgeTone>>
   in_negotiation: 'info',
   converted: 'success',
   lost: 'neutral',
+  expired: 'danger',
 };
 
 function openCustomerChat(phone: string) {
@@ -223,22 +243,31 @@ function openCustomerChat(phone: string) {
 export function AdminWhatsAppOrdersScreen() {
   const orders = useAdminWhatsAppOrders();
   const updateStatus = useUpdateWhatsAppOrderStatus();
+  const [orderToConvert, setOrderToConvert] = useState<WhatsAppOrder | null>(null);
 
   const changeStatus = (order: WhatsAppOrder, status: WhatsAppOrderStatus) => {
     updateStatus.mutate(
       { whatsAppOrderId: order.id, status },
       {
-        onSuccess: () => toast.success(`Pedido ${order.number}: ${whatsAppOrderStatusLabels[status]}.`),
+        onSuccess: () => {
+          setOrderToConvert(null);
+          toast.success(`Pedido ${order.number}: ${whatsAppOrderStatusLabels[status]}.`);
+        },
         onError: (error) => toast.error(getErrorMessage(error)),
       },
     );
   };
 
+  // Converting deducts the stock and cannot be undone, so it asks for confirmation first.
+  const requestStatusChange = (order: WhatsAppOrder, status: WhatsAppOrderStatus) =>
+    status === 'converted' ? setOrderToConvert(order) : changeStatus(order, status);
+
   return (
     <AdminShell title="Pedidos WhatsApp">
       <AppText variant="small" color="textSecondary">
-        Pedidos enviados pelo WhatsApp não reservam estoque nem geram cobrança. Atualize a situação conforme a
-        negociação avança na conversa.
+        Pedidos enviados pelo WhatsApp não reservam estoque nem geram cobrança: o estoque é baixado quando o pedido é
+        marcado como convertido. Pedidos em aberto sem atualização por {WHATSAPP_ORDER_EXPIRATION_IN_DAYS} dias expiram
+        automaticamente.
       </AppText>
       {orders.isPending ? <LoadingIndicator /> : null}
       {orders.isError ? <ErrorState error={orders.error} onRetry={() => void orders.refetch()} /> : null}
@@ -253,40 +282,50 @@ export function AdminWhatsAppOrdersScreen() {
           getKey={(order) => order.id}
           columns={[
             { label: 'Pedido', render: (order) => order.number },
-            { label: 'Data', render: (order) => formatDate(order.createdAt) },
+            { label: 'Data', render: (order) => formatDate(order.createdAt), sortValue: (order) => order.createdAt },
             { label: 'Cliente', width: 220, render: (order) => order.customer.name },
             { label: 'Telefone', render: (order) => formatPhone(order.customer.phone) },
             { label: 'Cupom', render: (order) => order.coupon?.code ?? '—' },
-            { label: 'Total estimado', render: (order) => formatCurrency(order.totals.estimatedTotalInCents) },
+            {
+              label: 'Total estimado',
+              render: (order) => formatCurrency(order.totals.estimatedTotalInCents),
+              sortValue: (order) => order.totals.estimatedTotalInCents,
+            },
             {
               label: 'Situação',
               width: 180,
+              sortValue: (order) => whatsAppOrderStatusLabels[order.status],
               render: (order) => (
                 <Badge label={whatsAppOrderStatusLabels[order.status]} tone={whatsAppOrderStatusTones[order.status]} />
               ),
             },
-            {
-              label: 'Ações',
-              width: ACTIONS_COLUMN_WIDTH,
-              render: (order) => (
+            actionsColumn((order: WhatsAppOrder) => (
                 <ActionMenu
                   accessibilityLabel={`pedido ${order.number}`}
                   testID={`whatsapp-order-actions-${order.number}`}
                   items={[
                     { label: 'Conversar com o cliente', onPress: () => openCustomerChat(order.customer.phone) },
-                    ...whatsAppOrderStatusSchema.options
-                      .filter((status) => status !== order.status)
-                      .map((status) => ({
-                        label: `Marcar como ${whatsAppOrderStatusLabels[status].toLowerCase()}`,
-                        onPress: () => changeStatus(order, status),
-                      })),
+                    ...getNextWhatsAppOrderStatuses(order.status).map((status) => ({
+                      label: `Marcar como ${whatsAppOrderStatusLabels[status].toLowerCase()}`,
+                      onPress: () => requestStatusChange(order, status),
+                    })),
                   ]}
                 />
-              ),
-            },
+              )),
           ]}
         />
       ) : null}
+      <ConfirmDialog
+        isVisible={orderToConvert !== null}
+        title={`Converter o pedido ${orderToConvert?.number ?? ''}`}
+        message="Os itens do pedido serão baixados do estoque. Um pedido convertido não pode mudar de situação."
+        confirmLabel="Converter"
+        isLoading={updateStatus.isPending}
+        onCancel={() => setOrderToConvert(null)}
+        onConfirm={() => {
+          if (orderToConvert) changeStatus(orderToConvert, 'converted');
+        }}
+      />
     </AdminShell>
   );
 }
@@ -306,7 +345,7 @@ export function AdminCustomersScreen() {
             { label: 'E-mail', width: 260, render: (customer) => customer.email },
             { label: 'CPF', render: (customer) => (customer.cpf ? maskCpf(customer.cpf) : '—') },
             { label: 'Perfil', render: (customer) => customer.role },
-            { label: 'Desde', render: (customer) => formatDate(customer.createdAt) },
+            { label: 'Desde', render: (customer) => formatDate(customer.createdAt), sortValue: (customer) => customer.createdAt },
           ]}
         />
       ) : null}
@@ -332,17 +371,19 @@ export function AdminCommissionsScreen() {
           columns={[
             { label: 'Pedido', render: (commission) => commission.orderNumber },
             { label: 'Parceiro', render: (commission) => commission.partnerId },
-            { label: 'Comissão', render: (commission) => formatCurrency(commission.commissionInCents) },
+            {
+              label: 'Comissão',
+              render: (commission) => formatCurrency(commission.commissionInCents),
+              sortValue: (commission) => commission.commissionInCents,
+            },
             {
               label: 'Situação',
+              sortValue: (commission) => commissionStatusLabels[commission.status],
               render: (commission) => (
                 <Badge label={commissionStatusLabels[commission.status]} tone={commissionStatusTones[commission.status]} />
               ),
             },
-            {
-              label: 'Ações',
-              width: ACTIONS_COLUMN_WIDTH,
-              render: (commission) => (
+            actionsColumn((commission: PartnerCommission) => (
                 <ActionMenu
                   accessibilityLabel={`comissão do pedido ${commission.orderNumber}`}
                   items={commissionStatusSchema.options
@@ -352,8 +393,7 @@ export function AdminCommissionsScreen() {
                       onPress: () => update.mutate({ commissionId: commission.id, status }),
                     }))}
                 />
-              ),
-            },
+              )),
           ]}
         />
       ) : null}

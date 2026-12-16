@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
+import { useMemo } from 'react';
 
 import { queryKeys } from '@/core/api/query-keys';
 import { useDependencies } from '@/core/providers/dependencies-context';
@@ -7,6 +8,7 @@ import type { WhatsAppOrderStatus } from '@/features/checkout/models/whatsapp-or
 import type { OrderStatus } from '@/features/orders/models/order.schema';
 import type { CommissionStatus } from '@/features/partners/models/partner.schema';
 
+import { toReferenceOptions, type ReferenceResource } from '../models/reference-option';
 import type { AdminResource } from '../repositories/admin.repository';
 
 function useIsAdmin() {
@@ -49,6 +51,12 @@ export function useAdminResource<Resource extends AdminResource>(resource: Resou
   });
 }
 
+/** Records of a resource as choices for the fields that link to it by id. */
+export function useReferenceOptions(resource: ReferenceResource) {
+  const records = useAdminResource(resource);
+  const options = useMemo(() => toReferenceOptions(records.data ?? []), [records.data]);
+  return { options, isLoading: records.isPending };
+}
 export function useAdminSave<Resource extends AdminResource>(resource: Resource) {
   const { admin } = useDependencies();
   const queryClient = useQueryClient();
@@ -106,7 +114,8 @@ export function useUpdateWhatsAppOrderStatus() {
       whatsAppOrderId: string;
       status: WhatsAppOrderStatus;
     }) => admin.updateWhatsAppOrderStatus(whatsAppOrderId, status),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.admin.whatsAppOrders }),
+    // Converting deducts stock, so the dashboard, the stock screens and the storefront refresh too.
+    onSuccess: () => invalidateStorefront(queryClient),
   });
 }
 

@@ -47,6 +47,9 @@ mockados fora do Mock Mode.
 - `supabase/seeds/store_settings_structure.sql`: **proposta** de seed de navegação e benefícios.
 - `supabase/migrations/20261130000000_whatsapp_order_channels.sql` e
   `supabase/seeds/whatsapp_order.sql`: **proposta** da compra pelo WhatsApp (ver abaixo).
+- `supabase/migrations/20261216000000_whatsapp_orders.sql`: **proposta** dos pedidos WhatsApp e do
+  canal dos cupons; validada num Postgres local (`public.ecr.aws/supabase/postgres:17.12.0.000`)
+  com `supabase/tests/whatsapp_orders.sql`.
 
 ## Auditoria do schema
 
@@ -154,6 +157,9 @@ de autorização:
 - Aplicar o seed `supabase/seeds/store_settings_structure.sql`.
 - Aplicar a migration `20261130000000_whatsapp_order_channels.sql` e o seed
   `supabase/seeds/whatsapp_order.sql` (número inicial 55 47 99965-8995).
+- Aplicar a migration `20261216000000_whatsapp_orders.sql` (pedidos WhatsApp e canal dos cupons) e
+  marcar `WHATSAPP-AMIGOS` com `sales_channel = 'whatsapp'`. Opcional: agendar
+  `expire_stale_whatsapp_orders()` no `pg_cron`.
 - Cadastrar o catálogo real (ou importar os dados demonstrativos em um projeto de homologação, nunca
   em produção).
 - Configurar o Supabase Auth (URLs e template de recuperação) e homologar login, cadastro e

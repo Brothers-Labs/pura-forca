@@ -1,6 +1,6 @@
 # Status do projeto — Pura Força
 
-Atualizado em 15/12/2026. Branch de homologação: `staging`.
+Atualizado em 16/12/2026. Branch de homologação: `staging`.
 
 ## Objetivo
 
@@ -103,17 +103,38 @@ Pendente de validação pela Pura Força:
 
 ## Quality gates da última entrega
 
-`feat/whatsapp-orders-and-channel-coupons` (15/12/2026): lint, typecheck, 209 testes
-unitários/integração, build web e 256 testes E2E (4 viewports) aprovados localmente, incluindo o
-registro do pedido do WhatsApp, a tela “Pedidos WhatsApp” do admin e o cupom restrito ao canal.
+`feat/admin-usability` (16/12/2026): lint, typecheck, 233 testes unitários/integração, build web
+sem cache, geração de SEO e 267 testes E2E (4 viewports) aprovados localmente.
+`feat/whatsapp-orders-lifecycle-backend` (16/12/2026): lint, typecheck, 227 testes
+unitários/integração, build web sem cache e 262 testes E2E (4 viewports) aprovados localmente.
+A migration `20261216000000_whatsapp_orders.sql` passou em `supabase/tests/whatsapp_orders.sql`
+(13 cenários) num Postgres local descartável; nada foi aplicado ao projeto remoto.
+`fix/partner-active-benefit-model` passou nos mesmos gates (214 testes, 262 E2E).
 
 ## Último commit relevante
 
-`feat/whatsapp-orders-and-channel-coupons`: pedidos do WhatsApp registrados na loja (número `WA-n`
-na mensagem, admin com situação do atendimento), canal de compra nos cupons (`WHATSAPP-AMIGOS` só no
-WhatsApp) e saudação e formas de pagamento da mensagem editáveis em Configurações. No modo
-`supabase` esses fluxos usam o contrato REST; ainda não há tabela `whatsapp_orders` nem coluna
-`coupons.sales_channel` propostas.
+- `fix/ci-expo-web-types`: o GitHub Actions falhava no typecheck desde o zoom de imagem porque
+  `src/shared/types/expo-env.d.ts` era ignorado pelo `.gitignore`; a regra agora vale só na raiz.
+- `feat/admin-collapsible-navigation`: menu do admin com grupos recolhíveis e Minha conta por
+  último; administradores veem o mesmo menu na área do cliente.
+- `feat/admin-reference-selects`: campos ligados por ID escolhidos pelo nome, com busca, em todos
+  os cadastros.
+- `fix/admin-full-width-tables`: listagens do admin ocupam toda a largura do card; botões de
+  criação com gênero correto ("Nova marca").
+- `feat/admin-partner-benefit-models-select`: modalidades autorizadas do parceiro escolhidas num
+  select múltiplo.
+- `fix/partner-active-benefit-model`: a modalidade vigente do parceiro precisa estar entre as
+  autorizadas (schema e formulário).
+- `feat/whatsapp-orders-lifecycle-backend`: ciclo de vida dos pedidos WhatsApp (transições,
+  conversão com baixa de estoque, expiração em 7 dias, métricas no dashboard) e backend proposto no
+  Supabase (tabelas, RPCs com reprecificação e validação do cupom no banco, RLS só para admin).
+- `feat/admin-usability`: listagens do admin com busca, ordenação, paginação e cartões no celular;
+  campos de referência com teclado, limite de opções e cadastro rápido; formulários avisam sobre
+  alterações não salvas; o menu lembra os grupos abertos; estoque da vitrine atualizado após
+  converter pedido WhatsApp.
+- Pendente com autorização: aplicar as migrations `20261130000000_whatsapp_order_channels.sql` e
+  `20261216000000_whatsapp_orders.sql` em homologação/produção.
+
 ## Próxima tarefa recomendada
 
 Ver [docs/NEXT_STEPS.md](docs/NEXT_STEPS.md): liberar a vitrine no Supabase (com autorização) e decidir

@@ -171,6 +171,21 @@ test.describe('fluxo de compra', () => {
     await expect(page.getByText('Aguardando contato')).toBeVisible();
     await byTestId(page, 'whatsapp-order-actions-WA-1001').click();
     await page.getByText('Marcar como convertido').click();
+    // Converting deducts the stock and is final, so it asks for confirmation.
+    await expect(
+      page.getByText('Os itens do pedido serão baixados do estoque.', { exact: false }),
+    ).toBeVisible();
+    await page.getByRole('button', { name: 'Converter', exact: true }).click();
     await expect(page.getByText('Pedido WA-1001: Convertido.')).toBeVisible();
+
+    // A converted order is final: only the conversation stays available.
+    await byTestId(page, 'whatsapp-order-actions-WA-1001').click();
+    await expect(page.getByText('Conversar com o cliente')).toBeVisible();
+    await expect(page.getByText(/^Marcar como/)).toHaveCount(0);
+    await page.keyboard.press('Escape');
+
+    await gotoApp(page, '/admin');
+    await expect(byTestId(page, 'dashboard-whatsapp')).toContainText('Convertidos');
+    await expect(byTestId(page, 'dashboard-whatsapp')).toContainText('100%');
   });
 });

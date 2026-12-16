@@ -8,7 +8,7 @@ import { Surface } from '@/shared/components/surface';
 import { toast } from '@/shared/components/toast';
 
 import { AdminShell } from '../components/admin-shell';
-import { ACTIONS_COLUMN_WIDTH, DataTable, type DataTableColumn } from '../components/data-table';
+import { actionsColumn, DataTable, type DataTableColumn } from '../components/data-table';
 import { EntityForm, type FieldSection } from '../components/entity-form';
 import { adminResourceDefinitions, type ListedAdminResource } from '../config/resource-definitions';
 import { useAdminRemove, useAdminResource, useAdminSave } from '../hooks/use-admin';
@@ -44,20 +44,16 @@ export function AdminResourceScreen<Resource extends ListedAdminResource>({
 
   const columns: readonly DataTableColumn<Entity>[] = [
     ...definition.columns,
-    {
-      label: 'Ações',
-      width: ACTIONS_COLUMN_WIDTH,
-      render: (entity: Entity) => (
-        <ActionMenu
-          accessibilityLabel={describeEntity(entity)}
-          testID={`actions-${entity.id}`}
-          items={[
-            { label: 'Editar', onPress: () => setEditing(entity), testID: `edit-${entity.id}` },
-            { label: 'Excluir', onPress: () => setPendingRemoval(entity), isDestructive: true },
-          ]}
-        />
-      ),
-    },
+    actionsColumn((entity: Entity) => (
+      <ActionMenu
+        accessibilityLabel={describeEntity(entity)}
+        testID={`actions-${entity.id}`}
+        items={[
+          { label: 'Editar', onPress: () => setEditing(entity), testID: `edit-${entity.id}` },
+          { label: 'Excluir', onPress: () => setPendingRemoval(entity), isDestructive: true },
+        ]}
+      />
+    )),
   ];
 
   return (
@@ -85,7 +81,10 @@ export function AdminResourceScreen<Resource extends ListedAdminResource>({
           />
         </Surface>
       ) : allowCreate ? (
-        <Button label={`Novo ${definition.singular}`} onPress={() => setEditing(definition.createEmpty())} />
+        <Button
+          label={definition.createLabel}
+          onPress={() => setEditing(definition.createEmpty())}
+        />
       ) : null}
       {list.isPending ? <LoadingIndicator /> : null}
       {list.isError ? <ErrorState error={list.error} onRetry={() => void list.refetch()} /> : null}

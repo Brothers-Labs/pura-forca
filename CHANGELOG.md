@@ -7,6 +7,39 @@ tem versões publicadas; as entradas são agrupadas por entrega em `staging`.
 
 ### Adicionado
 
+- Listagens do admin com busca (sem diferenciar acentos e maiúsculas), ordenação pelo cabeçalho
+  das colunas (preço, estoque, datas e valores pelo número, não pelo texto) e paginação de 20 em
+  20. No celular, cada registro vira um cartão com as ações ao lado do título.
+- Campos de referência: setas e Enter escolhem pelo teclado; listas grandes mostram os 50
+  primeiros resultados e pedem para refinar a busca; “Cadastrar marca/categoria/fabricante…”
+  abre o cadastro sem sair do formulário e já vincula o registro criado.
+- Formulários do admin avisam “Alterações não salvas”, pedem confirmação antes de descartar e o
+  navegador pede confirmação ao fechar ou recarregar a aba com alterações pendentes.
+- O menu do admin e da conta lembra os grupos abertos e fechados entre sessões.
+- Ciclo de vida dos pedidos WhatsApp: só as mudanças de situação válidas aparecem no menu (um pedido
+  convertido é final; perdido ou expirado pode voltar à negociação). Converter pede confirmação e
+  baixa o estoque dos itens uma única vez; sem estoque, a conversão é recusada e o pedido continua
+  aberto. Pedidos em aberto sem atualização por 7 dias passam a “Expirado”.
+- Dashboard do admin com o canal WhatsApp: pedidos recebidos, em aberto, convertidos, taxa de
+  conversão (sobre os encerrados) e receita convertida.
+- Backend dos pedidos WhatsApp no Supabase (proposto, não aplicado): tabelas `whatsapp_orders` e
+  `whatsapp_order_items`, coluna `coupons.sales_channel` e funções que reprecificam os itens,
+  revalidam o cupom no canal WhatsApp, numeram sem buracos (`WA-1001`…), controlam as transições e
+  baixam o estoque com `inventory_movements`. Dados do cliente visíveis só para administradores.
+  Validado num Postgres local com `supabase/tests/whatsapp_orders.sql`; no modo Supabase o app usa
+  essas funções em vez do contrato REST.
+- Campos que ligam registros por ID viram seleção pelo nome, com busca por nome, código ou ID:
+  categoria, subcategoria, marca e fabricante do produto; categoria pai; fabricante da marca;
+  parceiro, categorias, produtos e fabricantes elegíveis do cupom; produtos e categorias da
+  promoção. A subcategoria lista só as filhas da categoria escolhida e é limpa quando a categoria
+  muda. Um ID sem registro aparece como “(não encontrado)” em vez de sumir.
+- “Modalidades autorizadas” do parceiro vira um select múltiplo com os nomes das modalidades
+  (Comissão financeira, Crédito para compras, Desconto exclusivo para alunos e Modelo híbrido),
+  em vez dos códigos digitados separados por vírgula.
+- Menu do admin com grupos recolhíveis: Dashboard fixo no topo e Catálogo, Vendas, Parceiros,
+  Conteúdo da loja, Sistema e Minha conta (por último) abrindo e fechando pelo título. O grupo da
+  página atual já vem aberto. Administradores veem o mesmo menu em Minha conta. No celular, o
+  botão do menu mostra o grupo e a seção atual.
 - Pedidos do WhatsApp registrados na loja: ao abrir a conversa, o pedido ganha um número (`WA-1001`,
   `WA-1002`…) que vai no início da mensagem e aparece na tela. Preços e cupom são recalculados pela
   loja; reenviar o mesmo pedido não gera duplicado (chave de idempotência). O pedido não reserva
@@ -72,6 +105,15 @@ tem versões publicadas; as entradas são agrupadas por entrega em `staging`.
 
 ### Corrigido
 
+- Admin: mudar a situação de um pedido WhatsApp atualiza também o estoque, o dashboard e a loja.
+- Admin: a modalidade vigente do parceiro precisa estar entre as modalidades autorizadas; o
+  formulário só oferece as autorizadas como vigente.
+- Listagens do admin ocupam toda a largura do card; as colunas se distribuem na proporção da
+  largura base e, em telas estreitas, a tabela continua rolando na horizontal.
+- Botão de cadastro com o gênero correto (“Nova marca”, “Nova categoria”, “Nova promoção”), em
+  vez de “Novo” para todas as entidades.
+- GitHub Actions voltou a passar no typecheck: `src/shared/types/expo-env.d.ts` era ignorado pelo
+  `.gitignore` e não chegava ao CI.
 - Botões “Aplicar” (cupom) e “Calcular” (frete) alinhados à linha do campo, inclusive com mensagem
   de erro; “Assinar” da newsletter centralizado no campo de e-mail.
 - Campos “Mínimo” e “Máximo” da faixa de preço cortados na barra lateral do catálogo.

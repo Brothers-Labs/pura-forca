@@ -19,21 +19,26 @@ export const benefitModelSchema = z.enum([
 ]);
 export type BenefitModel = z.infer<typeof benefitModelSchema>;
 
-export const partnerSchema = z.object({
-  id: z.string().min(1),
-  type: partnerTypeSchema,
-  name: z.string().min(2),
-  contactEmail: z.email(),
-  city: z.string().min(2),
-  state: z.string().length(2),
-  status: z.enum(['active', 'pending', 'suspended']),
-  benefitModel: benefitModelSchema,
-  /** Models the administration has authorized for this partner. */
-  allowedBenefitModels: z.array(benefitModelSchema).min(1),
-  commissionPercentage: z.number().min(0).max(100),
-  referralSlug: z.string().min(1),
-  createdAt: isoDateTimeSchema,
-});
+export const partnerSchema = z
+  .object({
+    id: z.string().min(1),
+    type: partnerTypeSchema,
+    name: z.string().min(2),
+    contactEmail: z.email(),
+    city: z.string().min(2),
+    state: z.string().length(2),
+    status: z.enum(['active', 'pending', 'suspended']),
+    benefitModel: benefitModelSchema,
+    /** Models the administration has authorized for this partner. */
+    allowedBenefitModels: z.array(benefitModelSchema).min(1),
+    commissionPercentage: z.number().min(0).max(100),
+    referralSlug: z.string().min(1),
+    createdAt: isoDateTimeSchema,
+  })
+  .refine((partner) => partner.allowedBenefitModels.includes(partner.benefitModel), {
+    path: ['benefitModel'],
+    message: 'A modalidade vigente precisa estar entre as modalidades autorizadas.',
+  });
 export type Partner = z.infer<typeof partnerSchema>;
 
 export const commissionStatusSchema = z.enum([

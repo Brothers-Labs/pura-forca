@@ -62,8 +62,31 @@ Recebe `customer` (nome, e-mail, telefone e CPF), `channelId`, `items[].productI
 habilitada e o número ativo, reprecifica os itens, valida o cupom com `channel: whatsapp` (inválido
 responde `COUPON_INVALID`), numera o pedido (`WA-<n>`) com situação `awaiting_contact` e responde
 com o `WhatsAppOrder`. Não reserva estoque nem cria cobrança. Chaves repetidas retornam o mesmo
-pedido. O admin muda a situação (`awaiting_contact`, `in_negotiation`, `converted`, `lost`) por
-`PATCH /admin/whatsapp-orders/:id/status` com `{ status }`.
+pedido.
+
+### Ciclo de vida do pedido WhatsApp
+
+O admin muda a situação por `PATCH /admin/whatsapp-orders/:id/status` com `{ status }`. Transições
+permitidas (implementação de referência: `whatsapp-order-lifecycle.ts`):
+
+| De | Para |
+| --- | --- |
+| `awaiting_contact` | `in_negotiation`, `converted`, `lost` |
+| `in_negotiation` | `converted`, `lost` |
+| `lost`, `expired` | `in_negotiation` |
+| `converted` | nenhuma (final) |
+
+Transição fora da tabela responde `409 CONFLICT`. Converter baixa o estoque dos itens uma única vez,
+de forma atômica; sem estoque responde `INSUFFICIENT_STOCK` e nada muda. Pedidos em aberto sem
+atualização há 7 dias passam a `expired`; `GET /admin/whatsapp-orders` aplica a expiração antes de
+listar. `GET /admin/dashboard` inclui `whatsApp` com `ordersCount`, `openCount`, `convertedCount`,
+`conversionRatePercentage` (convertidos sobre encerrados, `null` sem encerrados) e
+`convertedRevenueInCents`.
+
+No modo Supabase, o registro, a listagem e a mudança de situação usam as funções
+`create_whatsapp_order`, `expire_stale_whatsapp_orders` e `update_whatsapp_order_status`
+(`supabase/migrations/20261216000000_whatsapp_orders.sql`); as regras de negócio chegam ao app como
+SQLSTATE `P0001` com o código de erro do app na mensagem.
 
 ### Cupons e configurações do WhatsApp
 

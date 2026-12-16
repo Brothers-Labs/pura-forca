@@ -1,6 +1,6 @@
 import type { AuthError, PostgrestError } from '@supabase/supabase-js';
 
-import { AppError, type AppErrorCode } from '@/core/errors/app-error';
+import { AppError, appErrorCodes, type AppErrorCode } from '@/core/errors/app-error';
 
 const authErrorCodes: Readonly<Record<string, AppErrorCode>> = {
   invalid_credentials: 'INVALID_CREDENTIALS',
@@ -36,11 +36,26 @@ export function toAppErrorFromAuth(error: AuthError): AppError {
   });
 }
 
+function isAppErrorCode(value: string): value is AppErrorCode {
+  return (appErrorCodes as readonly string[]).includes(value);
+}
+
+/**
+ * Database functions raise business rule violations as SQLSTATE P0001 with the app error code
+ * as message and a customer-facing text as detail (private.raise_domain_error).
+ */
+function toDomainError(error: PostgrestError): AppError | null {
+  if (error.code !== 'P0001' || !isAppErrorCode(error.message)) return null;
+  return new AppError(error.message, error.details || undefined, { cause: error });
+}
+
 /** Maps PostgREST errors to domain errors without leaking SQL details to the UI. */
 export function toAppErrorFromPostgrest(
   error: PostgrestError,
   notFoundCode: AppErrorCode = 'NOT_FOUND',
 ): AppError {
+  const domainError = toDomainError(error);
+  if (domainError) return domainError;
   if (error.code === 'PGRST116') return new AppError(notFoundCode);
   if (error.code === '42501' || error.code === 'PGRST301') return new AppError('FORBIDDEN');
   if (error.code === '23505') return new AppError('CONFLICT');

@@ -40,6 +40,35 @@ describe('unwrap', () => {
     );
   });
 
+  it('turns business rules raised by database functions into domain errors', () => {
+    const error = new PostgrestError({
+      code: 'P0001',
+      message: 'COUPON_INVALID',
+      details: 'Este cupom é válido somente para compras pelo site.',
+      hint: '',
+    });
+
+    expect(() => unwrap({ data: null, error })).toThrow(
+      expect.objectContaining({
+        code: 'COUPON_INVALID',
+        message: 'Este cupom é válido somente para compras pelo site.',
+      }),
+    );
+  });
+
+  it('does not trust unknown messages raised by the database', () => {
+    const error = new PostgrestError({
+      code: 'P0001',
+      message: 'something internal',
+      details: 'internal detail',
+      hint: '',
+    });
+
+    expect(() => unwrap({ data: null, error })).toThrow(
+      expect.objectContaining({ code: 'UNKNOWN' }),
+    );
+  });
+
   it('uses the given code when no row is returned', () => {
     expect(() => unwrap({ data: null, error: null }, 'PRODUCT_NOT_FOUND')).toThrow(
       expect.objectContaining({ code: 'PRODUCT_NOT_FOUND' }),

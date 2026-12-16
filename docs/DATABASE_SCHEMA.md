@@ -28,6 +28,7 @@ Valores monetários são inteiros em centavos (66 colunas `*_cents`), alinhados 
 | Catálogo | `products`, `product_variants`, `product_images`, `product_costs`, `categories`, `brands`, `manufacturers`, `reviews`, `favorites` |
 | Estoque | `inventory`, `inventory_batches`, `inventory_movements`, `stock_reservations` |
 | Conteúdo | `store_settings`, `home_sections`, `banners`, `institutional_pages`, `newsletter_subscriptions`, `whatsapp_channels`¹ |
+| Pedidos WhatsApp | `whatsapp_orders`², `whatsapp_order_items`² |
 | Clientes | `profiles`, `user_roles`, `addresses` |
 | Carrinho e promoções | `carts`, `cart_items`, `coupons`, `coupon_products`, `coupon_categories`, `coupon_brands`, `coupon_usages`, `promotions` |
 | Pedidos | `orders`, `order_items`, `order_addresses`, `order_status_history` |
@@ -38,6 +39,13 @@ Valores monetários são inteiros em centavos (66 colunas `*_cents`), alinhados 
 
 ¹ Proposta em `supabase/migrations/20261130000000_whatsapp_order_channels.sql`, ainda não aplicada;
 os números acima descrevem o baseline.
+
+² Proposta em `supabase/migrations/20261216000000_whatsapp_orders.sql`, ainda não aplicada, com a
+coluna `coupons.sales_channel` (`all`, `site`, `whatsapp`). Leitura só para administradores (RLS);
+escrita só pelas funções `create_whatsapp_order` (reprecifica e valida o cupom no banco),
+`update_whatsapp_order_status` (transições e baixa de estoque na conversão, com
+`inventory_movements`) e `expire_stale_whatsapp_orders`. Teste de integração em
+`supabase/tests/whatsapp_orders.sql`, executado só em banco local descartável.
 
 ## Funções e triggers
 
