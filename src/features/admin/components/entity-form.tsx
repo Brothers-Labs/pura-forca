@@ -20,13 +20,23 @@ export type FieldDescriptor =
   | { readonly kind: 'money' | 'nullableMoney'; readonly path: string; readonly label: string }
   | { readonly kind: 'boolean'; readonly path: string; readonly label: string }
   | { readonly kind: 'list'; readonly path: string; readonly label: string; readonly helper?: string }
-  | {
-      readonly kind: 'select' | 'multiSelect';
-      readonly path: string;
-      readonly label: string;
-      readonly options: readonly { readonly value: string; readonly label: string }[];
-    }
+  | SelectFieldDescriptor
   | ReferenceFieldDescriptor;
+
+export interface SelectOption {
+  readonly value: string;
+  readonly label: string;
+}
+
+/** A choice among fixed values, as chips (single) or a searchable list (multiple). */
+export interface SelectFieldDescriptor {
+  readonly kind: 'select' | 'multiSelect';
+  readonly path: string;
+  readonly label: string;
+  readonly options: readonly SelectOption[];
+  /** Single selects only: narrows the choices using the record being edited. */
+  readonly filterOptions?: (option: SelectOption, draft: unknown) => boolean;
+}
 
 /** A link to other records by id, edited by picking them by name. */
 export interface ReferenceFieldDescriptor {
@@ -199,11 +209,16 @@ export function EntityForm<TEntity>({
       );
     }
     if (field.kind === 'select') {
+      const { filterOptions } = field;
+      // The current value stays visible even outside the filter, so an invalid choice can be seen and fixed.
+      const visibleOptions = filterOptions
+        ? field.options.filter((option) => filterOptions(option, draft) || option.value === value)
+        : field.options;
       return (
         <View key={field.path} style={styles.select}>
           <AppText variant="label">{field.label}</AppText>
           <View style={styles.chips}>
-            {field.options.map((option) => (
+            {visibleOptions.map((option) => (
               <Chip key={option.value} label={option.label} isSelected={value === option.value} onToggle={() => update(field, option.value)} />
             ))}
           </View>

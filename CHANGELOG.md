@@ -84,6 +84,8 @@ tem versões publicadas; as entradas são agrupadas por entrega em `staging`.
 
 ### Corrigido
 
+- Admin: a modalidade vigente do parceiro precisa estar entre as modalidades autorizadas; o
+  formulário só oferece as autorizadas como vigente.
 - Listagens do admin ocupam toda a largura do card; as colunas se distribuem na proporção da
   largura base e, em telas estreitas, a tabela continua rolando na horizontal.
 - Botão de cadastro com o gênero correto (“Nova marca”, “Nova categoria”, “Nova promoção”), em

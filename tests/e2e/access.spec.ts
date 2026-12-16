@@ -130,6 +130,25 @@ test.describe('acesso e administração', () => {
     );
   });
 
+  test('modalidade vigente do parceiro precisa estar entre as autorizadas', async ({ page }) => {
+    await login(page, 'admin@demo.puraforca.com.br');
+    await gotoApp(page, '/admin/parceiros');
+    await byTestId(page, 'actions-partner_003').click();
+    await byTestId(page, 'edit-partner_003').click();
+
+    await byTestId(page, 'field-allowedBenefitModels').click();
+    await byTestId(page, 'field-allowedBenefitModels-option-commission').click();
+    await byTestId(page, 'field-allowedBenefitModels-option-store_credit').click();
+    await byTestId(page, 'field-allowedBenefitModels-done').click();
+    await byTestId(page, 'entity-save').click();
+
+    await expect(
+      page
+        .getByText('A modalidade vigente precisa estar entre as modalidades autorizadas.')
+        .first(),
+    ).toBeVisible();
+  });
+
   test('alteração administrativa de produto reflete na loja', async ({ page }) => {
     await login(page, 'admin@demo.puraforca.com.br');
     await gotoApp(page, '/admin/produtos');

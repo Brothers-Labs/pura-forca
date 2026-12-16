@@ -5,7 +5,7 @@ import { formatInternationalPhone } from '@/shared/utils/document';
 import { generateId } from '@/shared/utils/id';
 import { formatCurrency } from '@/shared/utils/money';
 
-import type { FieldSection } from '../components/entity-form';
+import type { FieldSection, SelectOption } from '../components/entity-form';
 import type { ReferenceOption } from '../models/reference-option';
 import { getAtPath } from '../utils/object-path';
 import type { AdminEntityMap, AdminResource } from '../repositories/admin.repository';
@@ -21,6 +21,12 @@ const isPossibleParentCategory = (option: ReferenceOption, draft: unknown): bool
   option.parentId === null && option.value !== getAtPath(draft, 'id');
 
 const benefitModelOptions = Object.entries(benefitModelLabels).map(([value, label]) => ({ value, label }));
+
+/** A partner's current model must be one of the models the administration authorized. */
+const isAuthorizedBenefitModel = (option: SelectOption, draft: unknown): boolean => {
+  const authorized = getAtPath(draft, 'allowedBenefitModels');
+  return Array.isArray(authorized) && authorized.includes(option.value);
+};
 
 export interface ResourceColumn<TEntity> {
   readonly label: string;
@@ -589,6 +595,7 @@ const partners: AdminResourceDefinition<'partners'> = {
           path: 'benefitModel',
           label: 'Modalidade vigente',
           options: benefitModelOptions,
+          filterOptions: isAuthorizedBenefitModel,
         },
         { kind: 'multiSelect', path: 'allowedBenefitModels', label: 'Modalidades autorizadas', options: benefitModelOptions },
         { kind: 'integer', path: 'commissionPercentage', label: 'Comissão (%)' },
