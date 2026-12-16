@@ -2,6 +2,7 @@ import { storeSettingsSchema } from '@/features/store/models/store-settings.sche
 import { parseOrThrow } from '@/shared/utils/validation';
 
 import { adminResourceSchemas } from '../models/admin-resources';
+import { runBatch, type BatchResult } from '../utils/batch';
 import type {
   AdminEntityMap,
   AdminRepository,
@@ -17,15 +18,36 @@ export interface AdminService extends Omit<AdminRepository, 'collections' | 'sav
     entity: unknown,
   ): Promise<AdminEntityMap[Resource]>;
   remove(resource: AdminResource, id: string): Promise<void>;
+  /** Saves each record on its own, validated like `save`; failures do not stop the rest. */
+  saveMany<Resource extends AdminResource>(
+    resource: Resource,
+    entities: readonly AdminEntityMap[Resource][],
+  ): Promise<BatchResult>;
+  removeMany(resource: AdminResource, ids: readonly string[]): Promise<BatchResult>;
   saveSettings(input: unknown): ReturnType<AdminRepository['saveSettings']>;
 }
 
 export function createAdminService(repository: AdminRepository): AdminService {
+  const save: AdminService['save'] = async (resource, entity) =>
+    repository.collections[resource].save(parseOrThrow(adminResourceSchemas[resource], entity));
+  const remove: AdminService['remove'] = (resource, id) =>
+    repository.collections[resource].remove(id);
   return {
     list: (resource) => repository.collections[resource].list(),
-    save: async (resource, entity) =>
-      repository.collections[resource].save(parseOrThrow(adminResourceSchemas[resource], entity)),
-    remove: (resource, id) => repository.collections[resource].remove(id),
+    save,
+    remove,
+    saveMany: (resource, entities) =>
+      runBatch(
+        entities,
+        (entity) => entity.id,
+        (entity) => save(resource, entity),
+      ),
+    removeMany: (resource, ids) =>
+      runBatch(
+        ids,
+        (id) => id,
+        (id) => remove(resource, id),
+      ),
     getDashboard: () => repository.getDashboard(),
     listOrders: () => repository.listOrders(),
     updateOrderStatus: (orderId, status, note) =>

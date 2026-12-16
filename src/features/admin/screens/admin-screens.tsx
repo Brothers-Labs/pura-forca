@@ -297,6 +297,7 @@ export function AdminOrdersScreen() {  const orders = useAdminOrders();
           rows={orders.data}
           getKey={(order) => order.id}
           quickFilters={orderQuickFilters}
+          exportFileName="pedidos"
           columns={[
             { label: 'Pedido', render: (order) => order.number },
             { label: 'Data', render: (order) => formatDate(order.createdAt), sortValue: (order) => order.createdAt },
@@ -397,6 +398,7 @@ export function AdminWhatsAppOrdersScreen() {
           rows={orders.data}
           getKey={(order) => order.id}
           quickFilters={whatsAppOrderQuickFilters}
+          exportFileName="pedidos-whatsapp"
           columns={[
             { label: 'Pedido', render: (order) => order.number },
             { label: 'Data', render: (order) => formatDate(order.createdAt), sortValue: (order) => order.createdAt },
@@ -457,6 +459,7 @@ export function AdminCustomersScreen() {
         <DataTable
           rows={customers.data}
           getKey={(customer) => customer.id}
+          exportFileName="clientes"
           columns={[
             { label: 'Nome', width: 220, render: (customer) => customer.name },
             { label: 'E-mail', width: 260, render: (customer) => customer.email },
@@ -496,6 +499,7 @@ export function AdminCommissionsScreen() {  const commissions = useAdminCommissi
         <DataTable
           rows={commissions.data}
           getKey={(commission) => commission.id}
+          exportFileName="comissoes"
           quickFilters={commissionQuickFilters}
           columns={[
             { label: 'Pedido', render: (commission) => commission.orderNumber },
