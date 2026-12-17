@@ -20,11 +20,14 @@ export function IdentificationStep({
   initialValue,
   onSubmit,
   loginRedirect = '/checkout',
+  channel = 'online',
 }: {
   initialValue: IdentificationForm | null;
   onSubmit: (value: IdentificationForm) => void;
   /** Where the "Entrar" link brings the customer back to after signing in. */
   loginRedirect?: string;
+  /** WhatsApp orders are closed in the chat, where the invoice is arranged. */
+  channel?: 'online' | 'whatsapp';
 }) {
   const { user } = useSession();
   const { control, handleSubmit } = useForm<IdentificationFormInput, unknown, IdentificationForm>({
@@ -87,7 +90,7 @@ export function IdentificationStep({
           keyboardType="number-pad"
           inputMode="numeric"
           formatValue={formatCpf}
-          helperText="Necessário para emissão da nota fiscal."
+          helperText={channel === 'online' ? 'Necessário para emissão da nota fiscal.' : undefined}
           testID="checkout-cpf"
         />
       </View>

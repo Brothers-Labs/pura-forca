@@ -146,6 +146,15 @@ tem versões publicadas; as entradas são agrupadas por entrega em `staging`.
 
 ### Alterado
 
+- Enquanto a loja vende só pelo WhatsApp (sem checkout online), a vitrine esconde as ofertas que
+  ainda não pode cumprir: parcelamento no cartão (benefício “Até 12x no Cartão”, mensagem da barra
+  superior e “ou Nx de” nos preços), preço no Pix, formas de pagamento do rodapé e a mensagem de
+  frete grátis (que depende da cotação de frete). Os dados continuam salvos e voltam a aparecer
+  quando o checkout online for ligado. O carrinho lateral troca “Finalizar compra” pelo botão verde
+  “Comprar pelo WhatsApp”, como na página do carrinho.
+- Sem checkout online, o “Comprar agora” da página do produto fica verde, com o ícone do WhatsApp,
+  já que abre o pedido pelo WhatsApp. A identificação do pedido pelo WhatsApp não mostra mais
+  “Necessário para emissão da nota fiscal.”, e a barra superior some quando não há mensagens.
 - Saudação e formas de pagamento da mensagem do WhatsApp saem do código e passam a ser editadas em
   Admin › Configurações. Sem saudação, a mensagem usa “Olá! Segue meu pedido na {loja}.”; sem
   formas de pagamento, a seção é omitida. Os destaques do canal, que não apareciam mais na loja,

@@ -89,8 +89,9 @@ migrations `20261126010000`, `20261130000000` e `20261216000000`, os seeds `stor
    Com o plano Pro ou um SMTP (Resend), aplicar `supabase/templates/recovery.html`; até lá a
    recuperação de senha pelo app não funciona (o e-mail padrão não leva o *token hash*).
 3. **Plano Pro do Supabase**: no Free o projeto pausa após 1 semana sem uso e não tem backup diário.
-4. **Textos comerciais**: `maximum_installments = 12` exibe parcelamento no cartão e a barra de
-   benefícios anuncia "Até 12x no Cartão", mas o lançamento vende só pelo WhatsApp.
+4. ~~**Textos comerciais**~~: resolvido em `feat/whatsapp-only-storefront`. Sem checkout online, a
+   vitrine esconde parcelamento, preço no Pix, formas de pagamento e frete grátis; os dados
+   (`maximum_installments`, `home_benefits`) ficam no banco para quando o checkout voltar.
 5. Merge de `staging` em `main` e variáveis de ambiente na Vercel (ver
    [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)).
 6. Decidir pedido de visitante no checkout online: o banco exige `orders.customer_id`.
@@ -115,6 +116,14 @@ migrations `20261126010000`, `20261130000000` e `20261216000000`, os seeds `stor
 
 ## Quality gates da última entrega
 
+`feat/whatsapp-buy-now-green` (16/12/2026): lint, typecheck, 288 testes unitários/integração,
+build web sem cache, geração de SEO e 281 testes E2E (4 viewports, nenhum pulado) aprovados
+localmente; build em modo Supabase lido do banco de produção (sem escrita) passou em 13 checagens,
+incluindo o “Comprar agora” verde e a identificação sem a menção à nota fiscal.
+`feat/whatsapp-only-storefront` (16/12/2026): lint, typecheck, 288 testes unitários/integração,
+build web sem cache, geração de SEO e 281 testes E2E (4 viewports, nenhum pulado) aprovados
+localmente; build em modo Supabase lido do banco de produção (sem nenhuma escrita) passou em 11
+checagens de vitrine, produto, rodapé, carrinho lateral e carrinho.
 `feat/customer-contacts-dashboard` (16/12/2026): lint, typecheck, 280 testes
 unitários/integração, build web sem cache, geração de SEO e 281 testes E2E (4 viewports, nenhum
 pulado) aprovados localmente; a migration `20261217000000` passou no Supabase local
@@ -203,6 +212,11 @@ A migration `20261216000000_whatsapp_orders.sql` passou em `supabase/tests/whats
   (`customer_contacts`, CPF como chave, por gatilho), Clientes no admin juntando contas e contatos,
   Dashboard servido pelo Supabase com ticket médio do WhatsApp e "Meus pedidos" com os pedidos
   WhatsApp feitos com login. Migration `20261217000000` aplicada em produção em 16/12/2026.
+- `feat/whatsapp-only-storefront`: sem checkout online, a vitrine esconde as ofertas que dependem
+  dele (parcelamento, Pix, formas de pagamento, frete grátis) e o carrinho lateral mostra só
+  “Comprar pelo WhatsApp”. Regra nos serviços `store` e `home`, guiada por `BackendCapabilities`.
+- `feat/whatsapp-buy-now-green`: “Comprar agora” verde sem checkout online, identificação do pedido
+  WhatsApp sem a menção à nota fiscal e barra superior oculta quando vazia.
 
 ## Próxima tarefa recomendada
 
