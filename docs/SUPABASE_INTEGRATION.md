@@ -178,16 +178,19 @@ transação desfeita, com pedidos de número fixo para não consumir a sequênci
 leitura só dos próprios pedidos e itens pelo cliente, contatos e `list_customer_accounts` só para
 admin e nenhum acesso de visitante.
 
+Em 17/12/2026, com autorização, as páginas institucionais (Sobre, Política de privacidade, Termos de
+uso, Trocas e devoluções, Política de entrega): `supabase/seeds/institutional_pages.sql`, gerado por
+`node scripts/generate-institutional-seed.mjs` a partir de
+`src/mocks/data/institutional-pages.json`. O conteúdo vai em markdown (`## ` abre uma seção, linha
+em branco separa parágrafos), que `toInstitutionalPage` lê de volta. Diferente do catálogo, o seed
+atualiza as páginas existentes (`ON CONFLICT (slug) DO UPDATE`): o JSON do repositório é a fonte dos
+textos. Página com `requiresLegalReview` vai sem `published_at` e não aparece na loja. Aplicado com
+`supabase db query --remote -f` depois do backup da tabela (vazia) em
+`backups/supabase-20261217-institutional/`; a leitura como visitante pela API pública retornou as
+cinco páginas publicadas, com as seções.
+
 ## Pendências que dependem de autorização
 
-- Páginas institucionais (Sobre, Política de privacidade, Termos de uso, Trocas e devoluções,
-  Política de entrega): `supabase/seeds/institutional_pages.sql`, gerado por
-  `node scripts/generate-institutional-seed.mjs` a partir de
-  `src/mocks/data/institutional-pages.json`. O conteúdo vai em markdown (`## ` abre uma seção,
-  linha em branco separa parágrafos), que `toInstitutionalPage` lê de volta. Diferente do catálogo,
-  o seed atualiza as páginas existentes (`ON CONFLICT (slug) DO UPDATE`): o JSON do repositório é a
-  fonte dos textos. Página com `requiresLegalReview` vai sem `published_at` e não aparece na loja.
-  Ainda não aplicado em produção.
 - Estoque real: o catálogo entrou com o estoque fictício do Mock Mode.
 - Template de recuperação de senha (`supabase/templates/recovery.html`): o plano Free só permite
   editar templates com SMTP próprio. Até lá a recuperação de senha pelo app não funciona.
