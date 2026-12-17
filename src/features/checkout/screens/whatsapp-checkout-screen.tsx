@@ -197,6 +197,7 @@ export function WhatsAppCheckoutScreen() {
               <IdentificationStep
                 initialValue={customer}
                 loginRedirect={SCREEN_PATH}
+                channel="whatsapp"
                 onSubmit={confirmIdentification}
               />
             </Surface>

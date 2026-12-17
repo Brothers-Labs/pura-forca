@@ -13,6 +13,7 @@ export function TopBar() {
   const { isDesktop } = useBreakpoint();
   const messages = settings?.topBarMessages ?? [];
   const visibleMessages = isDesktop ? messages : messages.slice(0, 1);
+  if (visibleMessages.length === 0) return null;
 
   return (
     <View style={styles.bar}>

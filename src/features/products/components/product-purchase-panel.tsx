@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { ShoppingCart, Star } from 'lucide-react-native';
+import { MessageCircle, ShoppingCart, Star } from 'lucide-react-native';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -123,6 +123,9 @@ export function ProductPurchasePanel({
       <View style={styles.actions}>
         <Button
           label="Comprar agora"
+          // Without online checkout "Comprar agora" opens the WhatsApp order, so it wears its color.
+          variant={capabilities.onlineCheckout ? 'primary' : 'whatsapp'}
+          icon={capabilities.onlineCheckout ? undefined : MessageCircle}
           fullWidth
           disabled={!isAvailable}
           onPress={() => buy(true)}
