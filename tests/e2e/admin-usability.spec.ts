@@ -258,24 +258,25 @@ test.describe('usabilidade do admin', () => {
     await login(page, 'admin@demo.puraforca.com.br');
     await gotoApp(page, '/admin/marcas');
     await page.getByRole('button', { name: 'Nova marca' }).click();
+    // Letters never reach a number field.
     await byTestId(page, 'field-position').fill('abc');
+    await expect(byTestId(page, 'field-position')).toHaveValue('');
     await byTestId(page, 'entity-save').click();
 
     // Nothing is sent: every problem shows on its field and the first one gets the focus.
     const summary = byTestId(page, 'entity-form-errors');
     await expect(summary).toContainText(
-      'Revise os campos destacados: 4 campos precisam de ajuste.',
+      'Revise os campos destacados: 3 campos precisam de ajuste.',
     );
     const name = byTestId(page, 'field-name');
     await expect(name).toBeFocused();
     await expect(name).toBeInViewport();
     await expect(name).toHaveAttribute('aria-invalid', 'true');
-    await expect(page.getByText('Informe um número inteiro.')).toBeVisible();
 
     // Once shown, the messages follow the edits.
     await name.fill('Marca Validada');
     await expect(name).toHaveAttribute('aria-invalid', 'false');
-    await expect(summary).toContainText('3 campos precisam de ajuste.');
+    await expect(summary).toContainText('2 campos precisam de ajuste.');
     await byTestId(page, 'field-slug').fill('Marca Validada');
     await expect(page.getByText('Use apenas letras minúsculas, números e hífens.')).toBeVisible();
 
@@ -288,6 +289,53 @@ test.describe('usabilidade do admin', () => {
     await byTestId(page, 'entity-save').click();
     await expect(page.getByText('Alterações salvas.')).toBeVisible();
     await expect(page.getByText('Marca Validada')).toBeVisible();
+  });
+
+  test('campos de valor e de número aceitam só dígitos', async ({ page }) => {
+    await login(page, 'admin@demo.puraforca.com.br');
+    await gotoApp(page, '/admin/produtos');
+    await page.getByRole('button', { name: 'Novo produto' }).click();
+
+    // Amounts fill from the cents up, as on a card machine.
+    const price = byTestId(page, 'field-pricing.priceInCents');
+    await price.fill('');
+    await price.pressSequentially('14990');
+    await expect(price).toHaveValue('R$ 149,90');
+    await price.press('Backspace');
+    await expect(price).toHaveValue('R$ 14,99');
+    await price.fill('123456');
+    await expect(price).toHaveValue('R$ 1.234,56');
+
+    const width = byTestId(page, 'field-dimensions.widthInCm');
+    await width.fill('');
+    await width.pressSequentially('10esfsef');
+    await expect(width).toHaveValue('10');
+  });
+
+  test('campos de data usam máscara e calendário', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-12-16T15:00:00.000Z'));
+    await login(page, 'admin@demo.puraforca.com.br');
+    await gotoApp(page, '/admin/cupons');
+    await page.getByRole('button', { name: 'Novo cupom' }).click();
+
+    const startsAt = byTestId(page, 'field-startsAt');
+    await startsAt.pressSequentially('16122026');
+    await expect(startsAt).toHaveValue('16/12/2026');
+
+    // The calendar opens on the current month and fills the field with the chosen day.
+    await byTestId(page, 'field-expiresAt-open-calendar').click();
+    const calendar = page.getByRole('dialog', { name: 'Expiração' });
+    await expect(calendar.getByText('Dezembro de 2026')).toBeVisible();
+    await byTestId(page, 'field-expiresAt-next-month').click();
+    await expect(calendar.getByText('Janeiro de 2027')).toBeVisible();
+    await byTestId(page, 'field-expiresAt-day-15').click();
+    await expect(calendar).toHaveCount(0);
+    await expect(byTestId(page, 'field-expiresAt')).toHaveValue('15/01/2027');
+
+    // A day that does not exist is reported on its field.
+    await startsAt.fill('31/02/2027');
+    await byTestId(page, 'entity-save').click();
+    await expect(page.getByText('Informe uma data válida (DD/MM/AAAA).')).toBeVisible();
   });
 
   test('dashboard compara o período escolhido com o anterior', async ({ page }) => {

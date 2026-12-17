@@ -21,7 +21,7 @@ import { toast } from '@/shared/components/toast';
 import { colors, radius, spacing } from '@/shared/theme';
 import { formatDate } from '@/shared/utils/date';
 import { formatPhone } from '@/shared/utils/document';
-import { formatCurrency, parseCurrencyInputToCents } from '@/shared/utils/money';
+import { formatCurrency, maskCurrencyInput, parseCurrencyInputToCents } from '@/shared/utils/money';
 
 import {
   benefitModelLabels,
@@ -237,7 +237,7 @@ function WalletActions({ availableInCents }: { availableInCents: number }) {
       <AppText variant="small" color="textSecondary">
         Saldo disponível: {formatCurrency(availableInCents)}. Resgates são analisados pela administração.
       </AppText>
-      <TextField label="Valor (R$)" value={amount} onChangeText={setAmount} keyboardType="decimal-pad" placeholder="0,00" />
+      <TextField label="Valor" value={amount} onChangeText={setAmount} formatValue={maskCurrencyInput} keyboardType="number-pad" placeholder="R$ 0,00" />
       {error ? <AppText color="danger" role="alert">{getErrorMessage(error)}</AppText> : null}
       <View style={styles.inline}>
         <Button

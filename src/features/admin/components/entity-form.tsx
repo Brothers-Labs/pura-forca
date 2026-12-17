@@ -5,6 +5,7 @@ import type { z } from 'zod';
 import { AppError, getErrorMessage } from '@/core/errors/app-error';
 import { AppText } from '@/shared/components/app-text';
 import { Button } from '@/shared/components/button';
+import { DateField } from '@/shared/components/date-field';
 import { ConfirmDialog, ModalDialog } from '@/shared/components/modal-dialog';
 import { Checkbox, Chip } from '@/shared/components/selection-controls';
 import { StickyFooter } from '@/shared/components/sticky-footer';
@@ -13,7 +14,14 @@ import { toast } from '@/shared/components/toast';
 import { useUnsavedChangesWarning } from '@/shared/hooks/use-unsaved-changes-warning';
 import { colors, radius, spacing } from '@/shared/theme';
 import { focusFirstInvalidField } from '@/shared/utils/focus-first-invalid-field';
-import { formatCentsForInput, parseCurrencyInputToCents } from '@/shared/utils/money';
+import {
+  formatCalendarDate,
+  parseCalendarDate,
+  storeDayBoundaryIso,
+  toStoreCalendarDate,
+  type DayBoundary,
+} from '@/shared/utils/date';
+import { formatCurrency, maskCurrencyInput, parseCurrencyInputToCents } from '@/shared/utils/money';
 
 import { adminResourceDefinitions } from '../config/resource-definitions';
 import { adminResourceSchemas } from '../models/admin-resources';
@@ -28,6 +36,8 @@ export type FieldDescriptor =
   | { readonly kind: 'text' | 'multiline' | 'nullableText'; readonly path: string; readonly label: string }
   | { readonly kind: 'integer' | 'nullableInteger'; readonly path: string; readonly label: string }
   | { readonly kind: 'money' | 'nullableMoney'; readonly path: string; readonly label: string }
+  /** Edited as a store day (DD/MM/AAAA) and stored as its first or last instant, in ISO 8601. */
+  | { readonly kind: 'nullableDate'; readonly path: string; readonly label: string; readonly boundary: DayBoundary }
   | { readonly kind: 'boolean'; readonly path: string; readonly label: string }
   | { readonly kind: 'list'; readonly path: string; readonly label: string; readonly helper?: string }
   | SelectFieldDescriptor
@@ -75,11 +85,23 @@ function isIntegerField(field: FieldDescriptor): boolean {
   return field.kind === 'integer' || field.kind === 'nullableInteger';
 }
 
+const DIGITS_ONLY = (text: string) => text.replace(/\D/g, '');
+
+/** Keeps the typed text in shape: amounts as R$ 0,00 and integers as digits only. */
+function inputMaskFor(field: FieldDescriptor): ((text: string) => string) | undefined {
+  if (isMoneyField(field)) return maskCurrencyInput;
+  if (isIntegerField(field)) return DIGITS_ONLY;
+  return undefined;
+}
+
 /** Text representation used while editing; converted back on change. */
 function toInputText(field: FieldDescriptor, value: unknown): string {
   if (value === null || value === undefined) return '';
   if (isMoneyField(field)) {
-    return typeof value === 'number' ? formatCentsForInput(value) : '';
+    return typeof value === 'number' ? formatCurrency(value) : '';
+  }
+  if (field.kind === 'nullableDate') {
+    return typeof value === 'string' ? formatCalendarDate(toStoreCalendarDate(new Date(value))) : '';
   }
   if (field.kind === 'list') return Array.isArray(value) ? value.join(', ') : '';
   return String(value);
@@ -98,6 +120,11 @@ function fromInputText(field: FieldDescriptor, text: string): unknown {
       return parseCurrencyInputToCents(text) ?? -1;
     case 'nullableMoney':
       return trimmed === '' ? null : (parseCurrencyInputToCents(text) ?? -1);
+    case 'nullableDate': {
+      // An incomplete date stores nothing yet; inputTextErrors reports it on the field.
+      const date = parseCalendarDate(text);
+      return date ? storeDayBoundaryIso(date, field.boundary) : null;
+    }
     case 'list':
       return text
         .split(',')
@@ -211,7 +238,7 @@ function issuesByPath(error: unknown): Record<string, string> {
   return details?.path ? { [details.path]: error.message } : {};
 }
 
-/** Typed text the draft cannot hold faithfully (a money or integer field that does not parse). */
+/** Typed text the draft cannot hold faithfully (an amount or a date that does not parse). */
 function inputTextErrors(fields: readonly FieldDescriptor[], texts: Readonly<Record<string, string>>): FieldErrors {
   const errors: Record<string, string> = {};
   for (const field of fields) {
@@ -219,8 +246,8 @@ function inputTextErrors(fields: readonly FieldDescriptor[], texts: Readonly<Rec
     if (!text) continue;
     if (isMoneyField(field) && parseCurrencyInputToCents(text) === null) {
       errors[field.path] = 'Informe um valor em reais (ex.: 149,90).';
-    } else if (isIntegerField(field) && !/^-?\d+$/.test(text)) {
-      errors[field.path] = 'Informe um número inteiro.';
+    } else if (field.kind === 'nullableDate' && parseCalendarDate(text) === null) {
+      errors[field.path] = 'Informe uma data válida (DD/MM/AAAA).';
     }
   }
   return errors;
@@ -352,20 +379,35 @@ export function EntityForm<TEntity>({
         </View>
       );
     }
+    const changeText = (text: string) => {
+      setTexts((current) => ({ ...current, [field.path]: text }));
+      update(field, fromInputText(field, text));
+    };
+    if (field.kind === 'nullableDate') {
+      return (
+        <DateField
+          key={field.path}
+          label={field.label}
+          value={texts[field.path] ?? toInputText(field, value)}
+          helperText={field.boundary === 'start' ? 'Vale a partir das 00:00 deste dia (horário de Brasília).' : 'Vale até as 23:59 deste dia (horário de Brasília).'}
+          error={errorMessage}
+          testID={`field-${field.path}`}
+          onChangeText={changeText}
+        />
+      );
+    }
     return (
       <TextField
         key={field.path}
         label={field.label}
         value={texts[field.path] ?? toInputText(field, value)}
         multiline={field.kind === 'multiline'}
-        keyboardType={isIntegerField(field) ? 'number-pad' : isMoneyField(field) ? 'decimal-pad' : 'default'}
-        helperText={field.kind === 'list' ? (field.helper ?? 'Separe os valores por vírgula.') : isMoneyField(field) ? 'Valor em reais (ex.: 149,90).' : undefined}
+        keyboardType={isIntegerField(field) || isMoneyField(field) ? 'number-pad' : 'default'}
+        formatValue={inputMaskFor(field)}
+        helperText={field.kind === 'list' ? (field.helper ?? 'Separe os valores por vírgula.') : isMoneyField(field) ? 'Digite só os números: os centavos entram por último.' : undefined}
         error={errorMessage}
         testID={`field-${field.path}`}
-        onChangeText={(text) => {
-          setTexts((current) => ({ ...current, [field.path]: text }));
-          update(field, fromInputText(field, text));
-        }}
+        onChangeText={changeText}
       />
     );
   };

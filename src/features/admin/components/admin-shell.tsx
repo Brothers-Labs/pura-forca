@@ -67,7 +67,7 @@ export function AdminShell({
     <View style={styles.root}>
       <Seo title={`${title} | Administração`} description={title} path="/admin" noIndex />
       <View style={styles.topBar}>
-        <Container style={styles.topRow}>
+        <Container isFluid style={styles.topRow}>
           <BrandLogo height={36} />
           <AppText variant="label" color="textInverse">
             Administração
@@ -75,7 +75,7 @@ export function AdminShell({
         </Container>
       </View>
       <ScrollView ref={scrollRef} contentContainerStyle={styles.scroll}>
-        <Container style={[styles.layout, isDesktop && styles.layoutDesktop]}>
+        <Container isFluid style={[styles.layout, isDesktop && styles.layoutDesktop]}>
           <RequireAuth roles={['admin']}>
             <View style={isDesktop ? styles.sidebar : undefined}>
               <AdminNavigation />
