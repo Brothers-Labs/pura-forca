@@ -18,6 +18,14 @@ export const cpfSchema = z
   .transform((value) => value.replace(/\D/g, ''))
   .refine(isValidCpf, 'Informe um CPF válido.');
 
+/** A CPF the customer may leave blank: blank becomes null, a typed one must be valid. */
+export const optionalCpfSchema = z
+  .string()
+  .nullable()
+  .transform((value) => value?.replace(/\D/g, '') ?? '')
+  .refine((digits) => digits === '' || isValidCpf(digits), 'Informe um CPF válido.')
+  .transform((digits) => (digits === '' ? null : digits));
+
 export const customerSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(3),
@@ -35,16 +43,19 @@ export const customerSchema = z.object({
 export type Customer = z.infer<typeof customerSchema>;
 
 /**
- * Someone who placed a WhatsApp order, keyed by CPF, with the latest contact details informed.
- * Not an account: a visitor never signs up to order through WhatsApp.
+ * Someone who placed a WhatsApp order, keyed by CPF or, without one, by e-mail, with the latest
+ * contact details informed. Not an account: a visitor never signs up to order through WhatsApp.
  */
 export const customerContactSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
   email: z.email(),
   phone: z.string().regex(/^\d{10,11}$/),
-  cpf: z.string().regex(/^\d{11}$/),
-  /** The account that ordered with this CPF while signed in, if any. */
+  cpf: z
+    .string()
+    .regex(/^\d{11}$/)
+    .nullable(),
+  /** The account that last ordered as this contact while signed in, if any. */
   customerId: z.string().nullable(),
   whatsAppOrdersCount: z.number().int().min(0),
   lastWhatsAppOrderAt: isoDateTimeSchema.nullable(),

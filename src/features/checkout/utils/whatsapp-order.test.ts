@@ -89,6 +89,17 @@ describe('buildWhatsAppOrderMessage', () => {
     expect(message.endsWith('*Total estimado (sem frete):* R$ 389,70')).toBe(true);
   });
 
+  it('omits the CPF line when the customer did not inform one', () => {
+    const draft = buildDraft();
+    const message = buildWhatsAppOrderMessage({
+      ...draft,
+      customer: { ...draft.customer, cpf: null },
+    });
+
+    expect(message).not.toContain('CPF');
+    expect(message).toContain('Telefone: (47) 99965-8995');
+  });
+
   it('leaves out the SKU and the delivery address', () => {
     const message = buildWhatsAppOrderMessage(buildDraft());
 

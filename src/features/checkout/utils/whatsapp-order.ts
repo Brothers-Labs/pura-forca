@@ -2,7 +2,7 @@ import type { CartItem, CartTotals } from '@/features/cart/models/cart.types';
 import { formatCpf, formatPhone, onlyDigits } from '@/shared/utils/document';
 import { formatCurrency } from '@/shared/utils/money';
 
-import type { IdentificationForm } from '../models/checkout.schema';
+import type { WhatsAppIdentificationForm } from '../models/checkout.schema';
 
 const WHATSAPP_BASE_URL = 'https://wa.me';
 
@@ -14,20 +14,20 @@ export interface WhatsAppOrderDraft {
   readonly paymentMethods: readonly string[];
   /** Number of the order registered in the store; null when registration was not possible. */
   readonly orderNumber: string | null;
-  readonly customer: IdentificationForm;
+  readonly customer: WhatsAppIdentificationForm;
   readonly items: readonly CartItem[];
   readonly totals: Pick<CartTotals, 'subtotalInCents' | 'discountInCents'>;
   /** Only a coupon the store already validated; an invalid code must not reach the message. */
   readonly couponCode: string | null;
 }
 
-function describeCustomer(customer: IdentificationForm): string[] {
+function describeCustomer(customer: WhatsAppIdentificationForm): string[] {
   return [
     '*Dados do cliente*',
     `Nome: ${customer.name}`,
     `E-mail: ${customer.email}`,
     `Telefone: ${formatPhone(customer.phone)}`,
-    `CPF: ${formatCpf(customer.cpf)}`,
+    ...(customer.cpf ? [`CPF: ${formatCpf(customer.cpf)}`] : []),
   ];
 }
 

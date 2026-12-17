@@ -206,6 +206,44 @@ test.describe('fluxo de compra', () => {
     await expect(page.getByText('Sem conta', { exact: true })).toBeVisible();
   });
 
+  test('compra pelo WhatsApp sem CPF registra o pedido e omite o CPF da mensagem', async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      const openedUrls: string[] = [];
+      Object.assign(window, { __openedUrls: openedUrls });
+      window.open = (url) => {
+        openedUrls.push(String(url));
+        return null;
+      };
+    });
+    await addProductToCart(page, 'crealift-creatina-creapure-300g');
+    await openCart(page);
+    await byTestId(page, 'cart-whatsapp-checkout').click();
+    await expect(byTestId(page, 'whatsapp-checkout-screen')).toBeVisible();
+    await expect(page.getByText('Necessário para emissão da nota fiscal.')).toHaveCount(0);
+
+    await byTestId(page, 'checkout-name').fill('Cliente Sem CPF');
+    await byTestId(page, 'checkout-email').fill('sem.cpf@example.com');
+    await byTestId(page, 'checkout-phone').fill('11999990000');
+    // An informed CPF is still validated.
+    await byTestId(page, 'checkout-cpf').fill('11111111111');
+    await byTestId(page, 'checkout-identification-next').click();
+    await expect(page.getByText('Informe um CPF válido.').filter({ visible: true })).toBeVisible();
+
+    await byTestId(page, 'checkout-cpf').fill('');
+    await byTestId(page, 'checkout-identification-next').click();
+
+    const openedUrl = await page.waitForFunction(() => {
+      const urls = (window as unknown as { __openedUrls: string[] }).__openedUrls;
+      return urls[0] ?? null;
+    });
+    const message = new URL(String(await openedUrl.jsonValue())).searchParams.get('text') ?? '';
+    expect(message).toContain('Nome: Cliente Sem CPF');
+    expect(message).not.toContain('CPF:');
+    await expect(byTestId(page, 'whatsapp-checkout-order-number')).toContainText('WA-1001');
+  });
+
   test('pedido pelo WhatsApp com login aparece em Meus pedidos e no cadastro do cliente', async ({
     page,
   }) => {

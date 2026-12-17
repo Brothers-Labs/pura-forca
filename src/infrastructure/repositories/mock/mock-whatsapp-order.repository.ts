@@ -25,15 +25,37 @@ function nextWhatsAppOrderNumber(orders: readonly WhatsAppOrder[]): string {
 }
 
 /**
- * Mirrors the backend registration of WhatsApp contacts: keyed by CPF, the latest details win and
- * a visitor order keeps the account linked by an earlier signed-in one.
+ * The contact an order belongs to, as the backend finds it: the one with the same CPF; otherwise
+ * one with the same e-mail whose CPF does not contradict the order's (either side without CPF).
+ */
+function findOrderContact(
+  contacts: readonly CustomerContact[],
+  { email, cpf }: WhatsAppOrder['customer'],
+): CustomerContact | undefined {
+  const sameCpf = cpf === null ? undefined : contacts.find((contact) => contact.cpf === cpf);
+  if (sameCpf) return sameCpf;
+  return contacts
+    .filter(
+      (contact) =>
+        contact.email.toLowerCase() === email.toLowerCase() &&
+        (contact.cpf === null || cpf === null),
+    )
+    .sort((first, second) =>
+      (second.lastWhatsAppOrderAt ?? '').localeCompare(first.lastWhatsAppOrderAt ?? ''),
+    )[0];
+}
+
+/**
+ * Mirrors the backend registration of WhatsApp contacts: keyed by CPF or, without one, by e-mail;
+ * the latest details win, a CPF informed later completes the contact and a visitor order keeps
+ * the account linked by an earlier signed-in one.
  */
 export function registerWhatsAppOrderContact(
   contacts: readonly CustomerContact[],
   order: WhatsAppOrder,
 ): CustomerContact[] {
   const { name, email, phone, cpf } = order.customer;
-  const existing = contacts.find((contact) => contact.cpf === cpf);
+  const existing = findOrderContact(contacts, order.customer);
   if (!existing) {
     return [
       ...contacts,
@@ -55,6 +77,7 @@ export function registerWhatsAppOrderContact(
     name,
     email,
     phone,
+    cpf: existing.cpf ?? cpf,
     customerId: order.customerId ?? existing.customerId,
     whatsAppOrdersCount: existing.whatsAppOrdersCount + 1,
     lastWhatsAppOrderAt: order.createdAt,

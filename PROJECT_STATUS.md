@@ -72,6 +72,14 @@ Pendente de validação pela Pura Força:
 
 ## Bloqueios (dependem de autorização ou decisão)
 
+Com autorização, em 16/12/2026: migration `20261218000000_optional_whatsapp_cpf.sql` (CPF opcional
+no pedido WhatsApp, contato por e-mail quando não há CPF). O `pg_dump` remoto não conectava (o
+pooler recusava a conexão direta), então o backup foi direcionado, pela API: definições das duas
+funções, nulidade das colunas, índices e dados das tabelas afetadas (vazias) em
+`Brothers-Labs/pura-forca/backups/supabase-20261218-cpf/`. Pelo mesmo motivo a migration foi
+aplicada pela API (`db query`), numa transação que também a registrou no histórico de migrations.
+Verificação no banco real numa transação desfeita (5 checagens, sequência intacta, sem resíduo).
+
 Também com autorização, em 16/12/2026: migration `20261217000000_customer_contacts.sql`
 (contatos dos pedidos WhatsApp, leitura dos próprios pedidos e listagem de contas para o admin),
 com backup anterior em `Brothers-Labs/pura-forca/backups/supabase-20261217/` e verificação no banco
@@ -116,6 +124,10 @@ migrations `20261126010000`, `20261130000000` e `20261216000000`, os seeds `stor
 
 ## Quality gates da última entrega
 
+`feat/optional-whatsapp-cpf` (16/12/2026): lint, typecheck, 294 testes unitários/integração,
+build web sem cache, geração de SEO e 282 testes E2E (4 viewports, nenhum pulado) aprovados
+localmente; teste SQL `supabase/tests/whatsapp_orders.sql` aprovado no Supabase local (incluindo a
+seção 9, CPF opcional) e checagem em produção dentro de transação desfeita aprovada.
 `feat/whatsapp-buy-now-green` (16/12/2026): lint, typecheck, 288 testes unitários/integração,
 build web sem cache, geração de SEO e 281 testes E2E (4 viewports, nenhum pulado) aprovados
 localmente; build em modo Supabase lido do banco de produção (sem escrita) passou em 13 checagens,
@@ -217,6 +229,8 @@ A migration `20261216000000_whatsapp_orders.sql` passou em `supabase/tests/whats
   “Comprar pelo WhatsApp”. Regra nos serviços `store` e `home`, guiada por `BackendCapabilities`.
 - `feat/whatsapp-buy-now-green`: “Comprar agora” verde sem checkout online, identificação do pedido
   WhatsApp sem a menção à nota fiscal e barra superior oculta quando vazia.
+- `feat/optional-whatsapp-cpf`: CPF opcional no pedido WhatsApp (formulário, mensagem, cadastro do
+  cliente por e-mail sem CPF) e migration `20261218000000` aplicada em produção.
 
 ## Próxima tarefa recomendada
 

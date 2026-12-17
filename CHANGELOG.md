@@ -146,6 +146,11 @@ tem versões publicadas; as entradas são agrupadas por entrega em `staging`.
 
 ### Alterado
 
+- No pedido pelo WhatsApp, o CPF passa a ser opcional (“CPF (opcional)”): sem ele, a mensagem não
+  traz a linha do CPF e o cadastro do cliente usa o e-mail como chave; um CPF informado continua
+  validado e, num pedido posterior, completa o cadastro feito sem ele. No banco, a migration
+  `20261218000000_optional_whatsapp_cpf.sql`, aplicada em produção, aceita o CPF nulo e serializa
+  o registro do contato por CPF e e-mail. O checkout on-line continua exigindo o CPF para a nota.
 - Enquanto a loja vende só pelo WhatsApp (sem checkout online), a vitrine esconde as ofertas que
   ainda não pode cumprir: parcelamento no cartão (benefício “Até 12x no Cartão”, mensagem da barra
   superior e “ou Nx de” nos preços), preço no Pix, formas de pagamento do rodapé e a mensagem de

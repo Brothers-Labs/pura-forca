@@ -585,7 +585,7 @@ export type Database = {
       }
       customer_contacts: {
         Row: {
-          cpf: string
+          cpf: string | null
           created_at: string
           customer_id: string | null
           email: string
@@ -597,7 +597,7 @@ export type Database = {
           whatsapp_orders_count: number
         }
         Insert: {
-          cpf: string
+          cpf: string | null
           created_at?: string
           customer_id?: string | null
           email: string
@@ -609,7 +609,7 @@ export type Database = {
           whatsapp_orders_count?: number
         }
         Update: {
-          cpf?: string
+          cpf?: string | null
           created_at?: string
           customer_id?: string | null
           email?: string
@@ -2670,7 +2670,7 @@ export type Database = {
           coupon_code: string | null
           coupon_id: string | null
           created_at: string
-          customer_cpf: string
+          customer_cpf: string | null
           customer_email: string
           customer_id: string | null
           customer_name: string
@@ -2691,7 +2691,7 @@ export type Database = {
           coupon_code?: string | null
           coupon_id?: string | null
           created_at?: string
-          customer_cpf: string
+          customer_cpf: string | null
           customer_email: string
           customer_id?: string | null
           customer_name: string
@@ -2712,7 +2712,7 @@ export type Database = {
           coupon_code?: string | null
           coupon_id?: string | null
           created_at?: string
-          customer_cpf?: string
+          customer_cpf?: string | null
           customer_email?: string
           customer_id?: string | null
           customer_name?: string

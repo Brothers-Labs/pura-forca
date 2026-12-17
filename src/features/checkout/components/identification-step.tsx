@@ -12,26 +12,47 @@ import { formatCpf, formatPhone } from '@/shared/utils/document';
 
 import {
   identificationFormSchema,
+  whatsAppIdentificationFormSchema,
   type IdentificationForm,
-  type IdentificationFormInput,
+  type WhatsAppIdentificationForm,
+  type WhatsAppIdentificationFormInput,
 } from '../models/checkout.schema';
 
-export function IdentificationStep({
-  initialValue,
-  onSubmit,
-  loginRedirect = '/checkout',
-  channel = 'online',
-}: {
-  initialValue: IdentificationForm | null;
-  onSubmit: (value: IdentificationForm) => void;
+interface CommonProps {
   /** Where the "Entrar" link brings the customer back to after signing in. */
-  loginRedirect?: string;
-  /** WhatsApp orders are closed in the chat, where the invoice is arranged. */
-  channel?: 'online' | 'whatsapp';
-}) {
+  readonly loginRedirect?: string;
+}
+
+/**
+ * Online orders need the CPF for the invoice. WhatsApp orders are closed in the chat, where the
+ * invoice is arranged, so there the CPF is optional.
+ */
+type IdentificationStepProps = CommonProps &
+  (
+    | {
+        readonly channel?: 'online';
+        readonly initialValue: IdentificationForm | null;
+        readonly onSubmit: (value: IdentificationForm) => void;
+      }
+    | {
+        readonly channel: 'whatsapp';
+        readonly initialValue: WhatsAppIdentificationForm | null;
+        readonly onSubmit: (value: WhatsAppIdentificationForm) => void;
+      }
+  );
+
+export function IdentificationStep(props: IdentificationStepProps) {
+  const { initialValue, loginRedirect = '/checkout' } = props;
+  const isCpfRequired = props.channel !== 'whatsapp';
   const { user } = useSession();
-  const { control, handleSubmit } = useForm<IdentificationFormInput, unknown, IdentificationForm>({
-    resolver: zodResolver(identificationFormSchema),
+  const { control, handleSubmit } = useForm<
+    WhatsAppIdentificationFormInput,
+    unknown,
+    WhatsAppIdentificationForm
+  >({
+    resolver: zodResolver(
+      isCpfRequired ? identificationFormSchema : whatsAppIdentificationFormSchema,
+    ),
     defaultValues: {
       name: initialValue?.name ?? user?.name ?? '',
       email: initialValue?.email ?? user?.email ?? '',
@@ -39,6 +60,12 @@ export function IdentificationStep({
       cpf: formatCpf(initialValue?.cpf ?? user?.cpf ?? ''),
     },
   });
+
+  const submit = (value: WhatsAppIdentificationForm) => {
+    if (props.channel === 'whatsapp') props.onSubmit(value);
+    // The resolver already required the CPF; parsing again narrows the type without a cast.
+    else props.onSubmit(identificationFormSchema.parse(value));
+  };
 
   return (
     <View style={styles.form}>
@@ -85,18 +112,18 @@ export function IdentificationStep({
         <FormTextField
           control={control}
           name="cpf"
-          label="CPF"
-          isRequired
+          label={isCpfRequired ? 'CPF' : 'CPF (opcional)'}
+          isRequired={isCpfRequired}
           keyboardType="number-pad"
           inputMode="numeric"
           formatValue={formatCpf}
-          helperText={channel === 'online' ? 'Necessário para emissão da nota fiscal.' : undefined}
+          helperText={isCpfRequired ? 'Necessário para emissão da nota fiscal.' : undefined}
           testID="checkout-cpf"
         />
       </View>
       <Button
         label="Continuar"
-        onPress={() => void handleSubmit(onSubmit)()}
+        onPress={() => void handleSubmit(submit)()}
         testID="checkout-identification-next"
       />
     </View>
