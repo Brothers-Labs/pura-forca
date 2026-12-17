@@ -70,6 +70,17 @@ test.describe('SEO do HTML pré-renderizado', () => {
     expect(nodes.some((node) => node['@type'] === 'BreadcrumbList')).toBe(true);
   });
 
+  test('página institucional sai pré-renderizada com as seções e sem aviso de revisão', async ({
+    request,
+  }) => {
+    const html = await fetchRawHtml(request, '/institucional/trocas-e-devolucoes');
+
+    expect(html).toContain('Trocas e devoluções');
+    expect(html).toContain('1. Direito de arrependimento');
+    expect(html).toContain('art. 49 do Código de Defesa do Consumidor');
+    expect(html).not.toContain('Conteúdo em revisão jurídica');
+  });
+
   test('home declara Organization e WebSite com busca', async ({ request }) => {
     const nodes = readJsonLd(await fetchRawHtml(request, '/'));
 

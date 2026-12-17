@@ -124,6 +124,10 @@ migrations `20261126010000`, `20261130000000` e `20261216000000`, os seeds `stor
 
 ## Quality gates da última entrega
 
+`feat/institutional-pages` (17/12/2026): lint, typecheck, 328 testes unitários/integração,
+build web sem cache, geração de SEO e 286 testes E2E (4 viewports, nenhum pulado) aprovados
+localmente; seed aplicado duas vezes no Supabase local (idempotente) e lido como visitante
+(5 páginas publicadas, com as seções).
 `feat/admin-full-width-masks` (16/12/2026): lint, typecheck, 320 testes unitários/integração,
 build web sem cache, geração de SEO e 285 testes E2E (4 viewports, nenhum pulado) aprovados
 localmente; conferência visual do admin em 1440 px (tabela em largura total e calendário).
@@ -237,6 +241,9 @@ A migration `20261216000000_whatsapp_orders.sql` passou em `supabase/tests/whats
 - `feat/admin-full-width-masks`: admin em largura total, administrador entra no Dashboard, máscara
   de reais nos campos de valor, inteiros só com dígitos e datas de cupons e promoções com máscara e
   calendário.
+- `feat/institutional-pages`: textos completos das cinco páginas institucionais, seed
+  `supabase/seeds/institutional_pages.sql` (ainda não aplicado em produção) e leitura das seções
+  em markdown no mapper do Supabase.
 
 ## Próxima tarefa recomendada
 
