@@ -498,7 +498,7 @@ export function AdminCustomersScreen() {
   return (
     <AdminShell title="Clientes">
       <AppText variant="small" color="textSecondary">
-        Quem compra pelo WhatsApp é cadastrado automaticamente com os dados do pedido (nome, e-mail, telefone e CPF),
+        Quem compra pelo WhatsApp é cadastrado automaticamente com os dados do pedido (nome, e-mail, telefone e, quando informado, CPF),
         mesmo sem conta no site.
       </AppText>
       {customers.isPending ? <LoadingIndicator /> : null}

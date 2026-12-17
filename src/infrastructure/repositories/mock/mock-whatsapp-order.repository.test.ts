@@ -88,4 +88,43 @@ describe('registerWhatsAppOrderContact', () => {
     );
     expect(linked?.customerId).toBe('account-1');
   });
+
+  describe('without CPF', () => {
+    const withoutCpf = (overrides: Partial<WhatsAppOrder['customer']> = {}) =>
+      order({ customer: { ...order().customer, cpf: null, ...overrides } });
+
+    it('registers a contact keyed by e-mail', () => {
+      const [contact] = registerWhatsAppOrderContact([], withoutCpf());
+      expect(contact?.cpf).toBeNull();
+      expect(contact?.email).toBe('maria@email.com');
+    });
+
+    it('joins the contact with the same e-mail, whatever its CPF', () => {
+      const [withCpf] = registerWhatsAppOrderContact([], order());
+      const contacts = registerWhatsAppOrderContact(
+        withCpf ? [withCpf] : [],
+        withoutCpf({ email: 'MARIA@email.com' }),
+      );
+      expect(contacts).toHaveLength(1);
+      expect(contacts[0]?.whatsAppOrdersCount).toBe(2);
+      expect(contacts[0]?.cpf).toBe('52998224725');
+    });
+
+    it('completes the contact when a later order brings the CPF', () => {
+      const first = registerWhatsAppOrderContact([], withoutCpf());
+      const contacts = registerWhatsAppOrderContact(first, order());
+      expect(contacts).toHaveLength(1);
+      expect(contacts[0]?.cpf).toBe('52998224725');
+      expect(contacts[0]?.whatsAppOrdersCount).toBe(2);
+    });
+
+    it('keeps another CPF under the same e-mail as another contact', () => {
+      const first = registerWhatsAppOrderContact([], order());
+      const contacts = registerWhatsAppOrderContact(
+        first,
+        order({ customer: { ...order().customer, cpf: '11144477735' } }),
+      );
+      expect(contacts.map((contact) => contact.cpf)).toEqual(['52998224725', '11144477735']);
+    });
+  });
 });

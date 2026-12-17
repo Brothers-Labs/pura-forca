@@ -9,6 +9,7 @@ export function byTestId(page: Page, testId: string): Locator {
 }
 
 export const DEMO_PASSWORD = 'Demo@1234';
+export const DEMO_ADMIN_EMAIL = 'admin@demo.puraforca.com.br';
 
 /** Navigates and waits until React has hydrated the static HTML. */
 export async function gotoApp(page: Page, path: string) {
@@ -33,7 +34,8 @@ export async function login(page: Page, email: string) {
   await byTestId(page, 'login-email').fill(email);
   await byTestId(page, 'login-password').fill(DEMO_PASSWORD);
   await byTestId(page, 'login-submit').click();
-  await expect(page).toHaveURL(/\/minha-conta/);
+  // Administrators land on the admin dashboard; everyone else on their account.
+  await expect(page).toHaveURL(email === DEMO_ADMIN_EMAIL ? /\/admin$/ : /\/minha-conta/);
 }
 
 export async function fillCheckoutUntilPayment(page: Page) {

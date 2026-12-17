@@ -74,6 +74,10 @@ describe('toWhatsAppOrder', () => {
     ).toBeNull();
   });
 
+  it('keeps an order placed without CPF', () => {
+    expect(toWhatsAppOrder(buildRow({ customer_cpf: null })).customer.cpf).toBeNull();
+  });
+
   it('rejects unexpected payloads instead of trusting them', () => {
     expect(() => toWhatsAppOrder({ id: 'x' })).toThrow(
       expect.objectContaining({ code: 'INVALID_RESPONSE' }),

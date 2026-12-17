@@ -2,6 +2,7 @@ import {
   calculateInstallmentPlan,
   calculatePercentageOf,
   formatCurrency,
+  maskCurrencyInput,
   parseCurrencyInputToCents,
   sumCents,
 } from './money';
@@ -61,6 +62,34 @@ describe('parseCurrencyInputToCents', () => {
   it('returns null for invalid input', () => {
     expect(parseCurrencyInputToCents('abc')).toBeNull();
     expect(parseCurrencyInputToCents('1,234')).toBeNull();
+  });
+});
+
+describe('maskCurrencyInput', () => {
+  it.each([
+    ['1', 'R$ 0,01'],
+    ['14990', 'R$ 149,90'],
+    ['123456', 'R$ 1.234,56'],
+    ['R$ 149,905', 'R$ 1.499,05'],
+    ['R$ 149,9', 'R$ 14,99'],
+    ['149,90', 'R$ 149,90'],
+    ['10esfsefsef', 'R$ 0,10'],
+  ])('masks %s as %s', (input, expected) => {
+    expect(maskCurrencyInput(input)).toBe(expected);
+  });
+
+  it('clears the field when there is no amount', () => {
+    expect(maskCurrencyInput('')).toBe('');
+    expect(maskCurrencyInput('abc')).toBe('');
+    expect(maskCurrencyInput('R$ 0,0')).toBe('');
+  });
+
+  it('caps the amount at eleven digits', () => {
+    expect(maskCurrencyInput('9999999999999')).toBe('R$ 999.999.999,99');
+  });
+
+  it('round-trips through parseCurrencyInputToCents', () => {
+    expect(parseCurrencyInputToCents(maskCurrencyInput('123456'))).toBe(123456);
   });
 });
 

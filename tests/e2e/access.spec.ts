@@ -28,8 +28,14 @@ test.describe('acesso e administração', () => {
     await expect(activeLink()).toHaveText('Pedidos');
   });
 
+  test('admin entra direto no Dashboard', async ({ page }) => {
+    await login(page, 'admin@demo.puraforca.com.br');
+    await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible();
+  });
+
   test('admin usa o mesmo menu na administração e em Minha conta', async ({ page }) => {
     await login(page, 'admin@demo.puraforca.com.br');
+    await gotoApp(page, '/minha-conta');
     const accountMenu = page
       .getByRole('navigation', { name: 'Minha conta' })
       .filter({ visible: true });

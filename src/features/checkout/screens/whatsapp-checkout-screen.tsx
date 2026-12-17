@@ -24,7 +24,7 @@ import { generateId } from '@/shared/utils/id';
 
 import { IdentificationStep } from '../components/identification-step';
 import { useCreateWhatsAppOrder } from '../hooks/use-checkout';
-import type { IdentificationForm } from '../models/checkout.schema';
+import type { WhatsAppIdentificationForm } from '../models/checkout.schema';
 import type { WhatsAppOrderRequest } from '../models/whatsapp-order.schema';
 import { buildWhatsAppOrderMessage, buildWhatsAppUrl } from '../utils/whatsapp-order';
 
@@ -61,7 +61,7 @@ export function WhatsAppCheckoutScreen() {
   const channels = useWhatsAppChannels();
   const { items, totals, couponCode, couponValidation } = useCartSummary({ channel: 'whatsapp' });
   const createWhatsAppOrder = useCreateWhatsAppOrder();
-  const [customer, setCustomer] = useState<IdentificationForm | null>(null);
+  const [customer, setCustomer] = useState<WhatsAppIdentificationForm | null>(null);
   const [isEditingCustomer, setIsEditingCustomer] = useState(true);
   const [orderNumber, setOrderNumber] = useState<string | null>(null);
   const registration = useRef<OrderRegistration | null>(null);
@@ -149,7 +149,7 @@ export function WhatsAppCheckoutScreen() {
     }
   };
 
-  const openChat = async (channel: WhatsAppChannel, identifiedCustomer: IdentificationForm) => {
+  const openChat = async (channel: WhatsAppChannel, identifiedCustomer: WhatsAppIdentificationForm) => {
     const registeredNumber = await registerOrder({
       customer: identifiedCustomer,
       channelId: channel.id,
@@ -176,7 +176,7 @@ export function WhatsAppCheckoutScreen() {
     }
   };
 
-  const confirmIdentification = (value: IdentificationForm) => {
+  const confirmIdentification = (value: WhatsAppIdentificationForm) => {
     setCustomer(value);
     setIsEditingCustomer(false);
     // With a single sales number there is nothing to choose: the chat opens right away.

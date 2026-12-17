@@ -15,7 +15,7 @@ import { colors, radius, spacing } from '@/shared/theme';
 import { formatPhone } from '@/shared/utils/document';
 
 import { AuthLayout } from '../components/auth-layout';
-import { sanitizeRedirect } from '../utils/redirect';
+import { resolvePostLoginPath } from '../utils/redirect';
 import {
   useLogin,
   usePasswordReset,
@@ -56,7 +56,7 @@ function TextLink({ href, label }: { href: string; label: string }) {
 
 export function LoginScreen() {
   const { redirect } = useLocalSearchParams<{ redirect?: string }>();
-  const { isMockMode } = useDependencies();
+  const { isMockMode, capabilities } = useDependencies();
   const login = useLogin();
   const { control, handleSubmit } = useForm<z.input<typeof loginSchema>, unknown, LoginInput>({
     resolver: zodResolver(loginSchema),
@@ -65,7 +65,10 @@ export function LoginScreen() {
 
   const submit = handleSubmit((values) =>
     login.mutate(values, {
-      onSuccess: () => router.replace(sanitizeRedirect(redirect) as '/minha-conta'),
+      onSuccess: (session) =>
+        router.replace(
+          resolvePostLoginPath(redirect, session.user.role, capabilities) as '/minha-conta',
+        ),
     }),
   );
 

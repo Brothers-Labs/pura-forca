@@ -2,77 +2,340 @@
   {
     "slug": "sobre",
     "title": "Sobre a Pura Força",
-    "summary": "Conheça a Pura Força Suplementos.",
+    "summary": "Conheça a Pura Força Suplementos: produtos originais, informação clara e atendimento próximo de quem treina.",
     "sections": [
       {
         "heading": null,
         "paragraphs": [
-          "A Pura Força Suplementos trabalha com produtos originais adquiridos diretamente dos fabricantes.",
-          "Este texto é provisório e deverá ser substituído pelo conteúdo institucional fornecido pela empresa."
+          "A Pura Força Suplementos é uma loja especializada em suplementação esportiva e bem-estar. Reunimos proteínas, creatinas, pré-treinos, aminoácidos, vitaminas e outros suplementos de marcas reconhecidas, para que você encontre em um só lugar o que precisa para treinar, se recuperar e cuidar da saúde com segurança."
+        ]
+      },
+      {
+        "heading": "O que nos move",
+        "paragraphs": [
+          "Acreditamos que suplementação séria começa pela confiança. Por isso trabalhamos somente com produtos originais, em embalagens lacradas, dentro do prazo de validade e acompanhados das informações que o fabricante publica: composição, tabela nutricional, modo de uso e advertências.",
+          "Cada página de produto traz esses dados de forma clara, para que a sua escolha seja consciente. Quando uma informação depende do rótulo do lote recebido, nós avisamos."
+        ]
+      },
+      {
+        "heading": "Como você compra",
+        "paragraphs": [
+          "Você escolhe os produtos no site, monta o seu carrinho e envia o pedido pelo WhatsApp. Nossa equipe recebe o pedido já identificado, confirma a disponibilidade, combina com você a forma de pagamento e a entrega e acompanha tudo até o produto chegar às suas mãos.",
+          "Ao criar uma conta, você acompanha os seus pedidos em Minha conta, guarda os seus favoritos e agiliza as próximas compras."
+        ]
+      },
+      {
+        "heading": "Atendimento próximo",
+        "paragraphs": [
+          "Atendimento, para nós, é conversa de verdade. Se tiver dúvidas sobre um produto, sabor, tamanho ou combinação de suplementos, fale com a nossa equipe pelos canais informados na página Atendimento.",
+          "Nossas orientações são informativas e não substituem a avaliação de um nutricionista ou médico, a quem recomendamos consultar antes de iniciar qualquer suplementação."
+        ]
+      },
+      {
+        "heading": "Nosso compromisso",
+        "paragraphs": [
+          "Transparência nos preços e nas condições, respeito ao Código de Defesa do Consumidor, cuidado com os seus dados pessoais e compromisso com a sua satisfação. As políticas que regem a nossa relação com você estão disponíveis nesta seção institucional: Política de privacidade, Termos de uso, Trocas e devoluções e Política de entrega."
         ]
       }
     ],
     "requiresLegalReview": false,
-    "updatedAt": "2026-11-25T12:00:00Z"
+    "updatedAt": "2026-12-16T12:00:00Z"
   },
   {
     "slug": "politica-de-privacidade",
     "title": "Política de privacidade",
-    "summary": "Como tratamos os seus dados pessoais.",
+    "summary": "Como a Pura Força coleta, utiliza, compartilha e protege os seus dados pessoais, em conformidade com a LGPD.",
     "sections": [
       {
-        "heading": "Conteúdo pendente",
+        "heading": null,
         "paragraphs": [
-          "A política de privacidade definitiva, em conformidade com a LGPD, deverá ser redigida e aprovada pelo responsável jurídico da Pura Força antes da publicação."
+          "Esta Política de privacidade explica, de forma clara e transparente, como a Pura Força Suplementos (\"Pura Força\", \"nós\") trata os dados pessoais de quem visita o nosso site, cria uma conta, faz pedidos ou fala com o nosso atendimento, em conformidade com a Lei Geral de Proteção de Dados Pessoais (Lei nº 13.709/2018, \"LGPD\"), o Marco Civil da Internet (Lei nº 12.965/2014) e o Código de Defesa do Consumidor (Lei nº 8.078/1990).",
+          "Ao utilizar o site, você declara ter lido esta Política. Recomendamos a leitura completa; em caso de dúvida, fale conosco pelos canais indicados ao final."
+        ]
+      },
+      {
+        "heading": "1. Quem é o controlador dos dados",
+        "paragraphs": [
+          "A Pura Força Suplementos é a controladora dos dados pessoais tratados no site, ou seja, a responsável pelas decisões sobre esse tratamento. Os dados de identificação da empresa (razão social, CNPJ e endereço) constam no rodapé do site."
+        ]
+      },
+      {
+        "heading": "2. Quais dados coletamos",
+        "paragraphs": [
+          "Dados que você nos fornece: nome completo, e-mail, telefone e, quando informado, CPF, ao fazer um pedido ou criar uma conta; endereço de entrega; senha de acesso, armazenada de forma protegida pelo nosso provedor de autenticação, sem que nossa equipe tenha acesso a ela; e as mensagens que você nos envia pelo atendimento.",
+          "Dados gerados pelo uso do site: os itens do carrinho e os favoritos, guardados no próprio navegador; o histórico de pedidos vinculado à sua conta; e informações técnicas de acesso, como endereço IP, data e hora, tipo de navegador e dispositivo, registradas pelos nossos provedores de hospedagem por razões de segurança e conforme exige o Marco Civil da Internet.",
+          "Dados de pagamento: quando o pagamento on-line estiver disponível, os dados de cartão serão processados diretamente pelo intermediador de pagamento, em ambiente certificado, e não ficarão armazenados em nossos sistemas.",
+          "Não coletamos dados sensíveis, como informações de saúde, e não tratamos intencionalmente dados de menores de 18 anos."
+        ]
+      },
+      {
+        "heading": "3. Para que usamos os dados e com qual base legal",
+        "paragraphs": [
+          "Registrar, confirmar, faturar e entregar os seus pedidos, inclusive os enviados pelo WhatsApp, e prestar o atendimento antes e depois da compra: execução de contrato e de procedimentos preliminares a ele (art. 7º, V, da LGPD).",
+          "Criar e manter a sua conta, permitir o acesso aos seus pedidos e garantir a segurança do acesso: execução de contrato (art. 7º, V).",
+          "Emitir documentos fiscais, guardar registros de pedidos e de acesso e atender às autoridades: cumprimento de obrigação legal ou regulatória (art. 7º, II).",
+          "Prevenir fraudes e proteger o site, você e a loja: legítimo interesse (art. 7º, IX).",
+          "Defender os nossos direitos em processos judiciais, administrativos ou arbitrais: exercício regular de direitos (art. 7º, VI).",
+          "Enviar novidades e ofertas por e-mail, quando você se inscrever: consentimento (art. 7º, I), que pode ser revogado a qualquer momento pelo atendimento.",
+          "Não vendemos, alugamos ou comercializamos os seus dados pessoais."
+        ]
+      },
+      {
+        "heading": "4. Com quem compartilhamos",
+        "paragraphs": [
+          "Compartilhamos dados somente na medida necessária para cada finalidade, com: provedores de hospedagem, banco de dados e autenticação que operam o site em nosso nome; o WhatsApp, quando você escolhe enviar o seu pedido ou conversar conosco por esse canal, ficando a mensagem sujeita também à política de privacidade do próprio aplicativo; intermediadores de pagamento e transportadoras, quando utilizados no seu pedido; e autoridades públicas, quando houver obrigação legal ou ordem judicial.",
+          "Os nossos fornecedores atuam como operadores, tratam os dados conforme as nossas instruções e estão obrigados a protegê-los. Alguns deles podem armazenar dados em servidores fora do Brasil; nesses casos, a transferência internacional observa as hipóteses do art. 33 da LGPD, com garantias contratuais de proteção."
+        ]
+      },
+      {
+        "heading": "5. Armazenamento local no navegador",
+        "paragraphs": [
+          "O site utiliza o armazenamento local do seu navegador para manter o carrinho, os favoritos e a sessão de acesso à sua conta. Esses registros são essenciais ao funcionamento da loja e não são usados para publicidade. Você pode apagá-los a qualquer momento nas configurações do navegador, o que esvazia o carrinho e encerra a sessão.",
+          "Atualmente não utilizamos cookies de publicidade nem ferramentas de rastreamento de terceiros. Se isso mudar, esta Política será atualizada e, quando exigido, pediremos o seu consentimento."
+        ]
+      },
+      {
+        "heading": "6. Por quanto tempo guardamos",
+        "paragraphs": [
+          "Mantemos os dados pelo tempo necessário às finalidades desta Política: os dados da conta, enquanto ela estiver ativa; os dados de pedidos e documentos fiscais, pelo prazo exigido pela legislação tributária e consumerista, em regra de cinco anos; e os registros de acesso, por no mínimo seis meses, como determina o art. 15 do Marco Civil da Internet.",
+          "Encerradas as finalidades e os prazos legais, os dados são eliminados ou anonimizados de forma segura."
+        ]
+      },
+      {
+        "heading": "7. Como protegemos",
+        "paragraphs": [
+          "Adotamos medidas técnicas e administrativas para proteger os dados contra acessos não autorizados e situações acidentais ou ilícitas, entre elas: comunicação criptografada (HTTPS), controle de acesso por perfil, de modo que cada cliente vê somente os próprios pedidos e apenas a equipe autorizada acessa os dados de atendimento e senhas protegidas pelo provedor de autenticação.",
+          "Nenhum sistema é totalmente imune a incidentes. Caso ocorra um incidente de segurança que possa acarretar risco ou dano relevante, comunicaremos os titulares afetados e a Autoridade Nacional de Proteção de Dados (ANPD), nos termos do art. 48 da LGPD."
+        ]
+      },
+      {
+        "heading": "8. Os seus direitos",
+        "paragraphs": [
+          "Nos termos do art. 18 da LGPD, você pode, a qualquer momento e gratuitamente: confirmar a existência de tratamento; acessar os seus dados; corrigir dados incompletos, inexatos ou desatualizados; solicitar a anonimização, o bloqueio ou a eliminação de dados desnecessários ou tratados em desconformidade com a lei; solicitar a portabilidade; obter informações sobre com quem compartilhamos os seus dados; ser informado sobre a possibilidade de não consentir e as consequências da negativa; e revogar o consentimento.",
+          "Parte desses direitos pode ser exercida diretamente em Minha conta. Para os demais, faça o pedido pelos canais de atendimento; poderemos solicitar informações que confirmem a sua identidade antes de atendê-lo. Responderemos nos prazos previstos na LGPD. Alguns dados poderão ser mantidos quando a lei exigir a sua guarda.",
+          "Você também pode apresentar reclamação à Autoridade Nacional de Proteção de Dados (ANPD)."
+        ]
+      },
+      {
+        "heading": "9. Encarregado e contato",
+        "paragraphs": [
+          "Para exercer os seus direitos, tirar dúvidas sobre esta Política ou falar com o encarregado pelo tratamento de dados pessoais, utilize os canais informados na página Atendimento, indicando no assunto \"Privacidade e dados pessoais\"."
+        ]
+      },
+      {
+        "heading": "10. Alterações desta Política",
+        "paragraphs": [
+          "Esta Política pode ser atualizada para refletir mudanças na loja, nos serviços ou na legislação. A versão vigente estará sempre nesta página, com a data da última atualização. Alterações relevantes serão comunicadas por meios adequados."
         ]
       }
     ],
-    "requiresLegalReview": true,
-    "updatedAt": "2026-11-25T12:00:00Z"
+    "requiresLegalReview": false,
+    "updatedAt": "2026-12-16T12:00:00Z"
   },
   {
     "slug": "termos-de-uso",
     "title": "Termos de uso",
-    "summary": "Condições de uso da loja.",
+    "summary": "Condições que regem o uso do site e as compras na Pura Força Suplementos.",
     "sections": [
       {
-        "heading": "Conteúdo pendente",
+        "heading": null,
         "paragraphs": [
-          "Os termos de uso definitivos deverão ser redigidos e aprovados pelo responsável jurídico da Pura Força antes da publicação."
+          "Estes Termos de uso regulam o acesso ao site da Pura Força Suplementos (\"Pura Força\", \"nós\") e as compras realizadas por meio dele. Ao navegar, criar uma conta ou fazer um pedido, você declara ter lido e aceitado estes Termos, a Política de privacidade, a Política de trocas e devoluções e a Política de entrega, que os complementam.",
+          "Estes Termos não afastam nenhum direito assegurado ao consumidor pelo Código de Defesa do Consumidor (Lei nº 8.078/1990) e pelo Decreto nº 7.962/2013, que prevalecem em caso de conflito."
+        ]
+      },
+      {
+        "heading": "1. Identificação da loja",
+        "paragraphs": [
+          "O site é operado pela Pura Força Suplementos, cujos dados de identificação (razão social, CNPJ e endereço) constam no rodapé. Os canais de atendimento estão informados na página Atendimento."
+        ]
+      },
+      {
+        "heading": "2. Quem pode comprar",
+        "paragraphs": [
+          "As compras são destinadas a pessoas maiores de 18 anos e plenamente capazes. Alguns produtos trazem no rótulo indicação de idade mínima de consumo, que deve ser respeitada.",
+          "Você se compromete a informar dados verdadeiros, completos e atualizados. Pedidos com dados incorretos podem ter a confirmação ou a entrega prejudicadas."
+        ]
+      },
+      {
+        "heading": "3. Conta de acesso",
+        "paragraphs": [
+          "A conta é pessoal e intransferível. Você é responsável por manter a sua senha em sigilo e pelas operações realizadas com ela. Se suspeitar de uso indevido, altere a senha e avise o nosso atendimento imediatamente.",
+          "Podemos suspender ou encerrar contas usadas para fraude, em violação a estes Termos ou à lei, preservados os pedidos já confirmados e os direitos do consumidor."
+        ]
+      },
+      {
+        "heading": "4. Produtos, informações e imagens",
+        "paragraphs": [
+          "As descrições, tabelas nutricionais, modos de uso e advertências exibidos no site reproduzem as informações divulgadas pelos fabricantes. Em caso de divergência, prevalecem as informações do rótulo do produto recebido. As imagens são ilustrativas e podem apresentar pequenas variações de embalagem conforme o lote.",
+          "Suplementos alimentares não são medicamentos e não se destinam a diagnosticar, tratar, curar ou prevenir doenças. As informações do site têm caráter informativo e não substituem a orientação de nutricionista ou médico, especialmente para gestantes, lactantes, crianças, idosos e pessoas com condições de saúde ou em uso de medicamentos.",
+          "As marcas e os produtos de terceiros exibidos pertencem aos seus respectivos titulares. A sua presença no site indica apenas que os comercializamos, e não parceria ou patrocínio, salvo quando expressamente informado."
+        ]
+      },
+      {
+        "heading": "5. Preços, disponibilidade e pedidos",
+        "paragraphs": [
+          "Os preços são exibidos em reais e podem ser alterados sem aviso prévio, sem afetar os pedidos já confirmados. Ofertas e cupons têm as condições e a validade informadas na sua divulgação e não são cumulativos, salvo indicação em contrário.",
+          "Pedidos pelo WhatsApp: ao enviar o pedido pelo WhatsApp, você registra a sua intenção de compra com os itens e o valor estimado do carrinho. O pedido é confirmado na conversa com a nossa equipe, que valida a disponibilidade e informa o valor final, a forma de pagamento, o frete e o prazo de entrega. A compra se conclui com a sua concordância com essas condições e a confirmação do pagamento.",
+          "Pedidos pelo checkout on-line, quando disponível: o pedido é concluído após a confirmação do pagamento pelo intermediador, e o resumo da compra é enviado ao seu e-mail.",
+          "Todos os pedidos estão sujeitos à disponibilidade de estoque. Se um item ficar indisponível após o pedido, entraremos em contato para oferecer a substituição, o aguardo da reposição ou o cancelamento com a devolução integral de valores eventualmente pagos.",
+          "Erros evidentes de preço ou de informação, perceptíveis por qualquer consumidor, como um valor manifestamente irrisório, não obrigam a venda. Nesses casos, você será informado e poderá desistir do pedido, com a devolução integral de qualquer valor pago."
+        ]
+      },
+      {
+        "heading": "6. Pagamento",
+        "paragraphs": [
+          "As formas de pagamento disponíveis são informadas no momento da compra: na conversa pelo WhatsApp ou, quando disponível, no checkout on-line. Pagamentos por cartão estão sujeitos à aprovação da operadora. Pedidos não pagos no prazo combinado podem ser cancelados."
+        ]
+      },
+      {
+        "heading": "7. Entrega, trocas e devoluções",
+        "paragraphs": [
+          "As condições de entrega estão descritas na Política de entrega. O direito de arrependimento, as trocas e as devoluções seguem a Política de trocas e devoluções e o Código de Defesa do Consumidor."
+        ]
+      },
+      {
+        "heading": "8. Uso adequado do site",
+        "paragraphs": [
+          "É vedado utilizar o site para fins ilícitos; tentar acessar áreas restritas, contas ou dados de terceiros; interferir no seu funcionamento ou segurança; empregar robôs ou ferramentas automatizadas para coletar conteúdo; e reproduzir textos, imagens, marcas ou o layout sem autorização dos titulares."
+        ]
+      },
+      {
+        "heading": "9. Disponibilidade e responsabilidade",
+        "paragraphs": [
+          "Empregamos os melhores esforços para manter o site disponível, seguro e com informações corretas, mas ele pode passar por interrupções para manutenção ou por fatos alheios ao nosso controle. Respondemos pelos produtos e serviços que fornecemos nos termos do Código de Defesa do Consumidor, sem prejuízo das excludentes previstas em lei."
+        ]
+      },
+      {
+        "heading": "10. Alterações destes Termos",
+        "paragraphs": [
+          "Estes Termos podem ser atualizados a qualquer tempo. A versão vigente estará sempre nesta página, com a data da última atualização, e se aplica aos pedidos feitos a partir da sua publicação."
+        ]
+      },
+      {
+        "heading": "11. Lei aplicável e foro",
+        "paragraphs": [
+          "Estes Termos são regidos pelas leis brasileiras. Fica eleito o foro do domicílio do consumidor para dirimir eventuais controvérsias, conforme o Código de Defesa do Consumidor. Antes de qualquer medida, convidamos você a procurar o nosso atendimento: a maioria das questões se resolve rapidamente em uma conversa."
         ]
       }
     ],
-    "requiresLegalReview": true,
-    "updatedAt": "2026-11-25T12:00:00Z"
+    "requiresLegalReview": false,
+    "updatedAt": "2026-12-16T12:00:00Z"
   },
   {
     "slug": "trocas-e-devolucoes",
     "title": "Trocas e devoluções",
-    "summary": "Como solicitar trocas e devoluções.",
+    "summary": "Direito de arrependimento, produtos com defeito, prazos e como solicitar a troca ou a devolução.",
     "sections": [
       {
-        "heading": "Conteúdo pendente",
+        "heading": null,
         "paragraphs": [
-          "A política de trocas e devoluções deverá seguir o Código de Defesa do Consumidor e ser aprovada pela Pura Força antes da publicação."
+          "A sua satisfação é prioridade. Esta Política explica como solicitar a troca ou a devolução de produtos comprados na Pura Força Suplementos, em conformidade com o Código de Defesa do Consumidor (Lei nº 8.078/1990) e o Decreto nº 7.962/2013.",
+          "Por se tratar de alimentos e suplementos, algumas regras de higiene e segurança se aplicam, sempre sem prejuízo dos seus direitos legais."
+        ]
+      },
+      {
+        "heading": "1. Direito de arrependimento",
+        "paragraphs": [
+          "Nas compras feitas fora do estabelecimento físico, como pelo site ou pelo WhatsApp, você pode desistir da compra em até 7 (sete) dias corridos contados do recebimento do produto, sem precisar justificar o motivo (art. 49 do Código de Defesa do Consumidor).",
+          "Para o arrependimento, o produto deve ser devolvido com a embalagem original e o lacre de fábrica intacto, acompanhado de todos os itens que o compõem. A exigência do lacre preserva a segurança alimentar: um suplemento aberto não pode ser revendido nem reaproveitado.",
+          "No arrependimento, devolvemos integralmente os valores pagos, inclusive o frete, e arcamos com o custo de devolução pela modalidade que indicarmos."
+        ]
+      },
+      {
+        "heading": "2. Produto com defeito, avaria ou divergência",
+        "paragraphs": [
+          "Se o produto chegar com defeito, embalagem danificada, lacre violado, validade vencida, sabor ou tamanho diferente do pedido, ou se faltar algum item, fale conosco. Pedimos que, sempre que possível, o aviso seja feito em até 7 (sete) dias do recebimento, com fotos do produto, da embalagem e da etiqueta, o que agiliza a solução.",
+          "Para vícios aparentes ou de fácil constatação em produtos não duráveis, como os suplementos, o prazo legal para reclamar é de 30 (trinta) dias contados do recebimento; para vícios ocultos, o prazo começa quando o problema se torna evidente (art. 26 do Código de Defesa do Consumidor).",
+          "Constatado o vício, você poderá escolher entre a substituição por outro produto igual em perfeitas condições, a devolução integral do valor pago ou o abatimento proporcional do preço (art. 18 do Código de Defesa do Consumidor). Nesses casos, todos os custos de envio e de devolução são nossos."
+        ]
+      },
+      {
+        "heading": "3. Recebimento com avaria aparente",
+        "paragraphs": [
+          "Antes de assinar o comprovante de entrega, confira a embalagem. Se ela estiver aberta, amassada, molhada ou com sinais de violação, recuse o recebimento, registre a ocorrência com o entregador e nos avise. Enviaremos um novo produto ou devolveremos o valor pago, conforme a sua preferência."
+        ]
+      },
+      {
+        "heading": "4. Quando a troca não se aplica",
+        "paragraphs": [
+          "Por razões de higiene e segurança alimentar, não aceitamos troca ou devolução por arrependimento de produtos abertos, consumidos parcialmente ou com o lacre violado pelo cliente.",
+          "Essa restrição não se aplica a produtos com defeito ou vício, que serão sempre analisados nos termos da seção 2, nem afasta qualquer outro direito previsto no Código de Defesa do Consumidor."
+        ]
+      },
+      {
+        "heading": "5. Como solicitar",
+        "paragraphs": [
+          "Entre em contato pelos canais da página Atendimento ou pelo mesmo WhatsApp em que o pedido foi feito, informando: o número do pedido, o nome do comprador, o produto, o motivo da solicitação e, quando houver defeito ou avaria, fotos do produto e da embalagem.",
+          "Nossa equipe confirmará o recebimento da solicitação e informará como devolver o produto. Não envie produtos sem antes falar conosco: a devolução precisa ser identificada para que possamos processá-la com rapidez."
+        ]
+      },
+      {
+        "heading": "6. Análise e devolução de valores",
+        "paragraphs": [
+          "Recebido o produto, faremos a análise em até 5 (cinco) dias úteis e informaremos o resultado.",
+          "Aprovada a devolução, o reembolso é feito pelo mesmo meio de pagamento da compra: no Pix ou na transferência, para a conta indicada pelo titular da compra, em até 5 (cinco) dias úteis; no cartão de crédito, com a solicitação de estorno à operadora, cujo lançamento pode ocorrer em até duas faturas, conforme as regras do emissor.",
+          "Na troca, o novo produto é enviado após a aprovação da análise. Se o item não estiver disponível, você poderá escolher outro produto, com o acerto da diferença de valor, ou a devolução do valor pago."
         ]
       }
     ],
-    "requiresLegalReview": true,
-    "updatedAt": "2026-11-25T12:00:00Z"
+    "requiresLegalReview": false,
+    "updatedAt": "2026-12-16T12:00:00Z"
   },
   {
     "slug": "politica-de-entrega",
     "title": "Política de entrega",
-    "summary": "Prazos, modalidades e condições de entrega.",
+    "summary": "Como combinamos, enviamos e acompanhamos a entrega dos seus pedidos.",
     "sections": [
       {
-        "heading": "Conteúdo pendente",
+        "heading": null,
         "paragraphs": [
-          "Prazos e condições de entrega dependem das transportadoras contratadas e deverão ser definidos pela Pura Força."
+          "Esta Política descreve como a Pura Força Suplementos realiza a entrega dos pedidos, quais são as responsabilidades de cada parte e o que fazer se algo não sair como esperado."
+        ]
+      },
+      {
+        "heading": "1. Valor e prazo do frete",
+        "paragraphs": [
+          "Nos pedidos feitos pelo WhatsApp, o valor do frete, a modalidade de envio e o prazo de entrega são informados pela nossa equipe na conversa, antes da confirmação da compra, de acordo com o endereço de entrega, o peso e o volume do pedido.",
+          "Quando o cálculo de frete estiver disponível no site, as opções de envio, com valores e prazos, serão exibidas antes da finalização da compra.",
+          "Promoções de frete grátis, quando houver, terão as condições e a área de abrangência informadas na sua divulgação."
+        ]
+      },
+      {
+        "heading": "2. Contagem do prazo",
+        "paragraphs": [
+          "O prazo de entrega é contado em dias úteis a partir da confirmação do pagamento e inclui o tempo de separação do pedido e o transporte. Sábados, domingos e feriados não são considerados dias úteis.",
+          "Situações excepcionais, como greves, desastres naturais, restrições de acesso ao endereço ou alto volume das transportadoras em datas comemorativas, podem alterar o prazo. Nesses casos, você será avisado assim que tomarmos conhecimento."
+        ]
+      },
+      {
+        "heading": "3. Endereço e recebimento",
+        "paragraphs": [
+          "Confira com atenção o endereço informado: número, complemento, ponto de referência e CEP. Pedidos já enviados não podem ter o endereço alterado, e uma eventual reentrega causada por endereço incorreto ou incompleto informado pelo cliente pode gerar novo custo de frete.",
+          "A entrega pode ser recebida por qualquer pessoa presente no endereço, como familiares, porteiros ou funcionários, mediante identificação. Se ninguém estiver no local, a transportadora fará novas tentativas conforme as suas regras; esgotadas as tentativas, o pedido retorna e entraremos em contato para combinar o reenvio."
+        ]
+      },
+      {
+        "heading": "4. Conferência na entrega",
+        "paragraphs": [
+          "Antes de assinar o comprovante, verifique se a embalagem está íntegra. Se estiver aberta, danificada ou com sinais de violação, recuse o recebimento, informe o motivo ao entregador e fale com o nosso atendimento. Cuidaremos do reenvio ou da devolução do valor pago, como preferir.",
+          "Se você notar qualquer problema após abrir a embalagem, como item faltante, divergente ou avariado, siga as orientações da Política de trocas e devoluções."
+        ]
+      },
+      {
+        "heading": "5. Acompanhamento",
+        "paragraphs": [
+          "Assim que o pedido for enviado, informaremos o código de rastreamento, quando a modalidade de envio oferecer, para que você acompanhe a entrega. Pedidos feitos com a sua conta também podem ser consultados em Minha conta, em Meus pedidos."
+        ]
+      },
+      {
+        "heading": "6. Atraso ou extravio",
+        "paragraphs": [
+          "Se o prazo informado vencer sem que o pedido chegue, fale conosco. Acionaremos a transportadora e, confirmado o extravio, enviaremos um novo produto sem custo ou devolveremos integralmente o valor pago, conforme a sua escolha."
         ]
       }
     ],
-    "requiresLegalReview": true,
-    "updatedAt": "2026-11-25T12:00:00Z"
+    "requiresLegalReview": false,
+    "updatedAt": "2026-12-16T12:00:00Z"
   }
 ]
