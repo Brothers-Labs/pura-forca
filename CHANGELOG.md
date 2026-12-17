@@ -7,6 +7,14 @@ tem versões publicadas; as entradas são agrupadas por entrega em `staging`.
 
 ### Adicionado
 
+- Páginas institucionais completas: Sobre a Pura Força, Política de privacidade (LGPD: controlador,
+  dados, bases legais, compartilhamento, retenção, segurança, direitos do titular e encarregado),
+  Termos de uso, Trocas e devoluções (arrependimento em 7 dias, vícios em 30 dias, reembolso) e
+  Política de entrega, sem inventar dados da empresa (razão social, CNPJ e endereço vêm do rodapé).
+  Para o Supabase, `scripts/generate-institutional-seed.mjs` gera
+  `supabase/seeds/institutional_pages.sql` (upsert por slug), e o mapper passa a ler os títulos
+  de seção (`## `) do conteúdo em markdown.
+
 - Cadastro de clientes a partir dos pedidos WhatsApp: cada pedido registra ou atualiza o contato de
   quem comprou (nome, e-mail, telefone e CPF, com o CPF como chave), contando os pedidos e a data do
   último. O pedido feito com login liga o contato à conta. No banco, um gatilho na inclusão do pedido

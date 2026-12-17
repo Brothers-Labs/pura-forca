@@ -3,6 +3,7 @@ import type { Json, Tables } from '@/shared/types/database.types';
 import {
   MissingStoreSettingError,
   toHomeSection,
+  toInstitutionalPage,
   toNavigation,
   toSettingsMap,
   toStoreSettings,
@@ -182,5 +183,43 @@ describe('toHomeSection', () => {
     expect(
       toHomeSection(section({ section_type: 'product_carousel', title: 'Vitrine', settings: {} })),
     ).toBeNull();
+  });
+});
+
+describe('toInstitutionalPage', () => {
+  function page(content: string, publishedAt: string | null = timestamp): Tables<'institutional_pages'> {
+    return {
+      id: 'page_1',
+      slug: 'trocas-e-devolucoes',
+      title: 'Trocas e devoluções',
+      content,
+      content_format: 'markdown',
+      seo_title: null,
+      seo_description: 'Como trocar.',
+      active: true,
+      published_at: publishedAt,
+      created_at: timestamp,
+      updated_at: timestamp,
+    };
+  }
+
+  it('reads "## " lines as section headings and blank lines as paragraph breaks', () => {
+    const result = toInstitutionalPage(
+      page('Abertura.\n\n## 1. Arrependimento\n\nSete dias.\n\nLacre intacto.\n\n## 2. Defeito\nTrinta dias.'),
+    );
+    expect(result.sections).toEqual([
+      { heading: null, paragraphs: ['Abertura.'] },
+      { heading: '1. Arrependimento', paragraphs: ['Sete dias.', 'Lacre intacto.'] },
+      { heading: '2. Defeito', paragraphs: ['Trinta dias.'] },
+    ]);
+    expect(result.summary).toBe('Como trocar.');
+    expect(result.requiresLegalReview).toBe(false);
+  });
+
+  it('keeps plain text as a single untitled section', () => {
+    expect(toInstitutionalPage(page('Um.\r\n\r\nDois.', null))).toMatchObject({
+      sections: [{ heading: null, paragraphs: ['Um.', 'Dois.'] }],
+      requiresLegalReview: true,
+    });
   });
 });

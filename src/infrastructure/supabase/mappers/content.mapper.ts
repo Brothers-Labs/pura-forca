@@ -271,16 +271,43 @@ export function toWhatsAppChannel(row: Tables<'whatsapp_channels'>): WhatsAppCha
   return parsed.success ? parsed.data : null;
 }
 
-export function toInstitutionalPage(row: Tables<'institutional_pages'>): InstitutionalPage {
-  const paragraphs = row.content
+const SECTION_HEADING_PREFIX = '## ';
+
+type InstitutionalSection = InstitutionalPage['sections'][number];
+
+/**
+ * Reads the markdown the institutional seed writes: a `## ` line opens a section and blank lines
+ * separate paragraphs. Text before the first heading forms an untitled opening section.
+ */
+function toInstitutionalSections(content: string): InstitutionalSection[] {
+  const sections: InstitutionalSection[] = [];
+  const blocks = content
     .split(/\r?\n\s*\r?\n/)
-    .map((paragraph) => paragraph.trim())
+    .map((block) => block.trim())
     .filter(Boolean);
+  for (const block of blocks) {
+    if (block.startsWith(SECTION_HEADING_PREFIX)) {
+      const [headingLine = '', ...rest] = block.split(/\r?\n/);
+      const paragraph = rest.join('\n').trim();
+      sections.push({
+        heading: headingLine.slice(SECTION_HEADING_PREFIX.length).trim(),
+        paragraphs: paragraph ? [paragraph] : [],
+      });
+      continue;
+    }
+    const current = sections.at(-1);
+    if (current) current.paragraphs.push(block);
+    else sections.push({ heading: null, paragraphs: [block] });
+  }
+  return sections;
+}
+
+export function toInstitutionalPage(row: Tables<'institutional_pages'>): InstitutionalPage {
   return {
     slug: row.slug,
     title: row.title,
     summary: row.seo_description ?? row.title,
-    sections: [{ heading: null, paragraphs }],
+    sections: toInstitutionalSections(row.content),
     requiresLegalReview: row.published_at === null,
     updatedAt: row.updated_at,
   };

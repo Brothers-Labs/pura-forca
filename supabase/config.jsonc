@@ -82,7 +82,8 @@
       "sql_paths": [
         "./seeds/store_settings_structure.sql",
         "./seeds/whatsapp_order.sql",
-        "./seeds/catalog.sql"
+        "./seeds/catalog.sql",
+        "./seeds/institutional_pages.sql"
       ]
     },
 
