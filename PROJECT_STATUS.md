@@ -116,6 +116,10 @@ migrations `20261126010000`, `20261130000000` e `20261216000000`, os seeds `stor
 
 ## Quality gates da última entrega
 
+`feat/whatsapp-buy-now-green` (16/12/2026): lint, typecheck, 288 testes unitários/integração,
+build web sem cache, geração de SEO e 281 testes E2E (4 viewports, nenhum pulado) aprovados
+localmente; build em modo Supabase lido do banco de produção (sem escrita) passou em 13 checagens,
+incluindo o “Comprar agora” verde e a identificação sem a menção à nota fiscal.
 `feat/whatsapp-only-storefront` (16/12/2026): lint, typecheck, 288 testes unitários/integração,
 build web sem cache, geração de SEO e 281 testes E2E (4 viewports, nenhum pulado) aprovados
 localmente; build em modo Supabase lido do banco de produção (sem nenhuma escrita) passou em 11
@@ -211,6 +215,8 @@ A migration `20261216000000_whatsapp_orders.sql` passou em `supabase/tests/whats
 - `feat/whatsapp-only-storefront`: sem checkout online, a vitrine esconde as ofertas que dependem
   dele (parcelamento, Pix, formas de pagamento, frete grátis) e o carrinho lateral mostra só
   “Comprar pelo WhatsApp”. Regra nos serviços `store` e `home`, guiada por `BackendCapabilities`.
+- `feat/whatsapp-buy-now-green`: “Comprar agora” verde sem checkout online, identificação do pedido
+  WhatsApp sem a menção à nota fiscal e barra superior oculta quando vazia.
 
 ## Próxima tarefa recomendada
 
