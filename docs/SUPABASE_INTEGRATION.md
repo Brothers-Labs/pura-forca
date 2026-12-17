@@ -119,13 +119,15 @@ administradores (`admin_manage`). A chave `whatsapp_order` de `store_settings` l
 carrinho e guarda os destaques (desconto, entrega e condições especiais), sempre definidos pelo
 admin. Com mais de um número ativo, o cliente escolhe com quem falar, na ordem de `position`.
 
-Cada pedido registra ou atualiza o contato de quem comprou em `customer_contacts` (CPF único; nome,
+Cada pedido registra ou atualiza o contato de quem comprou em `customer_contacts` (CPF único quando
+informado; sem CPF, o contato com o mesmo e-mail, e um CPF posterior completa o contato; nome,
 e-mail e telefone do último pedido; `customer_id` da conta que pediu com login; contagem e data do
 último pedido), por um gatilho `BEFORE INSERT` em `whatsapp_orders` que também grava
 `whatsapp_orders.contact_id`. Só administradores leem os contatos. O cliente lê os próprios pedidos
 WhatsApp (`owner_read`: `customer_id = auth.uid()`) e os itens deles; o admin lista as contas, com o
 e-mail de `auth.users`, pela função `list_customer_accounts()` (negada a visitantes e a quem não é
-admin). Migration: `20261217000000_customer_contacts.sql`.
+admin). Migrations: `20261217000000_customer_contacts.sql` e `20261218000000_optional_whatsapp_cpf.sql`
+(CPF opcional no pedido WhatsApp, aplicada em produção em 16/12/2026).
 
 Seções da Home (`home_sections.section_type`): `hero`, `benefits`, `banners`, `product_carousel`
 (com `settings.filter` = `featured` | `new_release` | `best_seller` | `on_sale`), `brands` e

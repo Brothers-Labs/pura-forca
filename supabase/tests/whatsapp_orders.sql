@@ -1,5 +1,5 @@
--- Integration test for supabase/migrations/20261216000000_whatsapp_orders.sql and
--- 20261217000000_customer_contacts.sql.
+-- Integration test for supabase/migrations/20261216000000_whatsapp_orders.sql,
+-- 20261217000000_customer_contacts.sql and 20261218000000_optional_whatsapp_cpf.sql.
 -- Runs ONLY against a disposable local database, never against the remote project:
 --   docker run -d --name pf-sqltest -e POSTGRES_PASSWORD=postgres public.ecr.aws/supabase/postgres:17.12.0.000
 --   apply supabase/migrations/*.sql in order as postgres (the baseline stops at the storage
@@ -358,5 +358,51 @@ BEGIN
 EXCEPTION WHEN insufficient_privilege THEN NULL;
 END $$;
 COMMIT;
+
+-- 9. Optional CPF ---------------------------------------------------------------------------------
+-- Without CPF the order joins the contact with the same e-mail; a later CPF completes it; a
+-- different CPF under the same e-mail is another person.
+BEGIN;
+SET LOCAL role anon;
+SET LOCAL request.jwt.claims = '{"role":"anon"}';
+SELECT pg_temp.expect_error(
+  $q$SELECT public.create_whatsapp_order('idem-key-0020', '50000000-0000-0000-0000-000000000001',
+    '{"name":"Ana Costa","email":"ana@email.com","phone":"4799999999","cpf":"123"}',
+    '[{"productId":"30000000-0000-0000-0000-000000000001","variantId":"40000000-0000-0000-0000-000000000002","quantity":1}]', NULL)$q$,
+  'VALIDATION_FAILED', 'Confira os dados informados.');
+DO $$
+DECLARE o jsonb;
+BEGIN
+  o := public.create_whatsapp_order('idem-key-0021', '50000000-0000-0000-0000-000000000001',
+    '{"name":"Ana Costa","email":"ana@email.com","phone":"4799999999"}',
+    '[{"productId":"30000000-0000-0000-0000-000000000001","variantId":"40000000-0000-0000-0000-000000000002","quantity":1}]', NULL);
+  ASSERT o ? 'customer_cpf' AND o->>'customer_cpf' IS NULL, 'order without CPF';
+  PERFORM public.create_whatsapp_order('idem-key-0022', '50000000-0000-0000-0000-000000000001',
+    '{"name":"Ana Costa","email":"Ana@Email.com","phone":"4799999999","cpf":"   "}',
+    '[{"productId":"30000000-0000-0000-0000-000000000001","variantId":"40000000-0000-0000-0000-000000000002","quantity":1}]', NULL);
+  PERFORM public.create_whatsapp_order('idem-key-0023', '50000000-0000-0000-0000-000000000001',
+    '{"name":"Ana Costa","email":"ana@email.com","phone":"4799999999","cpf":"390.533.447-05"}',
+    '[{"productId":"30000000-0000-0000-0000-000000000001","variantId":"40000000-0000-0000-0000-000000000002","quantity":1}]', NULL);
+  PERFORM public.create_whatsapp_order('idem-key-0024', '50000000-0000-0000-0000-000000000001',
+    '{"name":"João Lima","email":"joao@email.com","phone":"4733334444"}',
+    '[{"productId":"30000000-0000-0000-0000-000000000001","variantId":"40000000-0000-0000-0000-000000000002","quantity":1}]', NULL);
+  PERFORM public.create_whatsapp_order('idem-key-0025', '50000000-0000-0000-0000-000000000001',
+    '{"name":"Pedro Lima","email":"joao@email.com","phone":"4733334444","cpf":"935.411.347-80"}',
+    '[{"productId":"30000000-0000-0000-0000-000000000001","variantId":"40000000-0000-0000-0000-000000000002","quantity":1}]', NULL);
+END $$;
+COMMIT;
+DO $$
+DECLARE c public.customer_contacts;
+BEGIN
+  ASSERT (SELECT count(*) FROM public.customer_contacts) = 4, 'one new contact per person';
+  SELECT * INTO c FROM public.customer_contacts WHERE cpf = '39053344705';
+  ASSERT c.email = 'ana@email.com' AND c.whatsapp_orders_count = 3, 'orders without CPF joined by e-mail, then completed';
+  ASSERT (SELECT count(*) FROM public.whatsapp_orders WHERE contact_id = c.id AND customer_cpf IS NULL) = 2, 'orders keep no CPF';
+  SELECT * INTO c FROM public.customer_contacts WHERE cpf = '11144477735';
+  ASSERT c.whatsapp_orders_count = 2, 'order without CPF joins the contact with the same e-mail';
+  SELECT * INTO c FROM public.customer_contacts WHERE cpf = '93541134780';
+  ASSERT c.whatsapp_orders_count = 1 AND c.name = 'Pedro Lima', 'another CPF under the same e-mail is another contact';
+  ASSERT (SELECT count(*) FROM public.whatsapp_orders WHERE contact_id IS NULL) = 0, 'every order has a contact';
+END $$;
 
 SELECT 'ALL WHATSAPP ORDER TESTS PASSED' AS result;

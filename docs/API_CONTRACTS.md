@@ -57,7 +57,7 @@ forma atômica e responde com o `Order`. Chaves repetidas retornam o mesmo pedid
 
 ### `POST /whatsapp-orders`
 
-Recebe `customer` (nome, e-mail, telefone e CPF), `channelId`, `items[].productId/variantId/quantity`,
+Recebe `customer` (nome, e-mail, telefone e CPF opcional: `cpf` nulo ou vazio é aceito, um CPF informado é validado), `channelId`, `items[].productId/variantId/quantity`,
 `couponCode` e `idempotencyKey` (também no cabeçalho). O servidor exige a compra pelo WhatsApp
 habilitada e o número ativo, reprecifica os itens, valida o cupom com `channel: whatsapp` (inválido
 responde `COUPON_INVALID`), numera o pedido (`WA-<n>`) com situação `awaiting_contact` e responde
@@ -65,7 +65,8 @@ com o `WhatsAppOrder`. Não reserva estoque nem cria cobrança. Chaves repetidas
 pedido.
 
 Cada pedido registra ou atualiza o contato de quem comprou (`CustomerContact`), com o CPF como
-chave: nome, e-mail e telefone passam a ser os do último pedido, `whatsAppOrdersCount` soma um e
+chave; sem CPF, o pedido entra no contato com o mesmo e-mail (cujo CPF não contradiga o do pedido),
+e um CPF informado depois completa esse contato. Nome, e-mail e telefone passam a ser os do último pedido, `whatsAppOrdersCount` soma um e
 `lastWhatsAppOrderAt` recebe a data do pedido. O pedido feito com login liga o contato à conta
 (`customerId`); um pedido posterior como visitante não desfaz a ligação. A repetição de uma chave
 de idempotência não conta de novo.

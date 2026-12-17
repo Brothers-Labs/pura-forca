@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { isoDateTimeSchema, moneyInCentsSchema } from '@/shared/models/common.schema';
 
-import { checkoutItemSchema, identificationFormSchema } from './checkout.schema';
+import { checkoutItemSchema, whatsAppIdentificationFormSchema } from './checkout.schema';
 
 /**
  * Lifecycle of an order sent through WhatsApp. It is a sales lead until the team closes the
@@ -35,7 +35,7 @@ export const whatsAppOrderSchema = z.object({
   number: z.string().regex(/^WA-\d+$/),
   channelId: z.string().min(1),
   customerId: z.string().nullable(),
-  customer: identificationFormSchema,
+  customer: whatsAppIdentificationFormSchema,
   items: z.array(whatsAppOrderItemSchema).min(1),
   coupon: z.object({ code: z.string().min(1), discountInCents: moneyInCentsSchema }).nullable(),
   totals: z.object({
@@ -52,7 +52,7 @@ export type WhatsAppOrder = z.infer<typeof whatsAppOrderSchema>;
 
 /** What the storefront sends; prices and the coupon are re-evaluated by the backend. */
 export const whatsAppOrderRequestSchema = z.object({
-  customer: identificationFormSchema,
+  customer: whatsAppIdentificationFormSchema,
   channelId: z.string().min(1),
   items: z.array(checkoutItemSchema).min(1, 'O carrinho está vazio.'),
   couponCode: z.string().nullable(),

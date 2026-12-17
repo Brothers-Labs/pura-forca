@@ -1,6 +1,10 @@
 import { z } from 'zod';
 
-import { cpfSchema, phoneSchema } from '@/features/customers/models/customer.schema';
+import {
+  cpfSchema,
+  optionalCpfSchema,
+  phoneSchema,
+} from '@/features/customers/models/customer.schema';
 import {
   cardPaymentDataSchema,
   paymentMethodTypeSchema,
@@ -25,6 +29,13 @@ export const identificationFormSchema = z.object({
 });
 export type IdentificationForm = z.infer<typeof identificationFormSchema>;
 export type IdentificationFormInput = z.input<typeof identificationFormSchema>;
+
+/** WhatsApp orders are closed in the chat, where the invoice is arranged: the CPF is optional. */
+export const whatsAppIdentificationFormSchema = identificationFormSchema.extend({
+  cpf: optionalCpfSchema,
+});
+export type WhatsAppIdentificationForm = z.infer<typeof whatsAppIdentificationFormSchema>;
+export type WhatsAppIdentificationFormInput = z.input<typeof whatsAppIdentificationFormSchema>;
 
 export const shippingAddressFormSchema = z.object({
   recipientName: z.string().trim().min(3, 'Informe o nome do destinatário.'),

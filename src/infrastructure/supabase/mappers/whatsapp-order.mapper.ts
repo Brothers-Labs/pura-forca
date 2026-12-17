@@ -31,7 +31,7 @@ export const whatsAppOrderRowSchema = z.object({
   customer_name: z.string(),
   customer_email: z.string(),
   customer_phone: z.string(),
-  customer_cpf: z.string(),
+  customer_cpf: z.string().nullable(),
   coupon_code: z.string().nullable(),
   subtotal_cents: z.number().int(),
   discount_cents: z.number().int(),
