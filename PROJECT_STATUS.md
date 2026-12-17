@@ -124,6 +124,9 @@ migrations `20261126010000`, `20261130000000` e `20261216000000`, os seeds `stor
 
 ## Quality gates da última entrega
 
+`feat/admin-full-width-masks` (16/12/2026): lint, typecheck, 320 testes unitários/integração,
+build web sem cache, geração de SEO e 285 testes E2E (4 viewports, nenhum pulado) aprovados
+localmente; conferência visual do admin em 1440 px (tabela em largura total e calendário).
 `feat/optional-whatsapp-cpf` (16/12/2026): lint, typecheck, 294 testes unitários/integração,
 build web sem cache, geração de SEO e 282 testes E2E (4 viewports, nenhum pulado) aprovados
 localmente; teste SQL `supabase/tests/whatsapp_orders.sql` aprovado no Supabase local (incluindo a
@@ -231,6 +234,9 @@ A migration `20261216000000_whatsapp_orders.sql` passou em `supabase/tests/whats
   WhatsApp sem a menção à nota fiscal e barra superior oculta quando vazia.
 - `feat/optional-whatsapp-cpf`: CPF opcional no pedido WhatsApp (formulário, mensagem, cadastro do
   cliente por e-mail sem CPF) e migration `20261218000000` aplicada em produção.
+- `feat/admin-full-width-masks`: admin em largura total, administrador entra no Dashboard, máscara
+  de reais nos campos de valor, inteiros só com dígitos e datas de cupons e promoções com máscara e
+  calendário.
 
 ## Próxima tarefa recomendada
 

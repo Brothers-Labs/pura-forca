@@ -146,6 +146,16 @@ tem versões publicadas; as entradas são agrupadas por entrega em `staging`.
 
 ### Alterado
 
+- Admin em largura total: a área administrativa ocupa toda a tela, sem a coluna centralizada da
+  loja, para as tabelas largas não ficarem cortadas (`Container` com `isFluid`).
+- Ao entrar, o administrador vai direto ao Dashboard (ou à primeira página que o backend serve);
+  clientes e parceiros continuam indo para “Minha conta”, e um `redirect` válido segue valendo.
+- Campos de valor do admin e o valor de resgate do parceiro com máscara de reais: os dígitos
+  preenchem o valor a partir dos centavos (“14990” vira “R$ 149,90”). Campos inteiros aceitam só
+  dígitos.
+- Datas de cupons e promoções (início, expiração e fim) com máscara DD/MM/AAAA e calendário mensal;
+  o início vale das 00:00 e o fim até as 23:59 do dia, no horário de Brasília, gravados em ISO 8601.
+  Data inexistente é recusada no próprio campo.
 - No pedido pelo WhatsApp, o CPF passa a ser opcional (“CPF (opcional)”): sem ele, a mensagem não
   traz a linha do CPF e o cadastro do cliente usa o e-mail como chave; um CPF informado continua
   validado e, num pedido posterior, completa o cadastro feito sem ele. No banco, a migration

@@ -75,6 +75,15 @@ export function toDecimalString(valueInCents: number): string {
   return (valueInCents / 100).toFixed(2);
 }
 
-export function formatCentsForInput(valueInCents: number): string {
-  return toDecimalString(valueInCents).replace('.', ',');
+/** Up to R$ 999.999.999,99: more digits would not fit an amount the store handles. */
+const MAX_MASKED_CURRENCY_DIGITS = 11;
+
+/**
+ * Currency mask for inputs: the typed digits fill the amount from the cents up, as on a card
+ * machine ("14990" becomes "R$ 149,90"), so there is never a separator to type. Empty, or only
+ * zeros, clears the field.
+ */
+export function maskCurrencyInput(input: string): string {
+  const digits = input.replace(/\D/g, '').replace(/^0+/, '').slice(0, MAX_MASKED_CURRENCY_DIGITS);
+  return digits === '' ? '' : formatCurrency(Number(digits));
 }
