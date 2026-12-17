@@ -242,8 +242,8 @@ A migration `20261216000000_whatsapp_orders.sql` passou em `supabase/tests/whats
   de reais nos campos de valor, inteiros só com dígitos e datas de cupons e promoções com máscara e
   calendário.
 - `feat/institutional-pages`: textos completos das cinco páginas institucionais, seed
-  `supabase/seeds/institutional_pages.sql` (ainda não aplicado em produção) e leitura das seções
-  em markdown no mapper do Supabase.
+  `supabase/seeds/institutional_pages.sql` (aplicado em produção em 17/12/2026, com autorização)
+  e leitura das seções em markdown no mapper do Supabase.
 
 ## Próxima tarefa recomendada
 
