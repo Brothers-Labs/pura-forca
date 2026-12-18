@@ -3,6 +3,7 @@ import { z } from 'zod';
 import {
   cpfSchema,
   optionalCpfSchema,
+  optionalContactField,
   phoneSchema,
 } from '@/features/customers/models/customer.schema';
 import {
@@ -30,9 +31,16 @@ export const identificationFormSchema = z.object({
 export type IdentificationForm = z.infer<typeof identificationFormSchema>;
 export type IdentificationFormInput = z.input<typeof identificationFormSchema>;
 
-/** WhatsApp orders are closed in the chat, where the invoice is arranged: the CPF is optional. */
+/** WhatsApp visitors may leave every contact field blank; supplied details are still validated. */
 export const whatsAppIdentificationFormSchema = identificationFormSchema.extend({
-  cpf: optionalCpfSchema,
+  name: optionalContactField(
+    identificationFormSchema.shape.name.max(120, 'Informe até 120 caracteres.'),
+  ),
+  email: optionalContactField(
+    z.string().max(254, 'Informe até 254 caracteres.').pipe(identificationFormSchema.shape.email),
+  ),
+  phone: optionalContactField(phoneSchema),
+  cpf: optionalCpfSchema.optional().transform((value) => value ?? null),
 });
 export type WhatsAppIdentificationForm = z.infer<typeof whatsAppIdentificationFormSchema>;
 export type WhatsAppIdentificationFormInput = z.input<typeof whatsAppIdentificationFormSchema>;

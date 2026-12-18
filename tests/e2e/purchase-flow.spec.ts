@@ -135,12 +135,6 @@ test.describe('fluxo de compra', () => {
     await byTestId(page, 'coupon-submit').click();
     await expect(byTestId(page, 'coupon-applied')).toContainText('Desconto de R$ 32,00');
 
-    // Identification is required before the chat opens.
-    await byTestId(page, 'checkout-identification-next').click();
-    await expect(
-      page.getByText('Informe o nome completo.').filter({ visible: true }),
-    ).toBeVisible();
-
     await byTestId(page, 'checkout-name').fill('Cliente E2E');
     await byTestId(page, 'checkout-email').fill('cliente.e2e@example.com');
     await byTestId(page, 'checkout-phone').fill('11999990000');
@@ -154,7 +148,7 @@ test.describe('fluxo de compra', () => {
     const url = new URL(String(await openedUrl.jsonValue()));
     expect(`${url.origin}${url.pathname}`).toBe('https://wa.me/5547999658995');
     const message = url.searchParams.get('text') ?? '';
-    // Greeting and payment methods come from the store settings managed in the admin.
+    // The greeting comes from settings; payment is arranged in the chat.
     expect(message.startsWith('Olá! Você está no canal exclusivo da Pura Força Suplementos.')).toBe(
       true,
     );
@@ -164,7 +158,8 @@ test.describe('fluxo de compra', () => {
     expect(message).toContain('CPF: 529.982.247-25');
     expect(message).toContain('Crealift');
     expect(message).toContain('*Cupom WHATSAPP-AMIGOS:* - R$ 32,00');
-    expect(message).toContain('Forma de pagamento:\n1. Pix');
+    expect(message).not.toMatch(/forma de pagamento/i);
+    expect(message).toMatch(/Aguarde, em breve você será atendido!$/);
     await expect(byTestId(page, 'whatsapp-checkout-order-number')).toContainText('WA-1001');
     await expect(byTestId(page, 'whatsapp-order-whatsapp_sales_main')).toBeVisible();
 
@@ -208,6 +203,72 @@ test.describe('fluxo de compra', () => {
     await expect(page.getByText('Cliente E2E', { exact: true })).toBeVisible();
     await expect(page.getByText('cliente.e2e@example.com', { exact: true })).toBeVisible();
     await expect(page.getByText('Sem conta', { exact: true })).toBeVisible();
+  });
+
+  test('compra pelo WhatsApp sem identificação registra o pedido e omite dados e pagamento', async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      const openedUrls: string[] = [];
+      Object.assign(window, { __openedUrls: openedUrls });
+      window.open = (url) => {
+        openedUrls.push(String(url));
+        return null;
+      };
+    });
+    await addProductToCart(page, 'crealift-creatina-creapure-300g');
+    await openCart(page);
+    await byTestId(page, 'cart-whatsapp-checkout').click();
+    await expect(byTestId(page, 'whatsapp-checkout-screen')).toBeVisible();
+    await byTestId(page, 'checkout-identification-next').click();
+
+    const openedUrl = await page.waitForFunction(
+      () => (window as unknown as { __openedUrls: string[] }).__openedUrls[0] ?? null,
+    );
+    const message = new URL(String(await openedUrl.jsonValue())).searchParams.get('text') ?? '';
+    expect(message).toContain('*Pedido:* WA-1001');
+    expect(message).toContain('*Itens do pedido*');
+    expect(message).toContain('1. Crealift');
+    expect(message).not.toMatch(
+      /Dados do cliente|Nome:|E-mail:|Telefone:|CPF:|forma de pagamento/i,
+    );
+    expect(message).toMatch(
+      /\*Total estimado \(sem frete\):\* R\$ 320,00\n\nAguarde, em breve você será atendido!$/,
+    );
+    await expect(byTestId(page, 'whatsapp-checkout-order-number')).toContainText('WA-1001');
+
+    // Resending the same draft must preserve the registered order number.
+    await byTestId(page, 'whatsapp-order-whatsapp_sales_main').click();
+    await expect(byTestId(page, 'whatsapp-checkout-order-number')).toContainText('WA-1001');
+    await login(page, 'admin@demo.puraforca.com.br');
+    await gotoApp(page, '/admin/pedidos-whatsapp');
+    await expect(page.getByText('WA-1001', { exact: true })).toBeVisible();
+    await expect(page.getByText('Visitante', { exact: true })).toBeVisible();
+    await byTestId(page, 'whatsapp-order-actions-WA-1001').click();
+    await expect(page.getByText('Conversar com o cliente')).toHaveCount(0);
+  });
+
+  test('compra pelo WhatsApp com apenas nome omite os demais dados', async ({ page }) => {
+    await page.addInitScript(() => {
+      const openedUrls: string[] = [];
+      Object.assign(window, { __openedUrls: openedUrls });
+      window.open = (url) => {
+        openedUrls.push(String(url));
+        return null;
+      };
+    });
+    await addProductToCart(page, 'crealift-creatina-creapure-300g');
+    await openCart(page);
+    await byTestId(page, 'cart-whatsapp-checkout').click();
+    await byTestId(page, 'checkout-name').fill('Cliente Parcial');
+    await byTestId(page, 'checkout-identification-next').click();
+    const openedUrl = await page.waitForFunction(
+      () => (window as unknown as { __openedUrls: string[] }).__openedUrls[0] ?? null,
+    );
+    const message = new URL(String(await openedUrl.jsonValue())).searchParams.get('text') ?? '';
+    expect(message).toContain('Nome: Cliente Parcial');
+    expect(message).not.toMatch(/E-mail:|Telefone:|CPF:|forma de pagamento/i);
+    expect(message).toMatch(/Aguarde, em breve você será atendido!$/);
   });
 
   test('compra pelo WhatsApp sem CPF registra o pedido e omite o CPF da mensagem', async ({

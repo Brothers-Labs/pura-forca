@@ -22,9 +22,18 @@ export const cpfSchema = z
 export const optionalCpfSchema = z
   .string()
   .nullable()
-  .transform((value) => value?.replace(/\D/g, '') ?? '')
-  .refine((digits) => digits === '' || isValidCpf(digits), 'Informe um CPF válido.')
-  .transform((digits) => (digits === '' ? null : digits));
+  .transform((value) => value?.trim() ?? '')
+  .refine((value) => value === '' || isValidCpf(value.replace(/\D/g, '')), 'Informe um CPF válido.')
+  .transform((value) => (value === '' ? null : value.replace(/\D/g, '')));
+
+/** Blank optional contact fields stay empty; nonempty input must satisfy its usual validation. */
+export function optionalContactField(schema: z.ZodType<string, string>) {
+  return z
+    .string()
+    .nullish()
+    .transform((value) => value?.trim() ?? '')
+    .pipe(z.union([z.literal(''), schema]));
+}
 
 export const customerSchema = z.object({
   id: z.string().min(1),
@@ -48,9 +57,9 @@ export type Customer = z.infer<typeof customerSchema>;
  */
 export const customerContactSchema = z.object({
   id: z.string().min(1),
-  name: z.string().min(1),
-  email: z.email(),
-  phone: z.string().regex(/^\d{10,11}$/),
+  name: optionalContactField(z.string().min(1)),
+  email: optionalContactField(z.email()),
+  phone: optionalContactField(z.string().regex(/^\d{10,11}$/)),
   cpf: z
     .string()
     .regex(/^\d{11}$/)

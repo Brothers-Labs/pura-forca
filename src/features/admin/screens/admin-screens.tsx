@@ -63,6 +63,7 @@ import {
   type TrendDirection,
 } from '../utils/period-report';
 import type { QuickFilter } from '../utils/table-query';
+import { customerChatActions } from '../utils/customer-chat';
 import { AdminResourceScreen } from './admin-resource-screen';
 
 const trendColors: Readonly<Record<TrendDirection, 'success' | 'danger' | 'textSecondary'>> = {
@@ -430,8 +431,8 @@ export function AdminWhatsAppOrdersScreen() {
           columns={[
             { label: 'Pedido', render: (order) => order.number },
             { label: 'Data', render: (order) => formatDate(order.createdAt), sortValue: (order) => order.createdAt },
-            { label: 'Cliente', width: 220, render: (order) => order.customer.name },
-            { label: 'Telefone', render: (order) => formatPhone(order.customer.phone) },
+            { label: 'Cliente', width: 220, render: (order) => order.customer.name || 'Visitante' },
+            { label: 'Telefone', render: (order) => order.customer.phone ? formatPhone(order.customer.phone) : 'Não informado' },
             { label: 'Cupom', render: (order) => order.coupon?.code ?? '—' },
             {
               label: 'Total estimado',
@@ -446,19 +447,22 @@ export function AdminWhatsAppOrdersScreen() {
                 <Badge label={whatsAppOrderStatusLabels[order.status]} tone={whatsAppOrderStatusTones[order.status]} />
               ),
             },
-            actionsColumn((order: WhatsAppOrder) => (
+            actionsColumn((order: WhatsAppOrder) => {
+              const items = [
+                ...customerChatActions(order.customer.phone, openCustomerChat),
+                ...getNextWhatsAppOrderStatuses(order.status).map((status) => ({
+                  label: `Marcar como ${whatsAppOrderStatusLabels[status].toLowerCase()}`,
+                  onPress: () => requestStatusChange(order, status),
+                })),
+              ];
+              return items.length > 0 ? (
                 <ActionMenu
                   accessibilityLabel={`pedido ${order.number}`}
                   testID={`whatsapp-order-actions-${order.number}`}
-                  items={[
-                    { label: 'Conversar com o cliente', onPress: () => openCustomerChat(order.customer.phone) },
-                    ...getNextWhatsAppOrderStatuses(order.status).map((status) => ({
-                      label: `Marcar como ${whatsAppOrderStatusLabels[status].toLowerCase()}`,
-                      onPress: () => requestStatusChange(order, status),
-                    })),
-                  ]}
+                  items={items}
                 />
-              )),
+              ) : null;
+            }),
           ]}
         />
       ) : null}
@@ -498,8 +502,8 @@ export function AdminCustomersScreen() {
   return (
     <AdminShell title="Clientes">
       <AppText variant="small" color="textSecondary">
-        Quem compra pelo WhatsApp é cadastrado automaticamente com os dados do pedido (nome, e-mail, telefone e, quando informado, CPF),
-        mesmo sem conta no site.
+        Quem informa dados de contato ao comprar pelo WhatsApp pode ser cadastrado mesmo sem conta no site.
+        Pedidos sem identificação continuam na lista de pedidos, sem criar um contato fictício.
       </AppText>
       {customers.isPending ? <LoadingIndicator /> : null}
       {customers.isError ? <ErrorState error={customers.error} onRetry={() => void customers.refetch()} /> : null}
@@ -510,8 +514,8 @@ export function AdminCustomersScreen() {
           exportFileName="clientes"
           quickFilters={customerQuickFilters}
           columns={[
-            { label: 'Nome', width: 220, render: (customer) => customer.name },
-            { label: 'E-mail', width: 260, render: (customer) => customer.email },
+            { label: 'Nome', width: 220, render: (customer) => customer.name || 'Não informado' },
+            { label: 'E-mail', width: 260, render: (customer) => customer.email || 'Não informado' },
             { label: 'Telefone', render: (customer) => (customer.phone ? formatPhone(customer.phone) : '—') },
             { label: 'CPF', render: (customer) => (customer.cpf ? maskCpf(customer.cpf) : '—') },
             {

@@ -149,11 +149,18 @@ export function WhatsAppCheckoutScreen() {
     }
   };
 
-  const openChat = async (channel: WhatsAppChannel, identifiedCustomer: WhatsAppIdentificationForm) => {
+  const openChat = async (
+    channel: WhatsAppChannel,
+    identifiedCustomer: WhatsAppIdentificationForm,
+  ) => {
     const registeredNumber = await registerOrder({
       customer: identifiedCustomer,
       channelId: channel.id,
-      items: items.map(({ productId, variantId, quantity }) => ({ productId, variantId, quantity })),
+      items: items.map(({ productId, variantId, quantity }) => ({
+        productId,
+        variantId,
+        quantity,
+      })),
       couponCode: appliedCouponCode,
     });
     const message = buildWhatsAppOrderMessage({
@@ -207,7 +214,8 @@ export function WhatsAppCheckoutScreen() {
                 <View style={styles.customerText}>
                   <AppText variant="label">Identificação</AppText>
                   <AppText variant="small">
-                    {customer.name} · {customer.email}
+                    {[customer.name, customer.email, customer.phone].filter(Boolean).join(' · ') ||
+                      'Dados não informados'}
                   </AppText>
                 </View>
                 <IconButton

@@ -24,8 +24,7 @@ interface CommonProps {
 }
 
 /**
- * Online orders need the CPF for the invoice. WhatsApp orders are closed in the chat, where the
- * invoice is arranged, so there the CPF is optional.
+ * Online checkout requires identification. WhatsApp visitors can continue with all fields blank.
  */
 type IdentificationStepProps = CommonProps &
   (
@@ -83,16 +82,16 @@ export function IdentificationStep(props: IdentificationStepProps) {
       <FormTextField
         control={control}
         name="name"
-        label="Nome completo"
-        isRequired
+        label={isCpfRequired ? 'Nome completo' : 'Nome completo (opcional)'}
+        isRequired={isCpfRequired}
         autoComplete="name"
         testID="checkout-name"
       />
       <FormTextField
         control={control}
         name="email"
-        label="E-mail"
-        isRequired
+        label={isCpfRequired ? 'E-mail' : 'E-mail (opcional)'}
+        isRequired={isCpfRequired}
         keyboardType="email-address"
         autoCapitalize="none"
         autoComplete="email"
@@ -102,8 +101,8 @@ export function IdentificationStep(props: IdentificationStepProps) {
         <FormTextField
           control={control}
           name="phone"
-          label="Telefone"
-          isRequired
+          label={isCpfRequired ? 'Telefone' : 'Telefone (opcional)'}
+          isRequired={isCpfRequired}
           keyboardType="phone-pad"
           formatValue={formatPhone}
           autoComplete="tel"
