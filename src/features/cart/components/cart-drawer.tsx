@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { Button } from '@/shared/components/button';
 import { ModalDialog } from '@/shared/components/modal-dialog';
-import { EmptyState } from '@/shared/components/state-views';
+import { EmptyState, ErrorState, LoadingIndicator } from '@/shared/components/state-views';
 import { spacing } from '@/shared/theme';
 
 import { useCartSummary } from '../hooks/use-cart';
@@ -17,7 +17,8 @@ import { WhatsAppOrderButton } from './whatsapp-order-button';
 export function CartDrawer() {
   const isOpen = useCartStore((state) => state.isDrawerOpen);
   const closeDrawer = useCartStore((state) => state.closeDrawer);
-  const { items, totals, shipping } = useCartSummary();
+  const { items, totals, shipping, isLoadingQuote, quoteError, retryQuote } = useCartSummary();
+  const clearCart = useCartStore((state) => state.clear);
 
   const navigate = (path: Href) => {
     closeDrawer();
@@ -59,7 +60,14 @@ export function CartDrawer() {
         ) : null
       }
     >
-      {items.length === 0 ? (
+      {isLoadingQuote ? (
+        <LoadingIndicator />
+      ) : quoteError ? (
+        <View style={styles.footer}>
+          <ErrorState error={quoteError} onRetry={retryQuote} />
+          <Button label="Limpar carrinho" variant="secondary" onPress={clearCart} />
+        </View>
+      ) : items.length === 0 ? (
         <EmptyState
           icon={ShoppingBag}
           title="Seu carrinho está vazio"

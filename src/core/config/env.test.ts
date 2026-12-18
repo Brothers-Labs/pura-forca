@@ -32,6 +32,23 @@ describe('env', () => {
     ).toThrow(/not allowed when EXPO_PUBLIC_APP_ENV=production/);
   });
 
+  it('refuses the separate REST API as a production data source', () => {
+    expect(() =>
+      loadEnvironment({ EXPO_PUBLIC_APP_ENV: 'production', EXPO_PUBLIC_DATA_SOURCE: 'api' }),
+    ).toThrow(/not allowed when EXPO_PUBLIC_APP_ENV=production/);
+  });
+
+  it('accepts a configured Supabase as the production data source', () => {
+    const { env } = loadEnvironment({
+      EXPO_PUBLIC_APP_ENV: 'production',
+      EXPO_PUBLIC_DATA_SOURCE: 'supabase',
+      EXPO_PUBLIC_SUPABASE_URL: 'https://example.supabase.co',
+      EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_example',
+    });
+
+    expect(env.dataSource).toBe('supabase');
+  });
+
   it('refuses a secret Supabase key in the client bundle', () => {
     expect(() =>
       loadEnvironment({

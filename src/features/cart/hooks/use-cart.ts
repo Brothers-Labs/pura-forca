@@ -4,6 +4,7 @@ import { useShallow } from 'zustand/react/shallow';
 
 import { queryKeys } from '@/core/api/query-keys';
 import { useDependencies } from '@/core/providers/dependencies-context';
+import { useAuthStore } from '@/features/auth/store/auth.store';
 import type { SalesChannel } from '@/features/coupons/models/coupon.schema';
 import type { Product, ProductVariant } from '@/features/products/models/product.schema';
 import { getVariantPrice } from '@/features/products/utils/product-pricing';
@@ -12,6 +13,15 @@ import { toast } from '@/shared/components/toast';
 import type { NewCartItem } from '../models/cart.types';
 import { useCartStore } from '../store/cart.store';
 import { calculateCartTotals } from '../utils/cart-pricing';
+
+const EMPTY_TOTALS = {
+  itemsCount: 0,
+  subtotalInCents: 0,
+  discountInCents: 0,
+  shippingInCents: 0,
+  paymentDiscountInCents: 0,
+  totalInCents: 0,
+};
 
 /** Stable signature so coupon validation refetches only when the cart content changes. */
 function buildItemsSignature(
@@ -46,6 +56,8 @@ export function useCartSummary({
   paymentDiscountPercentage = 0,
   channel = 'site',
 }: CartSummaryOptions = {}) {
+  const { cartQuotes } = useDependencies();
+  const customerId = useAuthStore((state) => state.session?.user.id ?? null);
   const cart = useCartStore(
     useShallow((state) => ({
       items: state.items,
@@ -55,22 +67,54 @@ export function useCartSummary({
   );
   const couponQuery = useCouponValidation(channel);
   const couponValidation = cart.couponCode ? (couponQuery.data ?? null) : null;
+  const selections = cart.items.map(({ productId, variantId, quantity }) => ({
+    productId,
+    variantId,
+    quantity,
+  }));
+  const quote = useQuery({
+    queryKey: ['cart', 'supabase-quote', customerId, selections, cart.couponCode],
+    queryFn: () => {
+      if (!cartQuotes) throw new Error('A cotação do carrinho está indisponível.');
+      return cartQuotes.quote({ items: selections, couponCode: cart.couponCode });
+    },
+    enabled: Boolean(cartQuotes) && selections.length > 0,
+    staleTime: 0,
+    retry: false,
+  });
 
   const totals = useMemo(
     () =>
-      calculateCartTotals(cart.items, {
-        couponValidation,
-        shippingPriceInCents: cart.shipping?.option.priceInCents ?? null,
-        paymentDiscountPercentage,
-      }),
-    [cart.items, cart.shipping, couponValidation, paymentDiscountPercentage],
+      cartQuotes
+        ? EMPTY_TOTALS
+        : calculateCartTotals(cart.items, {
+            couponValidation,
+            shippingPriceInCents: cart.shipping?.option.priceInCents ?? null,
+            paymentDiscountPercentage,
+          }),
+    [cart.items, cart.shipping, couponValidation, paymentDiscountPercentage, cartQuotes],
   );
 
   return {
     ...cart,
-    totals,
-    couponValidation,
-    isValidatingCoupon: couponQuery.isFetching,
+    shipping: cartQuotes ? null : cart.shipping,
+    items: cartQuotes ? (quote.error ? [] : (quote.data?.items ?? [])) : cart.items,
+    totals: cartQuotes
+      ? quote.error
+        ? EMPTY_TOTALS
+        : (quote.data?.totals ?? EMPTY_TOTALS)
+      : totals,
+    couponValidation: cartQuotes
+      ? quote.error
+        ? null
+        : (quote.data?.couponValidation ?? null)
+      : couponValidation,
+    isValidatingCoupon: cartQuotes ? quote.isFetching : couponQuery.isFetching,
+    isLoadingQuote: Boolean(cartQuotes) && selections.length > 0 && quote.isPending,
+    quoteError: cartQuotes && selections.length > 0 ? quote.error : null,
+    retryQuote: () => {
+      void quote.refetch();
+    },
   };
 }
 

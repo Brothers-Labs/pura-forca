@@ -9,7 +9,7 @@ import { AppText } from '@/shared/components/app-text';
 import { Button } from '@/shared/components/button';
 import { Breadcrumb } from '@/shared/components/navigation-elements';
 import { Seo } from '@/shared/components/seo';
-import { EmptyState } from '@/shared/components/state-views';
+import { EmptyState, ErrorState, LoadingIndicator } from '@/shared/components/state-views';
 import { Surface } from '@/shared/components/surface';
 import { useBreakpoint } from '@/shared/hooks/use-breakpoint';
 import { spacing } from '@/shared/theme';
@@ -24,7 +24,8 @@ import { useCartStore } from '../store/cart.store';
 export function CartScreen() {
   const { isDesktop } = useBreakpoint();
   const { capabilities } = useDependencies();
-  const { items, totals, shipping } = useCartSummary();
+  const { items, totals, shipping, isLoadingQuote, quoteError, retryQuote } = useCartSummary();
+  const clearCart = useCartStore((state) => state.clear);
   const selectShipping = useCartStore((state) => state.selectShipping);
 
   return (
@@ -39,7 +40,14 @@ export function CartScreen() {
       <AppText variant="heading1" role="heading" aria-level={1}>
         Carrinho
       </AppText>
-      {items.length === 0 ? (
+      {isLoadingQuote ? (
+        <LoadingIndicator />
+      ) : quoteError ? (
+        <View style={{ gap: spacing.md }}>
+          <ErrorState error={quoteError} onRetry={retryQuote} />
+          <Button label="Limpar carrinho" variant="secondary" onPress={clearCart} />
+        </View>
+      ) : items.length === 0 ? (
         <EmptyState
           icon={ShoppingBag}
           title="Seu carrinho está vazio"

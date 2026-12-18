@@ -1,4 +1,5 @@
 import { createHttpClient, type HttpClient } from '@/core/api/http-client';
+import { unavailableHttpClient } from '@/core/api/unavailable-http-client';
 import {
   resolveBackendCapabilities,
   type BackendCapabilities,
@@ -22,6 +23,10 @@ import {
   type CatalogService,
 } from '@/features/catalog/services/catalog.service';
 import type { CheckoutRepository } from '@/features/checkout/repositories/checkout.repository';
+import {
+  createCartQuoteService,
+  type CartQuoteService,
+} from '@/features/cart/services/cart-quote.service';
 import type { WhatsAppOrderRepository } from '@/features/checkout/repositories/whatsapp-order.repository';
 import {
   createCheckoutService,
@@ -127,6 +132,7 @@ import {
   SupabaseCatalogRepository,
   SupabaseProductRepository,
 } from '@/infrastructure/repositories/supabase/supabase-catalog.repositories';
+import { SupabaseCartQuoteRepository } from '@/infrastructure/repositories/supabase/supabase-cart-quote.repository';
 import {
   SupabaseHomeRepository,
   SupabaseStoreRepository,
@@ -157,6 +163,7 @@ export interface StorefrontServices {
 }
 
 export interface Dependencies extends StorefrontServices {
+  readonly cartQuotes: CartQuoteService | null;
   readonly isMockMode: boolean;
   /** Features the data source serves; screens hide the rest instead of failing. */
   readonly capabilities: BackendCapabilities;
@@ -278,11 +285,13 @@ export function createStorefrontServices(env: AppEnvironment): StorefrontService
  * services stay identical.
  */
 export function createDependencies(env: AppEnvironment, storage: KeyValueStorage): Dependencies {
-  const http = createHttpClient({
-    baseUrl: env.apiUrl,
-    timeoutInMs: env.apiTimeoutInMs,
-    getAccessToken: async () => getAccessToken(),
-  });
+  const http = env.dataSource === 'supabase'
+    ? unavailableHttpClient
+    : createHttpClient({
+        baseUrl: env.apiUrl,
+        timeoutInMs: env.apiTimeoutInMs,
+        getAccessToken: async () => getAccessToken(),
+      });
   const isMockMode = env.dataSource === 'mock';
   const capabilities = resolveBackendCapabilities(env.dataSource);
   const mock = isMockMode
@@ -309,13 +318,14 @@ export function createDependencies(env: AppEnvironment, storage: KeyValueStorage
     admin: new HttpAdminRepository(http),
   });
 
+  const supabaseClient = env.dataSource === 'supabase' ? createSupabaseClient(env) : null;
+
   /**
    * Supabase serves the domains already migrated (storefront, auth, account, WhatsApp orders,
-   * customers and the dashboard). The remaining domains stay on the REST API contract
-   * explicitly — never on mock data.
+   * customers and the dashboard). Remaining domains reject explicitly through the unavailable
+   * REST client instead of falling through to mock data or a separate API.
    */
-  const supabaseRepositories = (): RepositorySet => {
-    const client = createSupabaseClient(env);
+  const supabaseRepositories = (client: PuraForcaSupabaseClient): RepositorySet => {
     const accounts = new SupabaseAccountReader(client);
     const auth = new SupabaseAuthRepository(client, accounts, env.siteUrl);
     synchronizeSupabaseSession(client, auth, {
@@ -362,8 +372,8 @@ export function createDependencies(env: AppEnvironment, storage: KeyValueStorage
         ),
         admin: new MockAdminRepository(mock.database, mock.runtime, getCurrentUser),
       }
-    : env.dataSource === 'supabase'
-      ? supabaseRepositories()
+    : supabaseClient
+      ? supabaseRepositories(supabaseClient)
       : httpRepositories();
 
   const sessionSink = {
@@ -373,6 +383,9 @@ export function createDependencies(env: AppEnvironment, storage: KeyValueStorage
 
   return {
     isMockMode,
+    cartQuotes: supabaseClient
+      ? createCartQuoteService(new SupabaseCartQuoteRepository(supabaseClient))
+      : null,
     capabilities,
     ...createStorefrontServicesFrom(repositories, capabilities),
     coupons: createCouponService(repositories.coupons),

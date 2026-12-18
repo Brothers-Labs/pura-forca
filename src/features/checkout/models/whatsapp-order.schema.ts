@@ -30,11 +30,19 @@ export const whatsAppOrderItemSchema = z.object({
 });
 export type WhatsAppOrderItem = z.infer<typeof whatsAppOrderItemSchema>;
 
+export const whatsAppMessageContextSchema = z.object({
+  storeName: z.string().min(1),
+  greeting: z.string().nullable(),
+  phoneNumber: z.string().regex(/^\d{10,15}$/),
+});
+
 export const whatsAppOrderSchema = z.object({
   id: z.string().min(1),
   number: z.string().regex(/^WA-\d+$/),
   channelId: z.string().min(1),
   customerId: z.string().nullable(),
+  /** Server-snapshotted destination and greeting. Missing only on legacy orders, never sent. */
+  messageContext: whatsAppMessageContextSchema.nullish(),
   customer: whatsAppIdentificationFormSchema,
   items: z.array(whatsAppOrderItemSchema).min(1),
   coupon: z.object({ code: z.string().min(1), discountInCents: moneyInCentsSchema }).nullable(),

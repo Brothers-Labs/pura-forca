@@ -85,4 +85,11 @@ describe('Supabase dependency composition', () => {
     expect(from).toHaveBeenCalledWith('categories');
     expect(mockRequest).not.toHaveBeenCalled();
   });
+
+  it('rejects an unmigrated repository without calling localhost or a separate REST API', async () => {
+    const dependencies = createDependencies(production, createMemoryStorage());
+
+    await expect(dependencies.orders.listMine()).rejects.toMatchObject({ code: 'NOT_IMPLEMENTED' });
+    expect(mockRequest).not.toHaveBeenCalled();
+  });
 });

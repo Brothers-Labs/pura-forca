@@ -38,6 +38,14 @@ describe('cart store', () => {
     expect(result).toEqual({ status: 'limited', quantity: 2 });
   });
 
+  it('uses newly quoted stock when changing quantity instead of the persisted stock snapshot', () => {
+    useCartStore.getState().addItem({ ...newItem, maxQuantity: 1 }, 1);
+    useCartStore.getState().updateQuantity('prd_test', 4, 5);
+    expect(useCartStore.getState().items[0]?.quantity).toBe(4);
+    useCartStore.getState().updateQuantity('prd_test', 4, 2);
+    expect(useCartStore.getState().items[0]?.quantity).toBe(2);
+  });
+
   it('refuses unavailable products', () => {
     expect(useCartStore.getState().addItem({ ...newItem, maxQuantity: 0 }, 1)).toEqual({
       status: 'unavailable',
