@@ -37,18 +37,21 @@ describe('Supabase dependency composition', () => {
   it.each([
     ['mock', 'mock'],
     ['asaas', 'melhor-envio'],
-  ] as const)('starts production with inactive %s/%s integrations', (paymentProvider, shippingProvider) => {
-    const dependencies = createDependencies(
-      { ...production, paymentProvider, shippingProvider },
-      createMemoryStorage(),
-    );
+  ] as const)(
+    'starts production with inactive %s/%s integrations',
+    (paymentProvider, shippingProvider) => {
+      const dependencies = createDependencies(
+        { ...production, paymentProvider, shippingProvider },
+        createMemoryStorage(),
+      );
 
-    expect(dependencies.isMockMode).toBe(false);
-    expect(dependencies.demoTools).toBeNull();
-    expect(dependencies.capabilities.onlineCheckout).toBe(false);
-    expect(dependencies.capabilities.shippingQuotes).toBe(false);
-    expect(mockRequest).not.toHaveBeenCalled();
-  });
+      expect(dependencies.isMockMode).toBe(false);
+      expect(dependencies.demoTools).toBeNull();
+      expect(dependencies.capabilities.onlineCheckout).toBe(false);
+      expect(dependencies.capabilities.shippingQuotes).toBe(false);
+      expect(mockRequest).not.toHaveBeenCalled();
+    },
+  );
 
   it('rejects disabled operations explicitly without calling the REST backend', async () => {
     const dependencies = createDependencies(production, createMemoryStorage());
@@ -69,10 +72,16 @@ describe('Supabase dependency composition', () => {
   it('keeps catalog reads on Supabase instead of using demonstration data', async () => {
     const order = jest.fn().mockResolvedValue({ data: [], error: null });
     const from = jest.fn(() => ({ select: () => ({ eq: () => ({ order }) }) }));
-    jest.mocked(createSupabaseClient).mockReturnValue({ from } as unknown as PuraForcaSupabaseClient);
+    jest
+      .mocked(createSupabaseClient)
+      .mockReturnValue({ from } as unknown as PuraForcaSupabaseClient);
     const dependencies = createDependencies(production, createMemoryStorage());
 
-    await expect(dependencies.catalog.listCategories()).resolves.toEqual([]);
+    await expect(dependencies.catalog.getCategoryTree()).resolves.toEqual({
+      all: [],
+      roots: [],
+      menu: [],
+    });
     expect(from).toHaveBeenCalledWith('categories');
     expect(mockRequest).not.toHaveBeenCalled();
   });
