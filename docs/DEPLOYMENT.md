@@ -62,10 +62,13 @@ vercel                           # publica um preview (não é produção)
 
 O build **falha** com `mock` em `production` (`src/core/config/env.ts`).
 
-Com `supabase`, informe também `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`,
-`EXPO_PUBLIC_PAYMENT_PROVIDER=asaas` e `EXPO_PUBLIC_SHIPPING_PROVIDER=melhor-envio`: os providers `mock`
-só existem no Mock Mode e o build falha com eles. No lançamento só com WhatsApp esses providers não são
-chamados, porque checkout online e frete ficam ocultos (`src/core/config/backend-capabilities.ts`).
+Com `supabase`, informe também `EXPO_PUBLIC_SUPABASE_URL` e `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
+No lançamento só com WhatsApp, pagamento online, frete e consulta de CEP estão desativados em
+`src/core/config/backend-capabilities.ts`: a composição usa implementações indisponíveis, que
+recusam chamadas sem acessar a API REST. As variáveis `EXPO_PUBLIC_PAYMENT_PROVIDER` e
+`EXPO_PUBLIC_SHIPPING_PROVIDER` não são necessárias nesse modo; valores válidos já cadastrados,
+como `asaas` e `melhor-envio`, podem permanecer. Quando as capacidades forem habilitadas, será
+necessário configurar e implementar os providers reais.
 
 ### Cabeçalhos
 
