@@ -11,7 +11,7 @@ INSERT INTO public.inventory (variant_id, on_hand, reserved) VALUES ('94000000-0
 INSERT INTO public.coupons (code, name, discount_type, discount_percentage, active, sales_channel) VALUES ('QUOTE10', 'Quote', 'percentage', 10, true, 'whatsapp');
 INSERT INTO public.store_settings (key, value, is_public) VALUES ('whatsapp_order', '{"enabled":true}', true)
 ON CONFLICT (key) DO UPDATE SET value = excluded.value;
-INSERT INTO public.whatsapp_channels (id, label, phone_number, active) VALUES ('95000000-0000-0000-0000-000000000001', 'Quote sales', '5547999658995', true);
+INSERT INTO public.whatsapp_channels (id, label, phone_number, active) VALUES ('95000000-0000-0000-0000-000000000001', 'Quote sales', '5511999988776', true);
 
 DO $$
 DECLARE q jsonb; o jsonb; before_orders bigint; before_contacts bigint; before_sequence bigint;
