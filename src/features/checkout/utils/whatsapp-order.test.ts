@@ -35,7 +35,54 @@ function buildDraft(overrides: Partial<WhatsAppOrderDraft> = {}): WhatsAppOrderD
 }
 
 describe('buildWhatsAppOrderMessage', () => {
-  it('builds the order summary with the customer data, items and payment methods', () => {
+  it('matches the requested anonymous message with two items and the AMIGOS discount', () => {
+    const message = buildWhatsAppOrderMessage(
+      buildDraft({
+        greeting:
+          'Olá! Você está no canal exclusivo da Pura Força Suplementos. Tabela de preço especial para amigos!',
+        customer: { name: '', email: '', phone: '', cpf: null },
+        items: [
+          buildCartItem({
+            name: 'LiveStrong PeptiStrong Chocolate 237g',
+            variantName: null,
+            unitPriceInCents: 39000,
+            quantity: 1,
+          }),
+          buildCartItem({
+            name: 'Creatine Action Gummy Creatina em Gomas 60 Unidades',
+            variantName: 'Jabuticaba',
+            unitPriceInCents: 14500,
+            quantity: 1,
+          }),
+        ],
+        totals: { subtotalInCents: 53500, discountInCents: 5350 },
+        couponCode: 'AMIGOS',
+      }),
+    );
+    expect(message).toBe(
+      [
+        'Olá! Você está no canal exclusivo da Pura Força Suplementos. Tabela de preço especial para amigos!',
+        '',
+        '*Pedido:* WA-1001',
+        '',
+        '*Itens do pedido*',
+        '',
+        '1. LiveStrong PeptiStrong Chocolate 237g',
+        '   1 x R$ 390,00 = R$ 390,00',
+        '',
+        '2. Creatine Action Gummy Creatina em Gomas 60 Unidades (Jabuticaba)',
+        '   1 x R$ 145,00 = R$ 145,00',
+        '',
+        '*Subtotal:* R$ 535,00',
+        '*Cupom AMIGOS:* - R$ 53,50',
+        '*Total estimado (sem frete):* R$ 481,50',
+        '',
+        'Aguarde, em breve você será atendido!',
+      ].join('\n'),
+    );
+  });
+
+  it('builds the order summary with supplied customer data and no payment selection', () => {
     const message = buildWhatsAppOrderMessage(buildDraft());
 
     expect(message).toBe(
@@ -61,10 +108,7 @@ describe('buildWhatsAppOrderMessage', () => {
         '*Subtotal:* R$ 389,70',
         '*Total estimado (sem frete):* R$ 389,70',
         '',
-        'Forma de pagamento:',
-        '1. Pix',
-        '2. Pix parcelado (até 3x)',
-        '3. Link de pagamento',
+        'Aguarde, em breve você será atendido!',
       ].join('\n'),
     );
   });
@@ -86,7 +130,28 @@ describe('buildWhatsAppOrderMessage', () => {
     const message = buildWhatsAppOrderMessage(buildDraft({ paymentMethods: [] }));
 
     expect(message).not.toContain('Forma de pagamento');
-    expect(message.endsWith('*Total estimado (sem frete):* R$ 389,70')).toBe(true);
+    expect(message.endsWith('Aguarde, em breve você será atendido!')).toBe(true);
+  });
+
+  it('omits the entire customer section when all details are absent', () => {
+    const message = buildWhatsAppOrderMessage(
+      buildDraft({
+        customer: { name: '', email: '', phone: '', cpf: null },
+      }),
+    );
+    expect(message).not.toMatch(/Dados do cliente|Nome:|E-mail:|Telefone:|CPF:|Forma de pagamento/);
+    expect(message).toContain('*Pedido:* WA-1001\n\n*Itens do pedido*');
+    expect(message.endsWith('Aguarde, em breve você será atendido!')).toBe(true);
+  });
+
+  it('includes only provided customer fields', () => {
+    const message = buildWhatsAppOrderMessage(
+      buildDraft({
+        customer: { name: '', email: 'maria@example.com', phone: '', cpf: null },
+      }),
+    );
+    expect(message).toContain('E-mail: maria@example.com');
+    expect(message).not.toMatch(/Nome:|Telefone:|CPF:/);
   });
 
   it('omits the CPF line when the customer did not inform one', () => {

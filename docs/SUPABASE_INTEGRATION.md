@@ -17,14 +17,14 @@ placeholder ou for uma chave secreta (`sb_secret_...`/`service_role`).
 
 ## Domínios por fonte de dados
 
-| Domínio                                                  | Modo `supabase`                   | Situação                                  |
-| -------------------------------------------------------- | --------------------------------- | ----------------------------------------- |
-| Catálogo (categorias, marcas, fabricantes)               | Supabase (`SupabaseCatalogRepository`) | Implementado; banco ainda sem dados   |
-| Produtos, busca, relacionados, avaliações                | Supabase (`SupabaseProductRepository`) | Bloqueado pela migration de estoque   |
-| Home e configurações da loja                             | Supabase (`SupabaseHomeRepository`, `SupabaseStoreRepository`) | Implementado; requer seed estrutural |
-| Auth (login, cadastro, recuperação e troca de senha)     | Supabase Auth (`SupabaseAuthRepository`) | Implementado, aguardando homologação |
-| Conta do cliente (perfil, endereços)                     | Supabase (`SupabaseCustomerRepository`) | Implementado, aguardando homologação; CPF pendente |
-| Pedidos, carrinho, cupons, checkout, parceiros, admin    | REST (`EXPO_PUBLIC_API_URL`)      | Próximas etapas                           |
+| Domínio                                               | Modo `supabase`                                                | Situação                                           |
+| ----------------------------------------------------- | -------------------------------------------------------------- | -------------------------------------------------- |
+| Catálogo (categorias, marcas, fabricantes)            | Supabase (`SupabaseCatalogRepository`)                         | Implementado; banco ainda sem dados                |
+| Produtos, busca, relacionados, avaliações             | Supabase (`SupabaseProductRepository`)                         | Bloqueado pela migration de estoque                |
+| Home e configurações da loja                          | Supabase (`SupabaseHomeRepository`, `SupabaseStoreRepository`) | Implementado; requer seed estrutural               |
+| Auth (login, cadastro, recuperação e troca de senha)  | Supabase Auth (`SupabaseAuthRepository`)                       | Implementado, aguardando homologação               |
+| Conta do cliente (perfil, endereços)                  | Supabase (`SupabaseCustomerRepository`)                        | Implementado, aguardando homologação; CPF pendente |
+| Pedidos, carrinho, cupons, checkout, parceiros, admin | REST (`EXPO_PUBLIC_API_URL`)                                   | Próximas etapas                                    |
 
 Os domínios ainda não migrados usam explicitamente o contrato REST. Não existe fallback para dados
 mockados fora do Mock Mode.
@@ -53,28 +53,28 @@ mockados fora do Mock Mode.
 
 ## Auditoria do schema
 
-| Item                    | Resultado                                                                                   |
-| ----------------------- | ------------------------------------------------------------------------------------------- |
-| Tabelas                 | 49 em `public`, todas com RLS habilitado                                                    |
-| View financeira         | `partner_wallet_balances` com `security_invoker = true` (respeita a RLS das carteiras)      |
-| Funções                 | 5 em `private`, `SECURITY DEFINER` com `search_path = ''` e `EXECUTE` revogado de `PUBLIC`  |
-| Triggers                | 24; ledger de parceiros imutável (`prevent_ledger_change`); perfil e papel criados no cadastro |
-| Grants                  | Por tabela e por coluna (ex.: `reviews` oculta `customer_id`; `profiles` só permite atualizar `full_name` e `phone`) |
-| Storage                 | 4 buckets públicos de mídia e `private-documents` privado; escrita somente para administradores |
-| RPCs públicas           | Nenhuma                                                                                     |
+| Item            | Resultado                                                                                                            |
+| --------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Tabelas         | 49 em `public`, todas com RLS habilitado                                                                             |
+| View financeira | `partner_wallet_balances` com `security_invoker = true` (respeita a RLS das carteiras)                               |
+| Funções         | 5 em `private`, `SECURITY DEFINER` com `search_path = ''` e `EXECUTE` revogado de `PUBLIC`                           |
+| Triggers        | 24; ledger de parceiros imutável (`prevent_ledger_change`); perfil e papel criados no cadastro                       |
+| Grants          | Por tabela e por coluna (ex.: `reviews` oculta `customer_id`; `profiles` só permite atualizar `full_name` e `phone`) |
+| Storage         | 4 buckets públicos de mídia e `private-documents` privado; escrita somente para administradores                      |
+| RPCs públicas   | Nenhuma                                                                                                              |
 
 ## Revisão de RLS
 
 Validado com a chave publicável (visitante):
 
-| Consulta                        | Resultado                                   |
-| ------------------------------- | ------------------------------------------- |
-| Categorias, marcas, fabricantes | Permitido (0 registros ativos)              |
-| Banners, seções da Home         | Permitido (7 seções)                        |
-| Configurações públicas          | Permitido (10 chaves)                       |
+| Consulta                        | Resultado                                           |
+| ------------------------------- | --------------------------------------------------- |
+| Categorias, marcas, fabricantes | Permitido (0 registros ativos)                      |
+| Banners, seções da Home         | Permitido (7 seções)                                |
+| Configurações públicas          | Permitido (10 chaves)                               |
 | Produtos com estoque embutido   | **Negado**: `permission denied for table inventory` |
-| `reviews` com `select *`        | Negado por grant de coluna (corrigido no código) |
-| Pedidos                         | Negado (esperado)                           |
+| `reviews` com `select *`        | Negado por grant de coluna (corrigido no código)    |
+| Pedidos                         | Negado (esperado)                                   |
 
 Achados:
 
@@ -96,21 +96,33 @@ Achados:
 
 Chaves públicas (`is_public = true`), em snake_case como já existem no banco:
 
-| Chave                         | Obrigatória | Padrão quando ausente |
-| ----------------------------- | ----------- | --------------------- |
-| `store_name`, `slogan`, `domain` | Sim      | Erro de configuração  |
-| `navigation`                  | Sim         | Erro de configuração  |
-| `legal`, `contact`            | Não         | Campos nulos (bloco oculto) |
-| `social_links`, `top_bar_messages`, `payment_badges`, `faq`, `home_benefits` | Não | Lista vazia |
-| `maximum_installments`        | Não         | `1`                   |
-| `minimum_installment_cents`, `pix_discount_percentage`, `free_shipping_minimum_cents` | Não | `0` |
-| `free_shipping_enabled`, `newsletter_enabled` | Não | `false`        |
-| `demo_notice`                 | Não         | `null`                |
-| `whatsapp_order`              | Não         | `{ enabled: false }` e destaques nulos (painel oculto) |
+| Chave                                                                                 | Obrigatória | Padrão quando ausente                                  |
+| ------------------------------------------------------------------------------------- | ----------- | ------------------------------------------------------ |
+| `store_name`, `slogan`, `domain`                                                      | Sim         | Erro de configuração                                   |
+| `navigation`                                                                          | Sim         | Erro de configuração                                   |
+| `legal`, `contact`                                                                    | Não         | Campos nulos (bloco oculto)                            |
+| `social_links`, `top_bar_messages`, `payment_badges`, `faq`, `home_benefits`          | Não         | Lista vazia                                            |
+| `maximum_installments`                                                                | Não         | `1`                                                    |
+| `minimum_installment_cents`, `pix_discount_percentage`, `free_shipping_minimum_cents` | Não         | `0`                                                    |
+| `free_shipping_enabled`, `newsletter_enabled`                                         | Não         | `false`                                                |
+| `demo_notice`                                                                         | Não         | `null`                                                 |
+| `whatsapp_order`                                                                      | Não         | `{ enabled: false }` e destaques nulos (painel oculto) |
 
 Chave presente com valor inválido é sempre erro: nunca é substituída silenciosamente.
 
 ## Compra pelo WhatsApp
+
+A identificação no formulário WhatsApp é inteiramente opcional: nome, e-mail, telefone e CPF.
+Dados preenchidos continuam validados; a mensagem inclui somente os dados informados, omite
+opções de pagamento e termina com "Aguarde, em breve você será atendido!".
+
+**Ordem de publicação:** aplicar `20261218010000_optional_whatsapp_identification.sql` antes de
+publicar esse frontend contra o Supabase. A migration torna nome/e-mail/telefone anuláveis nos
+pedidos e contatos, preserva as validações para valores informados e as regras de preço, estoque
+e idempotência. Sem CPF/e-mail/conta/telefone, o pedido fica sem contato; nome isolado não identifica
+um cliente. Pedidos com apenas telefone não são agrupados por esse número. Atualizações parciais
+preservam dados anteriores. A migration está versionada e deve seguir o fluxo de aplicação no
+ambiente de destino; fazer push do código não aplica migrations no projeto remoto.
 
 Os números de venda ficam na tabela `whatsapp_channels` (`label`, `phone_number` no formato do
 wa.me — DDI + DDD + número, só dígitos, garantido por `CHECK` —, `active` e `position`). Visitantes
@@ -153,7 +165,7 @@ de autorização:
 
 1. **Site URL** e **Redirect URLs**: domínio de staging/produção, incluindo `/entrar` e
    `/redefinir-senha`.
-2. Template **Reset Password**: o link deve levar o *token hash* para a tela existente:
+2. Template **Reset Password**: o link deve levar o _token hash_ para a tela existente:
 
    ```html
    <a href="{{ .SiteURL }}/redefinir-senha?token={{ .TokenHash }}">Redefinir senha</a>

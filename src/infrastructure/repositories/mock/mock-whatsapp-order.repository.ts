@@ -27,13 +27,26 @@ function nextWhatsAppOrderNumber(orders: readonly WhatsAppOrder[]): string {
 /**
  * The contact an order belongs to, as the backend finds it: the one with the same CPF; otherwise
  * one with the same e-mail whose CPF does not contradict the order's (either side without CPF).
+ * With neither field, a signed-in order reuses the latest contact linked to that account.
  */
 function findOrderContact(
   contacts: readonly CustomerContact[],
-  { email, cpf }: WhatsAppOrder['customer'],
+  { customer: { email, cpf }, customerId }: WhatsAppOrder,
 ): CustomerContact | undefined {
   const sameCpf = cpf === null ? undefined : contacts.find((contact) => contact.cpf === cpf);
   if (sameCpf) return sameCpf;
+  if (!email) {
+    return !cpf && customerId
+      ? contacts
+          .filter((contact) => contact.customerId === customerId)
+          .sort(
+            (first, second) =>
+              (second.lastWhatsAppOrderAt ?? '').localeCompare(first.lastWhatsAppOrderAt ?? '') ||
+              second.createdAt.localeCompare(first.createdAt) ||
+              first.id.localeCompare(second.id),
+          )[0]
+      : undefined;
+  }
   return contacts
     .filter(
       (contact) =>
@@ -47,15 +60,16 @@ function findOrderContact(
 
 /**
  * Mirrors the backend registration of WhatsApp contacts: keyed by CPF or, without one, by e-mail;
- * the latest details win, a CPF informed later completes the contact and a visitor order keeps
- * the account linked by an earlier signed-in one.
+ * supplied details replace previous ones, omitted details preserve them, and an order without
+ * contact information never creates an anonymous placeholder. Phone numbers are not identity keys.
  */
 export function registerWhatsAppOrderContact(
   contacts: readonly CustomerContact[],
   order: WhatsAppOrder,
 ): CustomerContact[] {
   const { name, email, phone, cpf } = order.customer;
-  const existing = findOrderContact(contacts, order.customer);
+  if (!email && !phone && !cpf && !order.customerId) return [...contacts];
+  const existing = findOrderContact(contacts, order);
   if (!existing) {
     return [
       ...contacts,
@@ -74,9 +88,9 @@ export function registerWhatsAppOrderContact(
   }
   const updated: CustomerContact = {
     ...existing,
-    name,
-    email,
-    phone,
+    name: name || existing.name,
+    email: email || existing.email,
+    phone: phone || existing.phone,
     cpf: existing.cpf ?? cpf,
     customerId: order.customerId ?? existing.customerId,
     whatsAppOrdersCount: existing.whatsAppOrdersCount + 1,

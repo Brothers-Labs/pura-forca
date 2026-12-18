@@ -588,11 +588,11 @@ export type Database = {
           cpf: string | null
           created_at: string
           customer_id: string | null
-          email: string
+          email: string | null
           id: string
           last_whatsapp_order_at: string | null
-          name: string
-          phone: string
+          name: string | null
+          phone: string | null
           updated_at: string
           whatsapp_orders_count: number
         }
@@ -600,11 +600,11 @@ export type Database = {
           cpf: string | null
           created_at?: string
           customer_id?: string | null
-          email: string
+          email?: string | null
           id?: string
           last_whatsapp_order_at?: string | null
-          name: string
-          phone: string
+          name?: string | null
+          phone?: string | null
           updated_at?: string
           whatsapp_orders_count?: number
         }
@@ -612,11 +612,11 @@ export type Database = {
           cpf?: string | null
           created_at?: string
           customer_id?: string | null
-          email?: string
+          email?: string | null
           id?: string
           last_whatsapp_order_at?: string | null
-          name?: string
-          phone?: string
+          name?: string | null
+          phone?: string | null
           updated_at?: string
           whatsapp_orders_count?: number
         }
@@ -2671,10 +2671,10 @@ export type Database = {
           coupon_id: string | null
           created_at: string
           customer_cpf: string | null
-          customer_email: string
+          customer_email: string | null
           customer_id: string | null
-          customer_name: string
-          customer_phone: string
+          customer_name: string | null
+          customer_phone: string | null
           discount_cents: number
           estimated_total_cents: number
           id: string
@@ -2692,10 +2692,10 @@ export type Database = {
           coupon_id?: string | null
           created_at?: string
           customer_cpf: string | null
-          customer_email: string
+          customer_email?: string | null
           customer_id?: string | null
-          customer_name: string
-          customer_phone: string
+          customer_name?: string | null
+          customer_phone?: string | null
           discount_cents?: number
           estimated_total_cents: number
           id?: string
@@ -2713,10 +2713,10 @@ export type Database = {
           coupon_id?: string | null
           created_at?: string
           customer_cpf?: string | null
-          customer_email?: string
+          customer_email?: string | null
           customer_id?: string | null
-          customer_name?: string
-          customer_phone?: string
+          customer_name?: string | null
+          customer_phone?: string | null
           discount_cents?: number
           estimated_total_cents?: number
           id?: string

@@ -7,6 +7,11 @@ tem versões publicadas; as entradas são agrupadas por entrega em `staging`.
 
 ### Alterado
 
+- Nome, e-mail, telefone e CPF opcionais na compra pelo WhatsApp; dados informados continuam
+  validados. A mensagem omite campos vazios e opções de pagamento, e termina com
+  "Aguarde, em breve você será atendido!". Pedidos anônimos não criam contatos fictícios; o admin
+  não oferece conversa com um telefone ausente. Requer a migration
+  `20261218010000_optional_whatsapp_identification.sql` antes da publicação no Supabase.
 - Venda somente pelo WhatsApp em todos os modos (inclusive Mock, o da demonstração na Vercel):
   o carrinho e a gaveta oferecem apenas "Comprar pelo WhatsApp" e "Comprar agora", no produto,
   abre o pedido pelo WhatsApp. "Finalizar compra" e as formas de pagamento do rodapé ficaram
@@ -87,8 +92,7 @@ tem versões publicadas; as entradas são agrupadas por entrega em `staging`.
 - Admin no celular: ordenação dos cartões por chips “Ordenar por” e métricas do dashboard em duas
   colunas. Ao editar ou gerenciar um registro, a página volta ao topo para mostrar o formulário.
 - Listagens do admin com busca (sem diferenciar acentos e maiúsculas), ordenação pelo cabeçalho
-  das colunas (preço, estoque, datas e valores pelo número, não pelo texto) e paginação de 20 em
-  20. No celular, cada registro vira um cartão com as ações ao lado do título.
+  das colunas (preço, estoque, datas e valores pelo número, não pelo texto) e paginação de 20 em 20. No celular, cada registro vira um cartão com as ações ao lado do título.
 - Campos de referência: setas e Enter escolhem pelo teclado; listas grandes mostram os 50
   primeiros resultados e pedem para refinar a busca; “Cadastrar marca/categoria/fabricante…”
   abre o cadastro sem sair do formulário e já vincula o registro criado.

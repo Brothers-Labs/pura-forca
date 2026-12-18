@@ -78,6 +78,19 @@ describe('toWhatsAppOrder', () => {
     expect(toWhatsAppOrder(buildRow({ customer_cpf: null })).customer.cpf).toBeNull();
   });
 
+  it('normalizes an anonymous order without inventing customer details', () => {
+    expect(
+      toWhatsAppOrder(
+        buildRow({
+          customer_name: null,
+          customer_email: null,
+          customer_phone: null,
+          customer_cpf: null,
+        }),
+      ).customer,
+    ).toEqual({ name: '', email: '', phone: '', cpf: null });
+  });
+
   it('rejects unexpected payloads instead of trusting them', () => {
     expect(() => toWhatsAppOrder({ id: 'x' })).toThrow(
       expect.objectContaining({ code: 'INVALID_RESPONSE' }),
