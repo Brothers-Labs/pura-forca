@@ -10,7 +10,7 @@ export interface WhatsAppOrderDraft {
   readonly storeName: string;
   /** Opening line configured in the admin; a neutral one is used when it is not set. */
   readonly greeting: string | null;
-  /** Payment options configured in the admin, in display order; empty omits the section. */
+  /** Retained for compatibility with configured store data; never sent in the message. */
   readonly paymentMethods: readonly string[];
   /** Number of the order registered in the store; null when registration was not possible. */
   readonly orderNumber: string | null;
@@ -22,13 +22,13 @@ export interface WhatsAppOrderDraft {
 }
 
 function describeCustomer(customer: WhatsAppIdentificationForm): string[] {
-  return [
-    '*Dados do cliente*',
-    `Nome: ${customer.name}`,
-    `E-mail: ${customer.email}`,
-    `Telefone: ${formatPhone(customer.phone)}`,
+  const lines = [
+    ...(customer.name ? [`Nome: ${customer.name}`] : []),
+    ...(customer.email ? [`E-mail: ${customer.email}`] : []),
+    ...(customer.phone ? [`Telefone: ${formatPhone(customer.phone)}`] : []),
     ...(customer.cpf ? [`CPF: ${formatCpf(customer.cpf)}`] : []),
   ];
+  return lines.length > 0 ? ['*Dados do cliente*', ...lines, ''] : [];
 }
 
 function describeItem(item: CartItem, index: number): string {
@@ -60,15 +60,6 @@ function describeGreeting({ greeting, storeName, orderNumber }: WhatsAppOrderDra
   return lines;
 }
 
-function describePaymentMethods(paymentMethods: readonly string[]): string[] {
-  if (paymentMethods.length === 0) return [];
-  return [
-    '',
-    'Forma de pagamento:',
-    ...paymentMethods.map((method, index) => `${index + 1}. ${method}`),
-  ];
-}
-
 /** Plain-text order summary in WhatsApp markup (*bold*). */
 export function buildWhatsAppOrderMessage(draft: WhatsAppOrderDraft): string {
   if (draft.items.length === 0) {
@@ -78,14 +69,14 @@ export function buildWhatsAppOrderMessage(draft: WhatsAppOrderDraft): string {
     ...describeGreeting(draft),
     '',
     ...describeCustomer(draft.customer),
-    '',
     '*Itens do pedido*',
     '',
     // A blank line between items keeps long orders readable in the chat bubble.
     draft.items.map(describeItem).join('\n\n'),
     '',
     ...describeTotals(draft),
-    ...describePaymentMethods(draft.paymentMethods),
+    '',
+    'Aguarde, em breve você será atendido!',
   ].join('\n');
 }
 

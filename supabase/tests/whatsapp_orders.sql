@@ -1,5 +1,6 @@
 -- Integration test for supabase/migrations/20261216000000_whatsapp_orders.sql,
--- 20261217000000_customer_contacts.sql and 20261218000000_optional_whatsapp_cpf.sql.
+-- 20261217000000_customer_contacts.sql, 20261218000000_optional_whatsapp_cpf.sql and
+-- 20261218010000_optional_whatsapp_identification.sql.
 -- Runs ONLY against a disposable local database, never against the remote project:
 --   docker run -d --name pf-sqltest -e POSTGRES_PASSWORD=postgres public.ecr.aws/supabase/postgres:17.12.0.000
 --   apply supabase/migrations/*.sql in order as postgres (the baseline stops at the storage
@@ -404,5 +405,95 @@ BEGIN
   ASSERT c.whatsapp_orders_count = 1 AND c.name = 'Pedro Lima', 'another CPF under the same e-mail is another contact';
   ASSERT (SELECT count(*) FROM public.whatsapp_orders WHERE contact_id IS NULL) = 0, 'every order has a contact';
 END $$;
+
+-- 10. All WhatsApp identification fields are optional ---------------------------------------------
+-- Empty/name-only visitors have no contact key. They must not register fictitious contacts or
+-- accidentally join one another; populated fields keep their existing validation.
+BEGIN;
+SET LOCAL role anon;
+SET LOCAL request.jwt.claims = '{"role":"anon"}';
+DO $$
+DECLARE o jsonb; retry jsonb;
+BEGIN
+  o := public.create_whatsapp_order('idem-optional-0030', '50000000-0000-0000-0000-000000000001', '{}',
+    '[{"productId":"30000000-0000-0000-0000-000000000001","variantId":"40000000-0000-0000-0000-000000000002","quantity":1}]', 'WHATSAPP-AMIGOS');
+  ASSERT o->>'customer_name' IS NULL AND o->>'customer_email' IS NULL
+     AND o->>'customer_phone' IS NULL AND o->>'customer_cpf' IS NULL, 'anonymous fields are NULL';
+  ASSERT o->>'contact_id' IS NULL, 'anonymous order has no contact';
+  ASSERT (o->>'subtotal_cents')::bigint = 16000 AND (o->>'discount_cents')::bigint = 1600, 'anonymous order priced on server';
+  retry := public.create_whatsapp_order('idem-optional-0030', '50000000-0000-0000-0000-000000000001', '{}',
+    '[{"productId":"30000000-0000-0000-0000-000000000001","variantId":"40000000-0000-0000-0000-000000000002","quantity":1}]', 'WHATSAPP-AMIGOS');
+  ASSERT retry->>'id' = o->>'id', 'anonymous retry is idempotent';
+  PERFORM public.create_whatsapp_order('idem-optional-0031', '50000000-0000-0000-0000-000000000001',
+    '{"name":"  ","email":null,"phone":" ","cpf":null}',
+    '[{"productId":"30000000-0000-0000-0000-000000000001","variantId":"40000000-0000-0000-0000-000000000002","quantity":1}]', NULL);
+  PERFORM public.create_whatsapp_order('idem-optional-0032', '50000000-0000-0000-0000-000000000001', '{"name":"Nome Sem Contato"}',
+    '[{"productId":"30000000-0000-0000-0000-000000000001","variantId":"40000000-0000-0000-0000-000000000002","quantity":1}]', NULL);
+END $$;
+SELECT pg_temp.expect_error(
+  $q$SELECT public.create_whatsapp_order('idem-optional-invalid-1', '50000000-0000-0000-0000-000000000001', '{"email":"invalid"}',
+    '[{"productId":"30000000-0000-0000-0000-000000000001","quantity":1}]', NULL)$q$,
+  'VALIDATION_FAILED', 'Confira os dados informados.');
+SELECT pg_temp.expect_error(
+  $q$SELECT public.create_whatsapp_order('idem-optional-invalid-2', '50000000-0000-0000-0000-000000000001', '{"phone":"abc"}',
+    '[{"productId":"30000000-0000-0000-0000-000000000001","quantity":1}]', NULL)$q$,
+  'VALIDATION_FAILED', 'Confira os dados informados.');
+SELECT pg_temp.expect_error(
+  $q$SELECT public.create_whatsapp_order('idem-optional-invalid-3', '50000000-0000-0000-0000-000000000001', '{"name":true}',
+    '[{"productId":"30000000-0000-0000-0000-000000000001","quantity":1}]', NULL)$q$,
+  'VALIDATION_FAILED', 'Confira os dados informados.');
+SELECT pg_temp.expect_error(
+  $q$SELECT public.create_whatsapp_order('idem-optional-invalid-4', '50000000-0000-0000-0000-000000000001', '{"cpf":"abc"}',
+    '[{"productId":"30000000-0000-0000-0000-000000000001","quantity":1}]', NULL)$q$,
+  'VALIDATION_FAILED', 'Confira os dados informados.');
+SELECT pg_temp.expect_error(
+  $q$SELECT public.create_whatsapp_order('idem-optional-invalid-5', '50000000-0000-0000-0000-000000000001', '[]',
+    '[{"productId":"30000000-0000-0000-0000-000000000001","quantity":1}]', NULL)$q$,
+  'VALIDATION_FAILED', 'Confira os dados informados.');
+COMMIT;
+DO $$
+BEGIN
+  ASSERT (SELECT count(*) FROM public.customer_contacts) = 4, 'anonymous/name-only orders create no fake contact';
+  ASSERT (SELECT count(*) FROM public.whatsapp_orders WHERE contact_id IS NULL) = 3, 'separate anonymous orders';
+END $$;
+
+-- A partial order can identify the existing contact without erasing its stored details.
+BEGIN;
+SET LOCAL role anon;
+SET LOCAL request.jwt.claims = '{"role":"anon"}';
+DO $$
+BEGIN
+  PERFORM public.create_whatsapp_order('idem-optional-0033', '50000000-0000-0000-0000-000000000001', '{"email":" ANA@EMAIL.COM "}',
+    '[{"productId":"30000000-0000-0000-0000-000000000001","variantId":"40000000-0000-0000-0000-000000000002","quantity":1}]', NULL);
+  PERFORM public.create_whatsapp_order('idem-optional-0034', '50000000-0000-0000-0000-000000000001', '{"phone":"47911112222"}',
+    '[{"productId":"30000000-0000-0000-0000-000000000001","variantId":"40000000-0000-0000-0000-000000000002","quantity":1}]', NULL);
+  PERFORM public.create_whatsapp_order('idem-optional-0035', '50000000-0000-0000-0000-000000000001', '{"phone":"47911112222"}',
+    '[{"productId":"30000000-0000-0000-0000-000000000001","variantId":"40000000-0000-0000-0000-000000000002","quantity":1}]', NULL);
+END $$;
+COMMIT;
+DO $$
+DECLARE c public.customer_contacts;
+BEGIN
+  SELECT * INTO c FROM public.customer_contacts WHERE cpf = '39053344705';
+  ASSERT c.whatsapp_orders_count = 4 AND c.name = 'Ana Costa' AND c.phone = '4799999999', 'missing fields preserve contact details';
+  ASSERT (SELECT count(*) FROM public.customer_contacts WHERE phone = '47911112222') = 2, 'shared phone does not merge unknown people';
+END $$;
+
+-- Signed-in orders retain ownership even when every form field is empty, and use the known account
+-- to retain the contact association. No account information is silently copied into the order.
+BEGIN;
+SET LOCAL role authenticated;
+SET LOCAL request.jwt.claims = '{"role":"authenticated","sub":"00000000-0000-0000-0000-0000000000c1"}';
+SET LOCAL request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000c1';
+DO $$
+DECLARE o jsonb;
+BEGIN
+  o := public.create_whatsapp_order('idem-optional-0036', '50000000-0000-0000-0000-000000000001', '{}',
+    '[{"productId":"30000000-0000-0000-0000-000000000001","variantId":"40000000-0000-0000-0000-000000000002","quantity":1}]', NULL);
+  ASSERT o->>'customer_id' = '00000000-0000-0000-0000-0000000000c1', 'anonymous form keeps signed-in ownership';
+  ASSERT o->>'customer_email' IS NULL AND o->>'contact_id' IS NOT NULL, 'account links contact without inventing submitted data';
+  ASSERT EXISTS (SELECT 1 FROM public.whatsapp_orders WHERE id = (o->>'id')::uuid), 'customer reads own optional order';
+END $$;
+COMMIT;
 
 SELECT 'ALL WHATSAPP ORDER TESTS PASSED' AS result;

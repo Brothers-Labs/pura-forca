@@ -37,6 +37,57 @@ function order(overrides: Partial<WhatsAppOrder> = {}): WhatsAppOrder {
 }
 
 describe('registerWhatsAppOrderContact', () => {
+  it('does not create a contact for an anonymous or name-only visitor', () => {
+    for (const name of ['', 'Maria Silva']) {
+      expect(
+        registerWhatsAppOrderContact(
+          [],
+          order({
+            customer: { name, email: '', phone: '', cpf: null },
+          }),
+        ),
+      ).toEqual([]);
+    }
+  });
+
+  it('preserves known contact fields when a later order omits them', () => {
+    const first = registerWhatsAppOrderContact([], order());
+    const contacts = registerWhatsAppOrderContact(
+      first,
+      order({
+        customer: { name: '', email: '', phone: '', cpf: '52998224725' },
+      }),
+    );
+    expect(contacts).toHaveLength(1);
+    expect(contacts[0]).toMatchObject({
+      name: 'Maria Silva',
+      email: 'maria@email.com',
+      phone: '47999991234',
+      whatsAppOrdersCount: 2,
+    });
+  });
+
+  it('does not merge unrelated phone-only contacts', () => {
+    const anonymousPhoneOrder = order({
+      customer: { name: '', email: '', phone: '47999991234', cpf: null },
+    });
+    const first = registerWhatsAppOrderContact([], anonymousPhoneOrder);
+    expect(registerWhatsAppOrderContact(first, anonymousPhoneOrder)).toHaveLength(2);
+  });
+
+  it('matches the signed-in account when every contact field is omitted', () => {
+    const existing = registerWhatsAppOrderContact([], order({ customerId: 'account-1' }));
+    const contacts = registerWhatsAppOrderContact(
+      existing,
+      order({
+        customerId: 'account-1',
+        customer: { name: '', email: '', phone: '', cpf: null },
+      }),
+    );
+    expect(contacts).toHaveLength(1);
+    expect(contacts[0]).toMatchObject({ name: 'Maria Silva', whatsAppOrdersCount: 2 });
+  });
+
   it('registers a new contact from the order', () => {
     const [contact] = registerWhatsAppOrderContact([], order());
     expect(contact).toEqual({

@@ -210,6 +210,22 @@ describe('toCustomerAccount', () => {
 });
 
 describe('toCustomerContact', () => {
+  it('normalizes absent contact fields from a partial identity', () => {
+    const row: Tables<'customer_contacts'> = {
+      id: 'contact-1',
+      name: null,
+      email: null,
+      phone: null,
+      cpf: null,
+      customer_id: 'user-1',
+      whatsapp_orders_count: 1,
+      last_whatsapp_order_at: timestamp,
+      created_at: timestamp,
+      updated_at: timestamp,
+    };
+    expect(toCustomerContact(row)).toMatchObject({ name: '', email: '', phone: '', cpf: null });
+  });
+
   it('maps a contact registered by WhatsApp orders', () => {
     const row: Tables<'customer_contacts'> = {
       id: 'contact-1',
