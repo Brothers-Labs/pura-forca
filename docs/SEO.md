@@ -126,7 +126,7 @@ Lógica testada em `scripts/seo-files.test.ts`. Requer Node 22.18+ (`engines`).
 ## Lançamento (checklist)
 
 - [ ] `EXPO_PUBLIC_APP_ENV=production` e `EXPO_PUBLIC_SITE_URL` com o domínio definitivo.
-- [ ] Remover `X-Robots-Tag: noindex, nofollow` do `vercel.json`.
+- [x] Remover `X-Robots-Tag: noindex, nofollow` do `vercel.json` (18/12/2026).
 - [ ] Domínio próprio com redirecionamento 301 de `www` e de `*.vercel.app`.
 - [ ] Fotos oficiais em CDN (`EXPO_PUBLIC_ASSETS_BASE_URL`).
 - [ ] Deploy Hook ligado ao webhook do Supabase.

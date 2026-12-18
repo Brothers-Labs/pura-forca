@@ -103,9 +103,10 @@ migrations `20261126010000`, `20261130000000` e `20261216000000`, os seeds `stor
    Em `feat/whatsapp-only-sales` (18/12/2026), "Finalizar compra" e as formas de pagamento do
    rodapé saíram também do Mock Mode (comentados no código) e o login não lista mais as contas
    demonstrativas.
-5. **Bloqueio para vender**: merge de `staging` em `main` e variáveis de ambiente na Vercel (ver
-   [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)). Em 18/12/2026 `pura-forca.vercel.app` ainda rodava em
-   Mock Mode: pedidos feitos lá ficam no navegador e não chegam ao banco nem ao admin.
+5. ~~**Variáveis na Vercel**~~: em 18/12/2026 a produção roda com `production` + `supabase` e vende
+   pelo WhatsApp. O `X-Robots-Tag` saiu do `vercel.json` (`chore/production-indexing`). Pendências
+   do lançamento (domínio sem DNS, Site URL do Auth, dados legais vazios, estoque) em
+   [docs/PRODUCTION_READINESS.md](docs/PRODUCTION_READINESS.md).
 6. Decidir pedido de visitante no checkout online: o banco exige `orders.customer_id`.
 7. Credenciais Asaas sandbox e de frete para as próximas etapas.
 

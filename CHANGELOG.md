@@ -7,6 +7,10 @@ tem versões publicadas; as entradas são agrupadas por entrega em `staging`.
 
 ### Alterado
 
+- Lançamento: `vercel.json` deixa de enviar `X-Robots-Tag: noindex, nofollow`, e a loja em produção
+  pode ser indexada. Os previews continuam fora dos buscadores pelo `robots.txt` e pela Vercel.
+- `docs/PRODUCTION_READINESS.md` reescrito para o lançamento pelo WhatsApp, com as pendências
+  verificadas em 18/12/2026 (domínio sem DNS, estoque fictício, dados legais vazios).
 - Nome, e-mail, telefone e CPF opcionais na compra pelo WhatsApp; dados informados continuam
   validados. A mensagem omite campos vazios e opções de pagamento, e termina com
   "Aguarde, em breve você será atendido!". Pedidos anônimos não criam contatos fictícios; o admin
