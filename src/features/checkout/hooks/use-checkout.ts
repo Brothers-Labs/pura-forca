@@ -8,10 +8,12 @@ import { useCartStore } from '@/features/cart/store/cart.store';
 import type { CheckoutRequestInput } from '../models/checkout.schema';
 import type { WhatsAppOrderRequestInput } from '../models/whatsapp-order.schema';
 
-/** Where "Comprar agora" leads: the online checkout, or WhatsApp while there is none. */
+/**
+ * Where "Comprar agora" leads. The store sells only through WhatsApp for now; when the online
+ * checkout returns, restore: `capabilities.onlineCheckout ? '/checkout' : '/checkout/whatsapp'`.
+ */
 export function useCheckoutHref(): Href {
-  const { capabilities } = useDependencies();
-  return capabilities.onlineCheckout ? '/checkout' : '/checkout/whatsapp';
+  return '/checkout/whatsapp';
 }
 
 export function useConfirmCheckout() {

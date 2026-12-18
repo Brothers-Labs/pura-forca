@@ -80,6 +80,7 @@ import {
   type CardTokenizer,
 } from '@/infrastructure/payments/card-tokenizer';
 import { createPaymentProvider } from '@/infrastructure/payments/payment-provider.factory';
+import { unavailablePaymentProvider } from '@/infrastructure/payments/providers/unavailable-payment.provider';
 import { HttpAdminRepository } from '@/infrastructure/repositories/http/http-admin.repository';
 import {
   HttpAuthRepository,
@@ -135,6 +136,10 @@ import {
   SupabaseWhatsAppOrderRepository,
 } from '@/infrastructure/repositories/supabase/supabase-whatsapp-order.repositories';
 import { createShippingProvider } from '@/infrastructure/shipping/shipping-provider.factory';
+import {
+  unavailableAddressLookup,
+  unavailableShippingProvider,
+} from '@/infrastructure/shipping/providers/unavailable-shipping.provider';
 import {
   createAnonymousSupabaseClient,
   createSupabaseClient,
@@ -284,8 +289,12 @@ export function createDependencies(env: AppEnvironment, storage: KeyValueStorage
     ? { database: new MockDatabase(storage), runtime: createMockRuntime(env.mockLatencyInMs) }
     : null;
 
-  const paymentProvider = createPaymentProvider(env.paymentProvider, { http, mock });
-  const shippingProvider = createShippingProvider(env.shippingProvider, { http, mock });
+  const paymentProvider = capabilities.onlineCheckout
+    ? createPaymentProvider(env.paymentProvider, { http, mock })
+    : unavailablePaymentProvider;
+  const shippingProvider = capabilities.shippingQuotes
+    ? createShippingProvider(env.shippingProvider, { http, mock })
+    : unavailableShippingProvider;
 
   const httpRepositories = (): RepositorySet => ({
     ...createHttpStorefrontRepositories(http),
@@ -370,9 +379,11 @@ export function createDependencies(env: AppEnvironment, storage: KeyValueStorage
     stockAlerts: createStockAlertService(repositories.stockAlerts),
     shipping: createShippingService(
       shippingProvider,
-      mock
-        ? new MockAddressLookupAdapter(mock.database, mock.runtime)
-        : new HttpAddressLookupAdapter(http),
+      !capabilities.addressLookup
+        ? unavailableAddressLookup
+        : mock
+          ? new MockAddressLookupAdapter(mock.database, mock.runtime)
+          : new HttpAddressLookupAdapter(http),
     ),
     payments: createPaymentService(paymentProvider),
     checkout: createCheckoutService(repositories.checkout),

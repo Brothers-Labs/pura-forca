@@ -1,6 +1,6 @@
 # Status do projeto — Pura Força
 
-Atualizado em 16/12/2026. Branch de homologação: `staging`.
+Atualizado em 18/12/2026. Branch de homologação: `staging`.
 
 ## Objetivo
 
@@ -100,8 +100,12 @@ migrations `20261126010000`, `20261130000000` e `20261216000000`, os seeds `stor
 4. ~~**Textos comerciais**~~: resolvido em `feat/whatsapp-only-storefront`. Sem checkout online, a
    vitrine esconde parcelamento, preço no Pix, formas de pagamento e frete grátis; os dados
    (`maximum_installments`, `home_benefits`) ficam no banco para quando o checkout voltar.
-5. Merge de `staging` em `main` e variáveis de ambiente na Vercel (ver
-   [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)).
+   Em `feat/whatsapp-only-sales` (18/12/2026), "Finalizar compra" e as formas de pagamento do
+   rodapé saíram também do Mock Mode (comentados no código) e o login não lista mais as contas
+   demonstrativas.
+5. **Bloqueio para vender**: merge de `staging` em `main` e variáveis de ambiente na Vercel (ver
+   [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)). Em 18/12/2026 `pura-forca.vercel.app` ainda rodava em
+   Mock Mode: pedidos feitos lá ficam no navegador e não chegam ao banco nem ao admin.
 6. Decidir pedido de visitante no checkout online: o banco exige `orders.customer_id`.
 7. Credenciais Asaas sandbox e de frete para as próximas etapas.
 
@@ -124,6 +128,8 @@ migrations `20261126010000`, `20261130000000` e `20261216000000`, os seeds `stor
 
 ## Quality gates da última entrega
 
+`feat/whatsapp-only-sales` (18/12/2026): lint, typecheck, 328 testes unitários/integração,
+build web, geração de SEO e 286 testes E2E (4 viewports, nenhum pulado) aprovados localmente.
 `feat/institutional-pages` (17/12/2026): lint, typecheck, 328 testes unitários/integração,
 build web sem cache, geração de SEO e 286 testes E2E (4 viewports, nenhum pulado) aprovados
 localmente; seed aplicado duas vezes no Supabase local (idempotente) e lido como visitante
@@ -242,8 +248,8 @@ A migration `20261216000000_whatsapp_orders.sql` passou em `supabase/tests/whats
   de reais nos campos de valor, inteiros só com dígitos e datas de cupons e promoções com máscara e
   calendário.
 - `feat/institutional-pages`: textos completos das cinco páginas institucionais, seed
-  `supabase/seeds/institutional_pages.sql` (ainda não aplicado em produção) e leitura das seções
-  em markdown no mapper do Supabase.
+  `supabase/seeds/institutional_pages.sql` (aplicado em produção em 17/12/2026, com autorização)
+  e leitura das seções em markdown no mapper do Supabase.
 
 ## Próxima tarefa recomendada
 

@@ -32,7 +32,11 @@ test.describe('fluxo de compra', () => {
     await byTestId(page, 'shipping-calculate').click();
     await byTestId(page, 'shipping-option-shipping_standard').click();
 
-    await byTestId(page, 'cart-checkout').click();
+    // The store sells only through WhatsApp: the cart offers no online checkout, which the mock
+    // mode still serves by its address.
+    await expect(byTestId(page, 'cart-checkout')).toHaveCount(0);
+    await expect(byTestId(page, 'cart-whatsapp-checkout')).toBeVisible();
+    await gotoApp(page, '/checkout');
     await expect(byTestId(page, 'checkout-screen')).toBeVisible();
     await fillCheckoutUntilPayment(page);
 

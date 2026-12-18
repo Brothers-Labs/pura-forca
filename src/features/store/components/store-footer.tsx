@@ -8,7 +8,7 @@ import { useCategoryTree } from '@/features/catalog/hooks/use-catalog';
 import { AppText } from '@/shared/components/app-text';
 import { Container } from '@/shared/components/container';
 import { useBreakpoint } from '@/shared/hooks/use-breakpoint';
-import { colors, radius, spacing } from '@/shared/theme';
+import { colors, spacing } from '@/shared/theme';
 
 import { useNavigation, useStoreSettings } from '../hooks/use-store';
 import type { SocialNetwork } from '../models/store-settings.schema';
@@ -65,7 +65,8 @@ export function StoreFooter() {
     label: category.name,
     href: `/categorias/${category.slug}`,
   }));
-  const paymentBadges = settings?.paymentBadges ?? [];
+  // Payment badges are paused while the store sells only through WhatsApp; see the footer below.
+  // const paymentBadges = settings?.paymentBadges ?? [];
   const legal = settings?.legal;
   const legalLine = [legal?.companyName, legal?.cnpj ? `CNPJ ${legal.cnpj}` : null, legal?.address]
     .filter(Boolean)
@@ -111,20 +112,25 @@ export function StoreFooter() {
               <NewsletterForm />
             </>
           ) : null}
-          {paymentBadges.length > 0 ? (
-            <>
-              <AppText variant="label" color="textInverse" role="heading" aria-level={2}>
-                Formas de pagamento
-              </AppText>
-              <View style={styles.badges}>
-                {paymentBadges.map((badge) => (
-                  <View key={badge} style={styles.paymentBadge}>
-                    <AppText variant="caption">{badge}</AppText>
-                  </View>
-                ))}
-              </View>
-            </>
-          ) : null}
+          {/*
+            The card, Pix and boleto badges promise the online checkout, which is paused while the
+            store sells only through WhatsApp. Restore this block (with `paymentBadges` above and
+            the `badges` and `paymentBadge` styles) when it returns:
+            {paymentBadges.length > 0 ? (
+              <>
+                <AppText variant="label" color="textInverse" role="heading" aria-level={2}>
+                  Formas de pagamento
+                </AppText>
+                <View style={styles.badges}>
+                  {paymentBadges.map((badge) => (
+                    <View key={badge} style={styles.paymentBadge}>
+                      <AppText variant="caption">{badge}</AppText>
+                    </View>
+                  ))}
+                </View>
+              </>
+            ) : null}
+          */}
         </View>
       </Container>
       <View style={styles.bottomBar}>
@@ -164,13 +170,13 @@ const styles = StyleSheet.create({
   link: { minHeight: 28, paddingVertical: 4 },
   socials: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
   social: { flexDirection: 'row', alignItems: 'center', gap: spacing.xxs, minHeight: 44 },
-  badges: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
-  paymentBadge: {
-    backgroundColor: colors.background,
-    borderRadius: radius.sm,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xxs,
-  },
+  // badges: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
+  // paymentBadge: { // also restore the `radius` import
+  //   backgroundColor: colors.background,
+  //   borderRadius: radius.sm,
+  //   paddingHorizontal: spacing.sm,
+  //   paddingVertical: spacing.xxs,
+  // },
   bottomBar: {
     borderTopWidth: 1,
     borderTopColor: colors.darkBorder,

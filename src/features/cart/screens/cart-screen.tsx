@@ -73,14 +73,18 @@ export function CartScreen() {
             <Surface title="Resumo">
               <CouponInput />
               <CartSummary totals={totals} hasShipping={shipping !== null} />
-              {capabilities.onlineCheckout ? (
-                <Button
-                  label="Finalizar compra"
-                  fullWidth
-                  onPress={() => router.push('/checkout')}
-                  testID="cart-checkout"
-                />
-              ) : null}
+              {/*
+                The store sells only through WhatsApp for now. Restore this block when the online
+                checkout returns:
+                {capabilities.onlineCheckout ? (
+                  <Button
+                    label="Finalizar compra"
+                    fullWidth
+                    onPress={() => router.push('/checkout')}
+                    testID="cart-checkout"
+                  />
+                ) : null}
+              */}
               <WhatsAppOrderButton />
               <Button
                 label="Continuar comprando"
