@@ -73,9 +73,11 @@ necessário configurar e implementar os providers reais.
 ### Cabeçalhos
 
 `vercel.json` envia HSTS, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`,
-`Permissions-Policy` e `X-Robots-Tag: noindex, nofollow`. O `X-Robots-Tag` mantém a demonstração fora dos
-buscadores e deve ser removido no lançamento. A Content-Security-Policy fica pendente até os domínios
-de Supabase, Asaas e CDN estarem definidos.
+e `Permissions-Policy`. O `X-Robots-Tag: noindex, nofollow` saiu no lançamento (18/12/2026): a
+indexação passa a ser controlada pelo `robots.txt`, que bloqueia tudo fora de
+`EXPO_PUBLIC_APP_ENV=production`, e pela meta `robots` das páginas privadas. Os previews da Vercel
+recebem `noindex` da própria Vercel. A Content-Security-Policy fica pendente até os domínios de
+Supabase e CDN estarem definidos.
 
 ## Android e iOS
 
