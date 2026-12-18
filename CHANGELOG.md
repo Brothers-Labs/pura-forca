@@ -5,6 +5,14 @@ tem versões publicadas; as entradas são agrupadas por entrega em `staging`.
 
 ## [Não publicado]
 
+### Alterado
+
+- Venda somente pelo WhatsApp em todos os modos (inclusive Mock, o da demonstração na Vercel):
+  o carrinho e a gaveta oferecem apenas "Comprar pelo WhatsApp" e "Comprar agora", no produto,
+  abre o pedido pelo WhatsApp. "Finalizar compra" e as formas de pagamento do rodapé ficaram
+  comentadas no código para voltar junto com o checkout online.
+- A tela de login não exibe mais as contas demonstrativas.
+
 ### Adicionado
 
 - Páginas institucionais completas: Sobre a Pura Força, Política de privacidade (LGPD: controlador,

@@ -56,7 +56,7 @@ function TextLink({ href, label }: { href: string; label: string }) {
 
 export function LoginScreen() {
   const { redirect } = useLocalSearchParams<{ redirect?: string }>();
-  const { isMockMode, capabilities } = useDependencies();
+  const { capabilities } = useDependencies();
   const login = useLogin();
   const { control, handleSubmit } = useForm<z.input<typeof loginSchema>, unknown, LoginInput>({
     resolver: zodResolver(loginSchema),
@@ -74,14 +74,6 @@ export function LoginScreen() {
 
   return (
     <AuthLayout title="Entrar" path="/entrar">
-      {isMockMode ? (
-        <View style={styles.notice}>
-          <AppText variant="caption">
-            Contas demonstrativas (senha Demo@1234): cliente@demo.puraforca.com.br,
-            parceiro@demo.puraforca.com.br e admin@demo.puraforca.com.br.
-          </AppText>
-        </View>
-      ) : null}
       <FormTextField
         control={control}
         name="email"
