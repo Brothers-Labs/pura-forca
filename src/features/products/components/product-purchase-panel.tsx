@@ -123,9 +123,10 @@ export function ProductPurchasePanel({
       <View style={styles.actions}>
         <Button
           label="Comprar agora"
-          // Without online checkout "Comprar agora" opens the WhatsApp order, so it wears its color.
-          variant={capabilities.onlineCheckout ? 'primary' : 'whatsapp'}
-          icon={capabilities.onlineCheckout ? undefined : MessageCircle}
+          // "Comprar agora" opens the WhatsApp order while the store sells only there, so it wears
+          // its color. With the online checkout back: `capabilities.onlineCheckout ? 'primary' : ...`.
+          variant="whatsapp"
+          icon={MessageCircle}
           fullWidth
           disabled={!isAvailable}
           onPress={() => buy(true)}
