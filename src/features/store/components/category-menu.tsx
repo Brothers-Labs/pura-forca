@@ -4,9 +4,13 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { useCategoryTree } from '@/features/catalog/hooks/use-catalog';
 import { AppText } from '@/shared/components/app-text';
 import { Container } from '@/shared/components/container';
+import { Skeleton } from '@/shared/components/state-views';
 import { useBreakpoint } from '@/shared/hooks/use-breakpoint';
 import { useInteractionState } from '@/shared/hooks/use-interaction-state';
 import { colors, spacing } from '@/shared/theme';
+
+/** Placeholders shown beside "Todos" while the categories load, so the bar keeps its shape. */
+const MENU_PLACEHOLDER_COUNT = 7;
 
 function MenuLink({ href, label, isActive }: { href: Href; label: string; isActive: boolean }) {
   const { isHovered, handlers } = useInteractionState();
@@ -20,7 +24,7 @@ function MenuLink({ href, label, isActive }: { href: Href; label: string; isActi
 }
 
 export function CategoryMenu() {
-  const { data: tree } = useCategoryTree();
+  const { data: tree, isPending } = useCategoryTree();
   const pathname = usePathname();
   const { isDesktop } = useBreakpoint();
   const items = [
@@ -36,12 +40,22 @@ export function CategoryMenu() {
   const links = items.map((item) => (
     <MenuLink key={item.key} href={item.href} label={item.label} isActive={item.isActive} />
   ));
+  const placeholders = isPending
+    ? Array.from({ length: MENU_PLACEHOLDER_COUNT }, (_, index) => (
+        <View key={`placeholder-${index}`} style={styles.item}>
+          <Skeleton width={96} height={14} style={styles.placeholder} />
+        </View>
+      ))
+    : null;
 
   return (
     <View style={styles.bar} role="navigation" aria-label="Categorias">
       <Container>
         {isDesktop ? (
-          <View style={styles.desktopRow}>{links}</View>
+          <View style={styles.desktopRow}>
+            {links}
+            {placeholders}
+          </View>
         ) : (
           <ScrollView
             horizontal
@@ -49,6 +63,7 @@ export function CategoryMenu() {
             contentContainerStyle={styles.scrollRow}
           >
             {links}
+            {placeholders}
           </ScrollView>
         )}
       </Container>
@@ -73,4 +88,6 @@ const styles = StyleSheet.create({
     borderBottomColor: 'transparent',
   },
   itemActive: { borderBottomColor: colors.textPrimary },
+  // The bar shares the skeleton's surface color, so its placeholders use the border tone.
+  placeholder: { backgroundColor: colors.border },
 });

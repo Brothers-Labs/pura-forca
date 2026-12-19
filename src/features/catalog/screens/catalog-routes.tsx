@@ -1,11 +1,14 @@
 import { useLocalSearchParams } from 'expo-router';
+import { StyleSheet, View } from 'react-native';
 
 import { useBrands, useCategoryTree } from '@/features/catalog/hooks/use-catalog';
+import { ProductGrid } from '@/features/products/components/product-grid';
 import { SearchFallbackShelf } from '@/features/search/components/search-fallback-shelf';
 import { StoreScreen } from '@/features/store/components/store-screen';
 import { Seo } from '@/shared/components/seo';
-import { EmptyState, ErrorState, LoadingIndicator } from '@/shared/components/state-views';
+import { EmptyState, ErrorState, Skeleton } from '@/shared/components/state-views';
 import { useIsHydrated } from '@/shared/hooks/use-is-hydrated';
+import { spacing } from '@/shared/theme';
 
 import {
   allProductsScope,
@@ -64,6 +67,16 @@ export function SearchScreen() {
   );
 }
 
+/** Title and product grid placeholders while the category or brand is resolved. */
+function CatalogSkeleton() {
+  return (
+    <View style={styles.catalogSkeleton}>
+      <Skeleton height={32} width="35%" />
+      <ProductGrid products={[]} isLoading skeletonCount={8} />
+    </View>
+  );
+}
+
 function MissingScope({ title }: { title: string }) {
   return (
     <StoreScreen>
@@ -89,7 +102,7 @@ export function CategoryScreen() {
   if (isPending || (!page && isStale))
     return (
       <StoreScreen>
-        <LoadingIndicator />
+        <CatalogSkeleton />
       </StoreScreen>
     );
   if (!page) return <MissingScope title="Categoria não encontrada" />;
@@ -120,7 +133,7 @@ export function BrandScreen() {
   if (isPending)
     return (
       <StoreScreen>
-        <LoadingIndicator />
+        <CatalogSkeleton />
       </StoreScreen>
     );
   if (isError)
@@ -144,3 +157,7 @@ export function BrandScreen() {
     />
   );
 }
+
+const styles = StyleSheet.create({
+  catalogSkeleton: { gap: spacing.lg },
+});

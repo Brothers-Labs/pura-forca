@@ -9,12 +9,13 @@ import { AppText } from '@/shared/components/app-text';
 import { Button } from '@/shared/components/button';
 import { Breadcrumb } from '@/shared/components/navigation-elements';
 import { Seo } from '@/shared/components/seo';
-import { EmptyState, ErrorState, LoadingIndicator } from '@/shared/components/state-views';
+import { EmptyState, ErrorState } from '@/shared/components/state-views';
 import { Surface } from '@/shared/components/surface';
 import { useBreakpoint } from '@/shared/hooks/use-breakpoint';
 import { spacing } from '@/shared/theme';
 
 import { CartItemRow } from '../components/cart-item-row';
+import { CartItemsSkeleton } from '../components/cart-items-skeleton';
 import { CartSummary } from '../components/cart-summary';
 import { CouponInput } from '../components/coupon-input';
 import { WhatsAppOrderButton } from '../components/whatsapp-order-button';
@@ -43,7 +44,7 @@ export function CartScreen() {
         Carrinho
       </AppText>
       {isLoadingQuote ? (
-        <LoadingIndicator />
+        <CartItemsSkeleton />
       ) : quoteError ? (
         <View style={{ gap: spacing.md }}>
           <ErrorState error={quoteError} onRetry={retryQuote} />

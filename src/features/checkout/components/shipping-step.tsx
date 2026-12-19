@@ -8,7 +8,7 @@ import { useShippingQuote } from '@/features/shipping/hooks/use-shipping';
 import type { ShippingOption } from '@/features/shipping/models/shipping.schema';
 import { AppText } from '@/shared/components/app-text';
 import { Button } from '@/shared/components/button';
-import { LoadingIndicator } from '@/shared/components/state-views';
+import { ListSkeleton } from '@/shared/components/state-views';
 import { spacing } from '@/shared/theme';
 
 export function ShippingStep({
@@ -47,7 +47,7 @@ export function ShippingStep({
 
   return (
     <View style={styles.container}>
-      {quote.isPending ? <LoadingIndicator label="Calculando frete…" /> : null}
+      {quote.isPending ? <ListSkeleton label="Calculando frete…" rows={2} /> : null}
       {quote.isError ? (
         <View style={styles.error} role="alert">
           <AppText color="danger" testID="checkout-shipping-error">

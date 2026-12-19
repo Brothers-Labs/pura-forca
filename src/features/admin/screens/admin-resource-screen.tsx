@@ -4,7 +4,7 @@ import { getErrorMessage } from '@/core/errors/app-error';
 import { ActionMenu } from '@/shared/components/action-menu';
 import { Button } from '@/shared/components/button';
 import { ConfirmDialog } from '@/shared/components/modal-dialog';
-import { EmptyState, ErrorState, LoadingIndicator } from '@/shared/components/state-views';
+import { EmptyState, ErrorState, TableSkeleton } from '@/shared/components/state-views';
 import { Surface } from '@/shared/components/surface';
 import { toast } from '@/shared/components/toast';
 import { slugify } from '@/shared/utils/text';
@@ -183,7 +183,7 @@ export function AdminResourceScreen<Resource extends ListedAdminResource>({
           onPress={() => setEditing(definition.createEmpty())}
         />
       ) : null}
-      {list.isPending ? <LoadingIndicator /> : null}
+      {list.isPending ? <TableSkeleton /> : null}
       {list.isError ? <ErrorState error={list.error} onRetry={() => void list.refetch()} /> : null}
       {list.data?.length === 0 ? <EmptyState title="Nenhum registro" /> : null}
       {list.data && list.data.length > 0 ? (

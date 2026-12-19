@@ -110,11 +110,11 @@ export const ProductCard = memo(ProductCardComponent);
 export function ProductCardSkeleton() {
   return (
     <View style={styles.card}>
-      <Skeleton height={160} />
-      <Skeleton height={14} width="80%" />
-      <Skeleton height={12} width="50%" />
-      <Skeleton height={22} width="60%" />
-      <Skeleton height={36} style={styles.skeletonButton} />
+      <Skeleton height={160} style={styles.skeletonBlock} />
+      <Skeleton height={14} width="80%" style={styles.skeletonBlock} />
+      <Skeleton height={12} width="50%" style={styles.skeletonBlock} />
+      <Skeleton height={22} width="60%" style={styles.skeletonBlock} />
+      <Skeleton height={36} style={[styles.skeletonBlock, styles.skeletonButton]} />
     </View>
   );
 }
@@ -138,5 +138,7 @@ const styles = StyleSheet.create({
   name: { minHeight: 36 },
   footer: { marginTop: 'auto', gap: spacing.sm },
   unavailable: { gap: spacing.xs, minHeight: 64, justifyContent: 'center' },
+  // The card shares the skeleton's gray, so its placeholders use the darker border tone.
+  skeletonBlock: { backgroundColor: colors.border },
   skeletonButton: { borderRadius: radius.pill },
 });

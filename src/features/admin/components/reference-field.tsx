@@ -7,7 +7,7 @@ import { AppText } from '@/shared/components/app-text';
 import { ModalDialog } from '@/shared/components/modal-dialog';
 import { Listbox } from '@/shared/components/listbox';
 import { Checkbox } from '@/shared/components/selection-controls';
-import { LoadingIndicator } from '@/shared/components/state-views';
+import { ListSkeleton } from '@/shared/components/state-views';
 import { TextField } from '@/shared/components/text-field';
 import { useInteractionState } from '@/shared/hooks/use-interaction-state';
 import { colors, layout, radius, spacing } from '@/shared/theme';
@@ -263,7 +263,7 @@ export function ReferenceField(props: ReferenceFieldProps) {
           autoFocus
           testID={`${testID}-search`}
         />
-        {isLoading ? <LoadingIndicator /> : null}
+        {isLoading ? <ListSkeleton rows={2} /> : null}
         <Listbox id={listboxId} label={label}>
           <View style={styles.options}>
             {!props.isMultiple && props.isOptional && search.trim() === '' ? (

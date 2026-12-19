@@ -6,7 +6,7 @@ import { usePaymentMethods } from '@/features/payments/hooks/use-payment-methods
 import { AppText } from '@/shared/components/app-text';
 import { Button } from '@/shared/components/button';
 import { Chip, RadioOption } from '@/shared/components/selection-controls';
-import { ErrorState, LoadingIndicator } from '@/shared/components/state-views';
+import { ErrorState, ListSkeleton } from '@/shared/components/state-views';
 import { TextField } from '@/shared/components/text-field';
 import { colors, radius, spacing } from '@/shared/theme';
 import { onlyDigits } from '@/shared/utils/document';
@@ -45,7 +45,7 @@ export function PaymentStep({
   const [card, setCard] = useState<CardForm>(emptyCard);
   const [errors, setErrors] = useState<Partial<Record<keyof CardForm, string>>>({});
 
-  if (methodsQuery.isPending) return <LoadingIndicator label="Carregando formas de pagamento…" />;
+  if (methodsQuery.isPending) return <ListSkeleton label="Carregando formas de pagamento…" />;
   if (methodsQuery.isError)
     return <ErrorState error={methodsQuery.error} onRetry={() => void methodsQuery.refetch()} />;
 
