@@ -284,7 +284,10 @@ test.describe('usabilidade do admin', () => {
     await byTestId(page, 'field-position').fill('5');
     await byTestId(page, 'field-manufacturerId').click();
     await byTestId(page, 'field-manufacturerId-search').fill('Nutra Gold');
+    // The reference query is asynchronous; Enter only selects a listed result.
+    await expect(page.getByRole('option', { name: 'Nutra Gold', exact: true })).toBeVisible();
     await byTestId(page, 'field-manufacturerId-search').press('Enter');
+    await expect(byTestId(page, 'field-manufacturerId')).toContainText('Nutra Gold');
     await expect(summary).toHaveCount(0);
     await byTestId(page, 'entity-save').click();
     await expect(page.getByText('Alterações salvas.')).toBeVisible();

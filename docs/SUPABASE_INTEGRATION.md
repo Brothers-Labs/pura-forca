@@ -1,8 +1,29 @@
 # Integração com Supabase
 
 Projeto remoto: `pura-forca-backend` (`jrrcflsfzyvqkaemujuj`), marcado pelo CLI como **produção**.
-Toda a auditoria desta etapa foi feita em modo somente leitura (`db dump`, consultas com a chave
-publicável). Nenhuma migration, seed ou alteração de dados foi aplicada no remoto.
+A auditoria inicial foi feita em modo somente leitura (`db dump`, consultas com a chave
+publicável), sem aplicar migrations, seeds ou alterações de dados. A publicação posterior está
+registrada abaixo.
+
+## Estado da publicação em 18/12/2026
+
+Aplicadas no projeto `pura-forca-backend`, após revisão, testes de PostgreSQL no CI e dry-run:
+
+- `20261218010000_optional_whatsapp_identification.sql`: identificação opcional nos pedidos.
+- `20261218020000_server_whatsapp_message_context.sql`: contexto da mensagem registrado pelo banco.
+- `20261218030000_whatsapp_cart_quote.sql`: cotação somente de leitura para itens, estoque e cupons.
+- `20261218040000_whatsapp_order_aggregate_stock.sql`: estoque agregado e revalidação do destino nos reenvios.
+
+A aplicação usou o projeto remoto explícito e `--skip-vault`, sem seeds ou alterações de roles.
+O histórico remoto confirmou todas as versões. Antes da aplicação, foi salvo um backup privado
+das funções, constraints, colunas e tabelas de pedidos, itens e contatos em
+`%LOCALAPPDATA%/PuraForca/backups/20261218-173741-pedidos/`.
+
+A API pública de produção foi verificada com uma cotação de variante ativa: preços coincidiram
+com o catálogo do servidor e um cupom inexistente retornou rejeição explícita. Essa verificação
+não criou pedidos nem enviou mensagens. O frontend e a publicação automática seguem o processo
+descrito em [PUBLICACAO_PRODUCAO.md](PUBLICACAO_PRODUCAO.md); fazer merge exige acompanhar também
+o job de publicação e a configuração dos secrets do GitHub.
 
 ## Ativação
 
