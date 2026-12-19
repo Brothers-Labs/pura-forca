@@ -13,7 +13,12 @@ import { withBackendCapability } from '@/features/store/components/with-backend-
 import { AppText } from '@/shared/components/app-text';
 import { Button } from '@/shared/components/button';
 import { Seo } from '@/shared/components/seo';
-import { EmptyState, ErrorState, LoadingIndicator } from '@/shared/components/state-views';
+import {
+  EmptyState,
+  ErrorState,
+  ListSkeleton,
+  PageSkeleton,
+} from '@/shared/components/state-views';
 import { Surface, SummaryRow } from '@/shared/components/surface';
 import { TextField } from '@/shared/components/text-field';
 import { toast } from '@/shared/components/toast';
@@ -49,7 +54,7 @@ function OrdersListPage() {
 
   return (
     <AccountShell title="Meus pedidos" path="/minha-conta/pedidos">
-      {isPending ? <LoadingIndicator /> : null}
+      {isPending ? <ListSkeleton /> : null}
       {failed ? (
         <ErrorState
           error={failed.error}
@@ -194,7 +199,7 @@ function OrderDetailPage() {
   const { data, isPending, isError, error, refetch } = useOrder(typeof id === 'string' ? id : '');
   return (
     <AccountShell title="Detalhes do pedido" path="/minha-conta/pedidos">
-      {isPending ? <LoadingIndicator /> : null}
+      {isPending ? <PageSkeleton paragraphs={2} /> : null}
       {isError ? <ErrorState error={error} onRetry={() => void refetch()} /> : null}
       {data ? <OrderDetails order={data} /> : null}
     </AccountShell>

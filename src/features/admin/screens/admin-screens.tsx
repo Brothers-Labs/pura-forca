@@ -27,7 +27,13 @@ import { Badge, type BadgeTone } from '@/shared/components/badge';
 import { Button } from '@/shared/components/button';
 import { ConfirmDialog } from '@/shared/components/modal-dialog';
 import { Chip } from '@/shared/components/selection-controls';
-import { ErrorState, LoadingIndicator } from '@/shared/components/state-views';
+import {
+  ErrorState,
+  FormSkeleton,
+  ListSkeleton,
+  MetricsSkeleton,
+  TableSkeleton,
+} from '@/shared/components/state-views';
 import { Surface } from '@/shared/components/surface';
 import { toast } from '@/shared/components/toast';
 import { useBreakpoint } from '@/shared/hooks/use-breakpoint';
@@ -115,7 +121,7 @@ function PeriodPerformance() {
       <AppText variant="caption" color="textSecondary">
         Comparado com {selected?.previousLabel}.
       </AppText>
-      {report.isPending ? <LoadingIndicator /> : null}
+      {report.isPending ? <MetricsSkeleton /> : null}
       {report.error ? <ErrorState error={report.error} onRetry={() => void report.refetch()} /> : null}
       {comparison ? (
         <View style={styles.metrics} testID="dashboard-period">
@@ -203,7 +209,7 @@ export function AdminDashboardScreen() {
   return (
     <AdminShell title="Dashboard">
       <PeriodPerformance />
-      {dashboard.isPending ? <LoadingIndicator /> : null}
+      {dashboard.isPending ? <MetricsSkeleton count={3} /> : null}
       {dashboard.isError ? <ErrorState error={dashboard.error} onRetry={() => void dashboard.refetch()} /> : null}
       {data ? (
         <Surface title="Situação atual">
@@ -305,7 +311,7 @@ export function AdminOrdersScreen() {  const orders = useAdminOrders();
 
   return (
     <AdminShell title="Pedidos" openPanelKey={selectedId}>
-      {orders.isPending ? <LoadingIndicator /> : null}
+      {orders.isPending ? <TableSkeleton columns={5} /> : null}
       {orders.isError ? <ErrorState error={orders.error} onRetry={() => void orders.refetch()} /> : null}
       {selected ? (
         <Surface title={`Pedido ${selected.number}`}>
@@ -415,7 +421,7 @@ export function AdminWhatsAppOrdersScreen() {
         marcado como convertido. Pedidos em aberto sem atualização por {WHATSAPP_ORDER_EXPIRATION_IN_DAYS} dias expiram
         automaticamente.
       </AppText>
-      {orders.isPending ? <LoadingIndicator /> : null}
+      {orders.isPending ? <TableSkeleton columns={5} /> : null}
       {orders.isError ? <ErrorState error={orders.error} onRetry={() => void orders.refetch()} /> : null}
       {orders.data?.length === 0 ? (
         <AppText variant="small" testID="admin-whatsapp-orders-empty">
@@ -505,7 +511,7 @@ export function AdminCustomersScreen() {
         Quem informa dados de contato ao comprar pelo WhatsApp pode ser cadastrado mesmo sem conta no site.
         Pedidos sem identificação continuam na lista de pedidos, sem criar um contato fictício.
       </AppText>
-      {customers.isPending ? <LoadingIndicator /> : null}
+      {customers.isPending ? <TableSkeleton columns={5} /> : null}
       {customers.isError ? <ErrorState error={customers.error} onRetry={() => void customers.refetch()} /> : null}
       {customers.data ? (
         <DataTable
@@ -560,7 +566,7 @@ export function AdminCommissionsScreen() {  const commissions = useAdminCommissi
         Comissões devem ser aprovadas apenas após a confirmação do pagamento do pedido. Ao torná-las disponíveis, o
         valor é creditado na carteira do parceiro.
       </AppText>
-      {commissions.isPending ? <LoadingIndicator /> : null}
+      {commissions.isPending ? <TableSkeleton columns={5} /> : null}
       {commissions.isError ? <ErrorState error={commissions.error} onRetry={() => void commissions.refetch()} /> : null}
       {commissions.data ? (
         <DataTable
@@ -631,7 +637,7 @@ export function AdminHomeScreen() {
 
   return (
     <AdminShell title="Seções da Home">
-      {sections.isPending ? <LoadingIndicator /> : null}
+      {sections.isPending ? <ListSkeleton rows={5} /> : null}
       {sections.isError ? <ErrorState error={sections.error} onRetry={() => void sections.refetch()} /> : null}
       <Surface title="Seções da Home">
         {ordered.map((section, index) => (
@@ -712,7 +718,7 @@ export function AdminSettingsScreen() {
   const save = useSaveSettings();
   return (
     <AdminShell title="Configurações">
-      {settings.isPending ? <LoadingIndicator /> : null}
+      {settings.isPending ? <FormSkeleton fields={6} /> : null}
       {settings.isError ? <ErrorState error={settings.error} onRetry={() => void settings.refetch()} /> : null}
       {settings.data ? (
         <Surface>

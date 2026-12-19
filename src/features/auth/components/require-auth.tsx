@@ -3,7 +3,7 @@ import { ShieldAlert } from 'lucide-react-native';
 import type { PropsWithChildren } from 'react';
 
 import type { UserRole } from '@/features/customers/models/customer.schema';
-import { EmptyState, LoadingIndicator } from '@/shared/components/state-views';
+import { EmptyState, PageSkeleton } from '@/shared/components/state-views';
 
 import { useSession } from '../hooks/use-auth';
 
@@ -18,7 +18,7 @@ export function RequireAuth({
   const { user, hasHydrated } = useSession();
   const pathname = usePathname();
 
-  if (!hasHydrated) return <LoadingIndicator label="Verificando sessão…" />;
+  if (!hasHydrated) return <PageSkeleton label="Verificando sessão…" paragraphs={2} />;
   if (!user) return <Redirect href={{ pathname: '/entrar', params: { redirect: pathname } }} />;
   if (roles && !roles.includes(user.role)) {
     return (
@@ -31,4 +31,3 @@ export function RequireAuth({
   }
   return children;
 }
-

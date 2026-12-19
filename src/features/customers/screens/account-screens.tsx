@@ -13,7 +13,12 @@ import { Button } from '@/shared/components/button';
 import { FormTextField } from '@/shared/components/form-text-field';
 import { ConfirmDialog } from '@/shared/components/modal-dialog';
 import { Checkbox } from '@/shared/components/selection-controls';
-import { EmptyState, ErrorState, LoadingIndicator } from '@/shared/components/state-views';
+import {
+  EmptyState,
+  ErrorState,
+  FormSkeleton,
+  ListSkeleton,
+} from '@/shared/components/state-views';
 import { Surface } from '@/shared/components/surface';
 import { toast } from '@/shared/components/toast';
 import { spacing } from '@/shared/theme';
@@ -110,7 +115,7 @@ export function ProfileScreen() {
   const { data, isPending, isError, error, refetch } = useProfile();
   return (
     <AccountShell title="Minha conta" path="/minha-conta">
-      {isPending ? <LoadingIndicator /> : null}
+      {isPending ? <FormSkeleton /> : null}
       {isError ? <ErrorState error={error} onRetry={() => void refetch()} /> : null}
       {data ? <ProfileForm customer={data} /> : null}
     </AccountShell>
@@ -223,7 +228,7 @@ export function AddressesScreen() {
       ) : (
         <Button label="Adicionar endereço" onPress={() => setEditing('new')} />
       )}
-      {isPending ? <LoadingIndicator /> : null}
+      {isPending ? <ListSkeleton rows={2} /> : null}
       {isError ? <ErrorState error={error} onRetry={() => void refetch()} /> : null}
       {data?.length === 0 ? <EmptyState title="Nenhum endereço cadastrado" /> : null}
       {data?.map((address) => (

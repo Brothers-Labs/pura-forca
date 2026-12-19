@@ -7,6 +7,12 @@ tem versões publicadas; as entradas são agrupadas por entrega em `staging`.
 
 ### Alterado
 
+- Carregamento com skeleton em todo o site: o indicador giratório deu lugar a placeholders no
+  formato do conteúdo (grade de produtos, página do produto, carrinho, menu de categorias, páginas
+  de texto, listas, formulários, tabelas e indicadores do admin), estáticos e anunciados a leitores
+  de tela como "Carregando…". Componentes em `src/shared/components/state-views.tsx`.
+- Cupom de desconto de volta no carrinho, validado para a compra pelo WhatsApp; o cupom aplicado
+  segue para a mensagem do pedido com o desconto cadastrado.
 - Lançamento: `vercel.json` deixa de enviar `X-Robots-Tag: noindex, nofollow`, e a loja em produção
   pode ser indexada. Os previews continuam fora dos buscadores pelo `robots.txt` e pela Vercel.
 - `docs/PRODUCTION_READINESS.md` reescrito para o lançamento pelo WhatsApp, com as pendências
