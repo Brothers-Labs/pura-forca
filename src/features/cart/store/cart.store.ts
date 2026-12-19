@@ -16,7 +16,7 @@ export type AddToCartResult =
 interface CartState extends Cart {
   readonly isDrawerOpen: boolean;
   addItem(item: NewCartItem, quantity: number): AddToCartResult;
-  updateQuantity(itemId: string, quantity: number): void;
+  updateQuantity(itemId: string, quantity: number, availableQuantity?: number): void;
   removeItem(itemId: string): void;
   applyCoupon(code: string): void;
   removeCoupon(): void;
@@ -65,12 +65,15 @@ export const useCartStore = create<CartState>()(
           : { status: 'added', quantity: finalQuantity };
       },
 
-      updateQuantity: (itemId, quantity) =>
+      updateQuantity: (itemId, quantity, availableQuantity) =>
         set((state) =>
           withItems(
             state.items.map((item) =>
               item.id === itemId
-                ? { ...item, quantity: clampQuantity(quantity, item.maxQuantity) }
+                ? {
+                    ...item,
+                    quantity: clampQuantity(quantity, availableQuantity ?? item.maxQuantity),
+                  }
                 : item,
             ),
           ),

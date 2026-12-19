@@ -23,12 +23,12 @@ const envSchema = z
     supabasePublishableKey: z.string(),
   })
   .superRefine((value, context) => {
-    // Demonstration data must never be served as real offers.
-    if (value.appEnv === 'production' && value.dataSource === 'mock') {
+    // Every production business domain is served by Supabase; other modes are for development/tests.
+    if (value.appEnv === 'production' && value.dataSource !== 'supabase') {
       context.addIssue({
         code: 'custom',
         path: ['dataSource'],
-        message: 'EXPO_PUBLIC_DATA_SOURCE=mock is not allowed when EXPO_PUBLIC_APP_ENV=production.',
+        message: `EXPO_PUBLIC_DATA_SOURCE=${value.dataSource} is not allowed when EXPO_PUBLIC_APP_ENV=production. Use supabase.`,
       });
     }
     if (value.dataSource !== 'supabase') return;

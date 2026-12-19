@@ -85,6 +85,13 @@ try {
     throw new Error('Database regressions did not report success.');
   }
   console.log('ALL WHATSAPP ORDER TESTS PASSED');
+  const quoteResult = sql(
+    readFileSync(new URL('../supabase/tests/whatsapp_cart_quote.sql', import.meta.url), 'utf8'),
+  );
+  if (!quoteResult.includes('ALL WHATSAPP CART QUOTE TESTS PASSED')) {
+    throw new Error('Cart quote regressions did not report success.');
+  }
+  console.log('ALL WHATSAPP CART QUOTE TESTS PASSED');
 } catch (error) {
   console.error(error instanceof Error ? error.message : String(error));
   process.exitCode = 1;

@@ -28,6 +28,13 @@ export const whatsAppOrderRowSchema = z.object({
   order_number: z.number().int(),
   channel_id: z.string(),
   customer_id: z.string().nullable(),
+  message_context: z
+    .object({
+      store_name: z.string(),
+      greeting: z.string().nullable(),
+      phone_number: z.string(),
+    })
+    .nullish(),
   customer_name: z.string().nullable(),
   customer_email: z.string().nullable(),
   customer_phone: z.string().nullable(),
@@ -56,6 +63,13 @@ export function toWhatsAppOrder(value: unknown): WhatsAppOrder {
     number: `WA-${row.data.order_number}`,
     channelId: row.data.channel_id,
     customerId: row.data.customer_id,
+    messageContext: row.data.message_context
+      ? {
+          storeName: row.data.message_context.store_name,
+          greeting: row.data.message_context.greeting,
+          phoneNumber: row.data.message_context.phone_number,
+        }
+      : null,
     customer: {
       name: row.data.customer_name,
       email: row.data.customer_email,

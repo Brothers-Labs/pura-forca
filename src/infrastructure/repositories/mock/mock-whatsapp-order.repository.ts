@@ -138,6 +138,11 @@ export class MockWhatsAppOrderRepository implements WhatsAppOrderRepository {
       id: generateId('whatsapp_order'),
       number: nextWhatsAppOrderNumber(orders),
       channelId: channel.id,
+      messageContext: {
+        storeName: settings.name,
+        greeting: settings.whatsAppOrder.greeting,
+        phoneNumber: channel.phoneNumber,
+      },
       customerId,
       customer: request.customer,
       items: lines.map(({ item }) => ({

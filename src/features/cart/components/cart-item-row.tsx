@@ -42,7 +42,7 @@ export function CartItemRow({ item, isCompact = false }: { item: CartItem; isCom
             value={item.quantity}
             max={Math.min(item.maxQuantity, MAX_QUANTITY_PER_ITEM)}
             itemLabel={item.name}
-            onChange={(quantity) => updateQuantity(item.id, quantity)}
+            onChange={(quantity) => updateQuantity(item.id, quantity, item.maxQuantity)}
           />
           <IconButton
             icon={Trash2}
@@ -53,7 +53,7 @@ export function CartItemRow({ item, isCompact = false }: { item: CartItem; isCom
         </View>
       </View>
       <AppText variant="bodyStrong" style={styles.total}>
-        {formatCurrency(calculateLineTotal(item))}
+        {formatCurrency(item.lineTotalInCents ?? calculateLineTotal(item))}
       </AppText>
     </View>
   );

@@ -47,6 +47,39 @@ function buildRow(overrides: Partial<WhatsAppOrderRow> = {}): WhatsAppOrderRow {
 }
 
 describe('toWhatsAppOrder', () => {
+  it('maps the authoritative server message context', () => {
+    expect(
+      toWhatsAppOrder(
+        buildRow({
+          message_context: {
+            store_name: 'Pura Força',
+            greeting: 'Saudação registrada',
+            phone_number: '5547999658995',
+          },
+        }),
+      ).messageContext,
+    ).toEqual({
+      storeName: 'Pura Força',
+      greeting: 'Saudação registrada',
+      phoneNumber: '5547999658995',
+    });
+  });
+
+  it('keeps legacy orders readable without inventing missing message context', () => {
+    expect(toWhatsAppOrder(buildRow()).messageContext).toBeNull();
+    expect(() =>
+      toWhatsAppOrder(
+        buildRow({
+          message_context: {
+            store_name: '',
+            greeting: null,
+            phone_number: 'invalid',
+          },
+        }),
+      ),
+    ).toThrow(expect.objectContaining({ code: 'INVALID_RESPONSE' }));
+  });
+
   it('maps the database row to the domain order, items in position order', () => {
     const order = toWhatsAppOrder(buildRow());
 

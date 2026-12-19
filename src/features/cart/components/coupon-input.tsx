@@ -16,8 +16,10 @@ import { useCartStore } from '../store/cart.store';
 
 /** Hidden while the data source cannot validate coupons, so none is promised at checkout. */
 export function CouponInput({ channel = 'site' }: { readonly channel?: SalesChannel }) {
-  const { capabilities } = useDependencies();
-  return capabilities.coupons ? <CouponField channel={channel} /> : null;
+  const { capabilities, cartQuotes } = useDependencies();
+  return capabilities.coupons || (channel === 'whatsapp' && Boolean(cartQuotes)) ? (
+    <CouponField channel={channel} />
+  ) : null;
 }
 
 function CouponField({ channel }: { readonly channel: SalesChannel }) {
