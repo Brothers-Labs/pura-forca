@@ -1099,6 +1099,7 @@ export type Database = {
           discount_cents: number
           id: string
           idempotency_key: string
+          message_context: Json | null
           order_number: number
           paid_at: string | null
           partner_id: string | null
@@ -2700,6 +2701,7 @@ export type Database = {
           estimated_total_cents: number
           id?: string
           idempotency_key: string
+          message_context?: Json | null
           order_number?: number
           status?: string
           subtotal_cents: number
@@ -2721,6 +2723,7 @@ export type Database = {
           estimated_total_cents?: number
           id?: string
           idempotency_key?: string
+          message_context?: Json | null
           order_number?: number
           status?: string
           subtotal_cents?: number
@@ -2779,6 +2782,10 @@ export type Database = {
       }
     }
     Functions: {
+      quote_whatsapp_cart: {
+        Args: { p_items: Json; p_coupon_code?: string | null }
+        Returns: Json
+      }
       create_whatsapp_order: {
         Args: {
           p_channel_id: string

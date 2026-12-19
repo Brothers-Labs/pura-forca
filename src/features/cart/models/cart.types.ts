@@ -14,6 +14,8 @@ export interface CartItem {
   readonly categoryId: string;
   readonly manufacturerId: string;
   readonly unitPriceInCents: number;
+  /** Authoritative line total supplied by the server quote; absent only in local demo mode. */
+  readonly lineTotalInCents?: number;
   readonly compareAtPriceInCents: number | null;
   readonly quantity: number;
   readonly maxQuantity: number;

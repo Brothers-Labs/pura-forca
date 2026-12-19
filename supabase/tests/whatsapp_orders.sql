@@ -37,7 +37,9 @@ INSERT INTO public.inventory (variant_id, on_hand, reserved) VALUES
   ('40000000-0000-0000-0000-000000000002', 5, 0),
   ('40000000-0000-0000-0000-000000000003', 3, 1);
 
-INSERT INTO public.store_settings (key, value, is_public) VALUES ('whatsapp_order', '{"enabled":true}', true);
+INSERT INTO public.store_settings (key, value, is_public) VALUES
+  ('store_name', '"Loja de Teste"', true),
+  ('whatsapp_order', '{"enabled":true,"greeting":"Olá do banco"}', true);
 INSERT INTO public.whatsapp_channels (id, label, phone_number, active) VALUES
   ('50000000-0000-0000-0000-000000000001', 'Vendas', '5547999658995', true),
   ('50000000-0000-0000-0000-000000000002', 'Inativo', '5547999658996', false);
@@ -495,5 +497,130 @@ BEGIN
   ASSERT EXISTS (SELECT 1 FROM public.whatsapp_orders WHERE id = (o->>'id')::uuid), 'customer reads own optional order';
 END $$;
 COMMIT;
+
+-- The outbound message and destination are a server snapshot, never cart-supplied data.
+BEGIN;
+UPDATE public.store_settings SET value = '"Loja de Teste"' WHERE key = 'store_name';
+UPDATE public.store_settings SET value = '{"enabled":true,"greeting":"Olá do banco"}' WHERE key = 'whatsapp_order';
+UPDATE public.whatsapp_channels SET phone_number = '5547999658995', active = true
+ WHERE id = '50000000-0000-0000-0000-000000000001';
+UPDATE public.product_variants SET price_cents = 17700
+ WHERE id = '40000000-0000-0000-0000-000000000002';
+UPDATE public.products SET name = 'Produto atualizado no banco'
+ WHERE id = '30000000-0000-0000-0000-000000000001';
+INSERT INTO public.coupons (code, name, discount_type, discount_percentage, active, sales_channel)
+VALUES ('SNAPSHOT10', 'Snapshot', 'percentage', 10, true, 'whatsapp');
+SET LOCAL role anon;
+DO $$
+DECLARE o jsonb;
+BEGIN
+  o := public.create_whatsapp_order('idem-snapshot-0001', '50000000-0000-0000-0000-000000000001', '{}',
+    '[{"productId":"30000000-0000-0000-0000-000000000001","variantId":"40000000-0000-0000-0000-000000000002","quantity":1,"unitPriceInCents":1,"name":"Produto local"}]', 'SNAPSHOT10');
+  ASSERT o->'message_context'->>'store_name' = 'Loja de Teste', 'message store name comes from database';
+  ASSERT o->'message_context'->>'greeting' = 'Olá do banco', 'message greeting comes from database';
+  ASSERT o->'message_context'->>'phone_number' = '5547999658995', 'destination phone comes from selected channel';
+  ASSERT (o->>'subtotal_cents')::bigint = 17700, 'current backend price overrides any client price';
+  ASSERT (o->>'discount_cents')::bigint = 1770 AND (o->>'estimated_total_cents')::bigint = 15930, 'backend totals include validated coupon';
+  ASSERT o->'whatsapp_order_items'->0->>'product_name' = 'Produto atualizado no banco', 'backend item name overrides local snapshot';
+  PERFORM set_config('test.snapshot_order', o::text, true);
+END $$;
+RESET ROLE;
+UPDATE public.store_settings SET value = '"Outro nome"' WHERE key = 'store_name';
+UPDATE public.store_settings SET value = '{"enabled":true,"greeting":"Outra mensagem"}' WHERE key = 'whatsapp_order';
+UPDATE public.whatsapp_channels SET phone_number = '5547999658111' WHERE id = '50000000-0000-0000-0000-000000000001';
+UPDATE public.product_variants SET price_cents = 19900 WHERE id = '40000000-0000-0000-0000-000000000002';
+SET LOCAL role anon;
+DO $$
+DECLARE replay jsonb;
+BEGIN
+  replay := public.create_whatsapp_order('idem-snapshot-0001', '50000000-0000-0000-0000-000000000001', '{}',
+    '[{"productId":"30000000-0000-0000-0000-000000000001","variantId":"40000000-0000-0000-0000-000000000002","quantity":1}]', 'SNAPSHOT10');
+  ASSERT (replay #- '{message_context,phone_number}') = (current_setting('test.snapshot_order')::jsonb #- '{message_context,phone_number}'),
+    'idempotent retry preserves order, financial data, names and historical greeting';
+  ASSERT replay->'message_context'->>'phone_number' = '5547999658111', 'retry uses the current trusted channel phone';
+END $$;
+RESET ROLE;
+DO $$
+BEGIN
+  ASSERT private.whatsapp_order_json((current_setting('test.snapshot_order')::jsonb->>'id')::uuid)
+      = current_setting('test.snapshot_order')::jsonb,
+    'retry does not write or replace the stored audit snapshot';
+END $$;
+UPDATE public.whatsapp_channels SET active = false WHERE id = '50000000-0000-0000-0000-000000000001';
+SET LOCAL role anon;
+SELECT pg_temp.expect_error(
+  $$SELECT public.create_whatsapp_order('idem-snapshot-0001', '50000000-0000-0000-0000-000000000001', '{}', '[]', NULL)$$,
+  'VALIDATION_FAILED', 'A compra pelo WhatsApp está indisponível.'
+);
+RESET ROLE;
+UPDATE public.whatsapp_channels SET active = true WHERE id = '50000000-0000-0000-0000-000000000001';
+UPDATE public.store_settings SET value = '{"enabled":false}' WHERE key = 'whatsapp_order';
+SET LOCAL role anon;
+SELECT pg_temp.expect_error(
+  $$SELECT public.create_whatsapp_order('idem-snapshot-0001', '50000000-0000-0000-0000-000000000001', '{}', '[]', NULL)$$,
+  'VALIDATION_FAILED', 'A compra pelo WhatsApp está indisponível.'
+);
+RESET ROLE;
+DO $$
+BEGIN
+  ASSERT private.whatsapp_order_json((current_setting('test.snapshot_order')::jsonb->>'id')::uuid)
+      = current_setting('test.snapshot_order')::jsonb,
+    'rejected retries do not change the stored order';
+END $$;
+UPDATE public.store_settings SET value = '{"enabled":true}' WHERE key = 'whatsapp_order';
+DELETE FROM public.store_settings WHERE key = 'store_name';
+SET LOCAL role anon;
+SELECT pg_temp.expect_error(
+  $$SELECT public.create_whatsapp_order('idem-snapshot-bad-settings', '50000000-0000-0000-0000-000000000001', '{}',
+    '[{"productId":"30000000-0000-0000-0000-000000000001","variantId":"40000000-0000-0000-0000-000000000002","quantity":1}]', NULL)$$,
+  'INVALID_RESPONSE', 'A configuração da loja está incompleta. Tente novamente mais tarde.'
+);
+ROLLBACK;
+
+-- Uma variante pode aparecer em linhas distintas, inclusive como padrão (null) e explícita.
+-- A disponibilidade precisa considerar a soma de todas essas linhas antes de gravar o pedido.
+BEGIN;
+UPDATE public.products SET name = 'Produto teste agregação', active = true
+ WHERE id = '30000000-0000-0000-0000-000000000001';
+UPDATE public.product_variants SET price_cents = 15000, active = true
+ WHERE id = '40000000-0000-0000-0000-000000000001';
+UPDATE public.product_variants SET price_cents = 16000, active = true
+ WHERE id = '40000000-0000-0000-0000-000000000002';
+UPDATE public.inventory SET on_hand = 5, reserved = 0
+ WHERE variant_id = '40000000-0000-0000-0000-000000000001';
+SELECT set_config('test.sequence_before_aggregate', last_value::text, true)
+  FROM public.whatsapp_order_number_seq;
+SET LOCAL role anon;
+SELECT pg_temp.expect_error(
+  $$SELECT public.create_whatsapp_order('idem-aggregate-explicit', '50000000-0000-0000-0000-000000000001', '{}',
+    '[{"productId":"30000000-0000-0000-0000-000000000001","variantId":"40000000-0000-0000-0000-000000000001","quantity":3},
+      {"productId":"30000000-0000-0000-0000-000000000001","variantId":"40000000-0000-0000-0000-000000000001","quantity":3}]', NULL)$$,
+  'INSUFFICIENT_STOCK', 'Estoque insuficiente para Produto teste agregação. Disponível: 5.'
+);
+SELECT pg_temp.expect_error(
+  $$SELECT public.create_whatsapp_order('idem-aggregate-default', '50000000-0000-0000-0000-000000000001', '{}',
+    '[{"productId":"30000000-0000-0000-0000-000000000001","variantId":null,"quantity":3},
+      {"productId":"30000000-0000-0000-0000-000000000001","variantId":"40000000-0000-0000-0000-000000000001","quantity":3}]', NULL)$$,
+  'INSUFFICIENT_STOCK', 'Estoque insuficiente para Produto teste agregação. Disponível: 5.'
+);
+RESET ROLE;
+DO $$
+BEGIN
+  ASSERT (SELECT last_value::text FROM public.whatsapp_order_number_seq) = current_setting('test.sequence_before_aggregate'),
+    'aggregate rejection does not consume an order number';
+  ASSERT NOT EXISTS (SELECT 1 FROM public.whatsapp_orders WHERE idempotency_key IN ('idem-aggregate-explicit', 'idem-aggregate-default')),
+    'aggregate rejection persists no order';
+END $$;
+SET LOCAL role anon;
+DO $$
+DECLARE o jsonb;
+BEGIN
+  o := public.create_whatsapp_order('idem-aggregate-valid', '50000000-0000-0000-0000-000000000001', '{}',
+    '[{"productId":"30000000-0000-0000-0000-000000000001","variantId":null,"quantity":2},
+      {"productId":"30000000-0000-0000-0000-000000000001","variantId":"40000000-0000-0000-0000-000000000001","quantity":3}]', NULL);
+  ASSERT jsonb_array_length(o->'whatsapp_order_items') = 2 AND (o->>'subtotal_cents')::bigint = 75000,
+    'duplicate variant lines remain valid when their sum fits stock';
+END $$;
+ROLLBACK;
 
 SELECT 'ALL WHATSAPP ORDER TESTS PASSED' AS result;

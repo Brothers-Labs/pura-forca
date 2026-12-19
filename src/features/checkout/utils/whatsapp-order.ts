@@ -3,6 +3,8 @@ import { formatCpf, formatPhone, onlyDigits } from '@/shared/utils/document';
 import { formatCurrency } from '@/shared/utils/money';
 
 import type { WhatsAppIdentificationForm } from '../models/checkout.schema';
+import type { WhatsAppOrder, WhatsAppOrderItem } from '../models/whatsapp-order.schema';
+import { AppError } from '@/core/errors/app-error';
 
 const WHATSAPP_BASE_URL = 'https://wa.me';
 
@@ -15,8 +17,14 @@ export interface WhatsAppOrderDraft {
   /** Number of the order registered in the store; null when registration was not possible. */
   readonly orderNumber: string | null;
   readonly customer: WhatsAppIdentificationForm;
-  readonly items: readonly CartItem[];
-  readonly totals: Pick<CartTotals, 'subtotalInCents' | 'discountInCents'>;
+  readonly items: readonly (Pick<
+    CartItem,
+    'name' | 'variantName' | 'unitPriceInCents' | 'quantity'
+  > &
+    Partial<Pick<WhatsAppOrderItem, 'totalInCents'>>)[];
+  readonly totals: Pick<CartTotals, 'subtotalInCents' | 'discountInCents'> & {
+    readonly estimatedTotalInCents?: number;
+  };
   /** Only a coupon the store already validated; an invalid code must not reach the message. */
   readonly couponCode: string | null;
 }
@@ -31,16 +39,23 @@ function describeCustomer(customer: WhatsAppIdentificationForm): string[] {
   return lines.length > 0 ? ['*Dados do cliente*', ...lines, ''] : [];
 }
 
-function describeItem(item: CartItem, index: number): string {
+function describeItem(
+  item: WhatsAppOrderDraft['items'][number],
+  index: number,
+  totalInCents: number,
+): string {
   const name = item.variantName ? `${item.name} (${item.variantName})` : item.name;
-  const lineTotal = formatCurrency(item.unitPriceInCents * item.quantity);
+  const lineTotal = formatCurrency(totalInCents);
   return [
     `${index + 1}. ${name}`,
     `   ${item.quantity} x ${formatCurrency(item.unitPriceInCents)} = ${lineTotal}`,
   ].join('\n');
 }
 
-function describeTotals({ totals, couponCode }: WhatsAppOrderDraft): string[] {
+function describeTotals(
+  { totals, couponCode }: WhatsAppOrderDraft,
+  estimatedTotalInCents: number,
+): string[] {
   const lines = [`*Subtotal:* ${formatCurrency(totals.subtotalInCents)}`];
   if (couponCode) {
     // A free-shipping coupon grants no item discount, but the team still needs to see it.
@@ -49,8 +64,7 @@ function describeTotals({ totals, couponCode }: WhatsAppOrderDraft): string[] {
     lines.push(`*Cupom ${couponCode}:* ${benefit}`);
   }
   // Shipping and the WhatsApp discount are confirmed by the sales team, so they stay out.
-  const estimatedTotal = totals.subtotalInCents - totals.discountInCents;
-  lines.push(`*Total estimado (sem frete):* ${formatCurrency(estimatedTotal)}`);
+  lines.push(`*Total estimado (sem frete):* ${formatCurrency(estimatedTotalInCents)}`);
   return lines;
 }
 
@@ -60,8 +74,11 @@ function describeGreeting({ greeting, storeName, orderNumber }: WhatsAppOrderDra
   return lines;
 }
 
-/** Plain-text order summary in WhatsApp markup (*bold*). */
-export function buildWhatsAppOrderMessage(draft: WhatsAppOrderDraft): string {
+function renderMessage(
+  draft: WhatsAppOrderDraft,
+  itemDescriptions: readonly string[],
+  totalDescriptions: readonly string[],
+): string {
   if (draft.items.length === 0) {
     throw new Error('A WhatsApp order message needs at least one cart item.');
   }
@@ -72,12 +89,52 @@ export function buildWhatsAppOrderMessage(draft: WhatsAppOrderDraft): string {
     '*Itens do pedido*',
     '',
     // A blank line between items keeps long orders readable in the chat bubble.
-    draft.items.map(describeItem).join('\n\n'),
+    itemDescriptions.join('\n\n'),
     '',
-    ...describeTotals(draft),
+    ...totalDescriptions,
     '',
     'Aguarde, em breve você será atendido!',
   ].join('\n');
+}
+
+/** Generic formatter retained for previews and isolated formatting tests. Checkout uses the server-only entry point below. */
+export function buildWhatsAppOrderMessage(draft: WhatsAppOrderDraft): string {
+  return renderMessage(
+    draft,
+    draft.items.map((item, index) =>
+      describeItem(item, index, item.totalInCents ?? item.unitPriceInCents * item.quantity),
+    ),
+    describeTotals(
+      draft,
+      draft.totals.estimatedTotalInCents ??
+        draft.totals.subtotalInCents - draft.totals.discountInCents,
+    ),
+  );
+}
+
+/** Outbound order messages have exactly one business-data source: the registered server snapshot. */
+export function buildRegisteredWhatsAppOrderMessage(order: WhatsAppOrder): string {
+  if (!order.messageContext) {
+    throw new AppError(
+      'INVALID_RESPONSE',
+      'Não foi possível confirmar os dados de envio do pedido. Tente novamente.',
+    );
+  }
+  const draft: WhatsAppOrderDraft = {
+    storeName: order.messageContext.storeName,
+    greeting: order.messageContext.greeting,
+    paymentMethods: [],
+    orderNumber: order.number,
+    customer: order.customer,
+    items: order.items,
+    totals: order.totals,
+    couponCode: order.coupon?.code ?? null,
+  };
+  return renderMessage(
+    draft,
+    order.items.map((item, index) => describeItem(item, index, item.totalInCents)),
+    describeTotals(draft, order.totals.estimatedTotalInCents),
+  );
 }
 
 /** Click-to-chat link; wa.me requires the number as digits only, with country code. */

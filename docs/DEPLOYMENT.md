@@ -58,7 +58,7 @@ vercel                           # publica um preview (não é produção)
 | --- | --- | --- |
 | Demonstração | `staging` | `mock` |
 | Homologação | `staging` | `supabase` (+ URL e chave publicável) |
-| Produção | `production` | `supabase` ou `api` |
+| Produção | `production` | `supabase` |
 
 O build **falha** com `mock` em `production` (`src/core/config/env.ts`).
 
@@ -102,3 +102,7 @@ em dispositivos reais.
 O repositório é privado, então o CI consome a cota mensal gratuita de minutos do GitHub Actions da
 organização. Quando a cota acaba, o job não inicia ("spending limit"); nesse caso, validar localmente
 com `npm run check` e `npm run test:e2e` antes de cada merge.
+
+## Publicação automatizada
+
+Em produção, o Supabase é a única fonte de dados comerciais. PRs validam as migrations; após o merge na main, o GitHub Actions aplica as migrations antes de publicar o frontend. Configuração e recuperação: [Publicação de produção](PUBLICACAO_PRODUCAO.md).
