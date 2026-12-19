@@ -24,6 +24,10 @@ npm run build:web
   nunca chama `useLoaderData`: a chave do loader inclui a query string, então filtros, ordenação e
   links com `?utm_` suspenderiam a rota esperando uma requisição. Depois da hidratação, filtros e
   navegação buscam pelos hooks, com skeleton e `ErrorState`, como antes.
+- O HTML é gerado sem viewport (largura 0, layout mobile). Partes que dependem da largura da janela
+  ou de uma medição (`onLayout`) ficam no HTML, mas ocultas, atrás de um skeleton
+  (`DeferredContent`): a Home até a hidratação; vitrines e grades até medir a largura. O robô lê o
+  conteúdo completo e o visitante não vê o layout quebrado.
 - O snapshot entra no cache marcado como invalidado (`stale-snapshot.ts`): o HTML não muda, mas cada
   query revalida ao montar, por mais recente que seja o build. Preço, estoque e edições do painel
   aparecem sempre da fonte ao vivo.

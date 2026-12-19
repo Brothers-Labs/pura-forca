@@ -129,6 +129,10 @@ migrations `20261126010000`, `20261130000000` e `20261216000000`, os seeds `stor
 
 ## Quality gates da última entrega
 
+`feat/home-skeleton-hydration` (19/12/2026): lint, typecheck, 427 testes unitários/integração,
+build web, SEO (62 URLs) e 293 testes E2E (4 viewports, nenhum pulado) aprovados localmente; o HTML estático da Home traz o skeleton visível e as
+vitrines completas, ocultas, para os buscadores.
+
 `feat/cart-whatsapp-coupon` + `feat/skeleton-loading` (18/12/2026): lint, typecheck, 419 testes
 unitários/integração, build web e SEO (62 URLs) aprovados localmente; skeletons conferidos por
 captura de tela com latência simulada.
