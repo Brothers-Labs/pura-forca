@@ -5,6 +5,15 @@ tem versões publicadas; as entradas são agrupadas por entrega em `staging`.
 
 ## [Não publicado]
 
+### Corrigido
+
+- Carregamento da Home: até o JavaScript hidratar, a página mostrava as vitrines quebradas (cards
+  com largura zero e preço na vertical), porque o HTML estático é gerado sem viewport e a largura
+  dos cards vinha de uma medição que só ocorre no navegador. Agora aparece um skeleton fiel ao
+  layout (banner, vantagens e duas vitrines). O conteúdo real continua no HTML, oculto, e o SEO
+  não perde as vitrines. O mesmo vale para as vitrines de relacionados e da busca e para a grade do
+  catálogo e dos favoritos, que mostram skeleton até medir a largura (`DeferredContent`).
+
 ### Alterado
 
 - Carregamento com skeleton em todo o site: o indicador giratório deu lugar a placeholders no

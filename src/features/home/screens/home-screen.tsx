@@ -2,15 +2,16 @@ import type { Href } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { env } from '@/core/config/env';
-import { ProductCardSkeleton } from '@/features/products/components/product-card';
-import { ProductShelf } from '@/features/products/components/product-shelf';
+import { ProductShelf, ProductShelfSkeleton } from '@/features/products/components/product-shelf';
 import { StoreScreen } from '@/features/store/components/store-screen';
 import { useStoreSettings } from '@/features/store/hooks/use-store';
 import { Container } from '@/shared/components/container';
 import { brandAssets } from '@/shared/assets/asset-manifest';
 import { AppText } from '@/shared/components/app-text';
+import { DeferredContent } from '@/shared/components/deferred-content';
 import { JsonLd, Seo } from '@/shared/components/seo';
 import { ErrorState, Skeleton, SkeletonGroup } from '@/shared/components/state-views';
+import { useIsHydrated } from '@/shared/hooks/use-is-hydrated';
 import { spacing } from '@/shared/theme';
 import { buildSiteUrl } from '@/shared/utils/site-url';
 import { buildOrganization, buildWebSite } from '@/shared/utils/structured-data';
@@ -24,22 +25,22 @@ import { useHomeContent } from '../hooks/use-home-content';
 import type { HomeSection } from '../models/home.schema';
 import type { HomeContent } from '../repositories/home.repository';
 
+/** Mirrors the first sections (hero, benefits, two shelves) without depending on the viewport. */
 function HomeSkeleton() {
   return (
-    <Container style={styles.skeleton}>
-      <SkeletonGroup label="Carregando a loja…">
-        <Skeleton height={280} />
-        <View style={styles.skeletonRow}>
-          {Array.from({ length: 4 }, (_, index) => (
-            <View key={index} style={styles.skeletonCell}>
-              <ProductCardSkeleton />
-            </View>
-          ))}
-        </View>
-      </SkeletonGroup>
-    </Container>
+    <SkeletonGroup label="Carregando a loja…" style={styles.skeleton} testID="home-skeleton">
+      <Skeleton height={HERO_SKELETON_HEIGHT} style={styles.skeletonHero} />
+      <Container style={styles.skeletonSections}>
+        <Skeleton height={BENEFITS_SKELETON_HEIGHT} />
+        <ProductShelfSkeleton />
+        <ProductShelfSkeleton />
+      </Container>
+    </SkeletonGroup>
   );
 }
+
+const HERO_SKELETON_HEIGHT = 300;
+const BENEFITS_SKELETON_HEIGHT = 56;
 
 function renderSection(section: HomeSection, content: HomeContent) {
   switch (section.type) {
@@ -81,6 +82,8 @@ function renderSection(section: HomeSection, content: HomeContent) {
 export function HomeScreen() {
   const { data: content, isPending, isError, error, refetch } = useHomeContent();
   const { data: settings } = useStoreSettings();
+  // The static HTML has no viewport, so every section is laid out as mobile until hydration.
+  const isHydrated = useIsHydrated();
   const storeName = settings?.name ?? env.appName;
   const title = settings ? `${settings.name} | ${settings.slogan}` : storeName;
   const siteUrl = buildSiteUrl('/');
@@ -111,11 +114,11 @@ export function HomeScreen() {
       {isPending ? <HomeSkeleton /> : null}
       {isError ? <ErrorState error={error} onRetry={() => void refetch()} /> : null}
       {content ? (
-        <View style={styles.sections}>
+        <DeferredContent isReady={isHydrated} fallback={<HomeSkeleton />} style={styles.sections}>
           {content.sections.map((section) => (
             <View key={section.id}>{renderSection(section, content)}</View>
           ))}
-        </View>
+        </DeferredContent>
       ) : null}
     </StoreScreen>
   );
@@ -130,7 +133,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   sections: { gap: spacing.xl },
-  skeleton: { gap: spacing.xl, paddingTop: spacing.xl },
-  skeletonRow: { flexDirection: 'row', gap: spacing.md },
-  skeletonCell: { flex: 1 },
+  skeleton: { gap: spacing.xl },
+  skeletonHero: { borderRadius: 0 },
+  skeletonSections: { gap: spacing.xl },
 });
