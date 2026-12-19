@@ -18,13 +18,15 @@ import { CartItemRow } from '../components/cart-item-row';
 import { CartSummary } from '../components/cart-summary';
 import { CouponInput } from '../components/coupon-input';
 import { WhatsAppOrderButton } from '../components/whatsapp-order-button';
-import { useCartSummary } from '../hooks/use-cart';
+import { CART_SALES_CHANNEL, useCartSummary } from '../hooks/use-cart';
 import { useCartStore } from '../store/cart.store';
 
 export function CartScreen() {
   const { isDesktop } = useBreakpoint();
   const { capabilities } = useDependencies();
-  const { items, totals, shipping, isLoadingQuote, quoteError, retryQuote } = useCartSummary();
+  const { items, totals, shipping, isLoadingQuote, quoteError, retryQuote } = useCartSummary({
+    channel: CART_SALES_CHANNEL,
+  });
   const clearCart = useCartStore((state) => state.clear);
   const selectShipping = useCartStore((state) => state.selectShipping);
 
@@ -79,7 +81,7 @@ export function CartScreen() {
           </View>
           <View style={[styles.aside, isDesktop && styles.asideDesktop]}>
             <Surface title="Resumo">
-              <CouponInput />
+              <CouponInput channel={CART_SALES_CHANNEL} />
               <CartSummary totals={totals} hasShipping={shipping !== null} />
               {/*
                 The store sells only through WhatsApp for now. Restore this block when the online

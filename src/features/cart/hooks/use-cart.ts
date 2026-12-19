@@ -46,6 +46,12 @@ export function useCouponValidation(channel: SalesChannel) {
   });
 }
 
+/**
+ * The cart leads only to the WhatsApp order while the online checkout is paused, so its totals and
+ * coupon are validated for that channel. Return it to 'site' when the online checkout comes back.
+ */
+export const CART_SALES_CHANNEL: SalesChannel = 'whatsapp';
+
 interface CartSummaryOptions {
   readonly paymentDiscountPercentage?: number;
   readonly channel?: SalesChannel;

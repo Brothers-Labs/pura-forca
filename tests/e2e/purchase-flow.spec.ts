@@ -69,12 +69,46 @@ test.describe('fluxo de compra', () => {
     await expect(byTestId(page, 'coupon-error')).toContainText('Cupom não encontrado');
   });
 
-  test('cupom exclusivo do WhatsApp é recusado na compra pelo site', async ({ page }) => {
+  test('cupom do WhatsApp aplicado no carrinho chega à mensagem do pedido', async ({ page }) => {
+    await page.addInitScript(() => {
+      const openedUrls: string[] = [];
+      Object.assign(window, { __openedUrls: openedUrls });
+      window.open = (url) => {
+        openedUrls.push(String(url));
+        return null;
+      };
+    });
     await addProductToCart(page, 'crealift-creatina-creapure-300g');
     await openCart(page);
     await byTestId(page, 'coupon-input').fill('WHATSAPP-AMIGOS');
     await byTestId(page, 'coupon-submit').click();
-    await expect(byTestId(page, 'coupon-error')).toContainText(
+    await expect(byTestId(page, 'coupon-applied')).toContainText('Desconto de R$ 32,00');
+
+    await byTestId(page, 'cart-whatsapp-checkout').click();
+    await expect(byTestId(page, 'whatsapp-checkout-screen')).toBeVisible();
+    await expect(byTestId(page, 'coupon-applied')).toContainText('Desconto de R$ 32,00');
+    await byTestId(page, 'checkout-name').fill('Cliente Cupom');
+    await byTestId(page, 'checkout-phone').fill('11999990000');
+    await byTestId(page, 'checkout-identification-next').click();
+
+    const openedUrl = await page.waitForFunction(() => {
+      const urls = (window as unknown as { __openedUrls: string[] }).__openedUrls;
+      return urls[0] ?? null;
+    });
+    const message = new URL(String(await openedUrl.jsonValue())).searchParams.get('text') ?? '';
+    expect(message).toContain('*Cupom WHATSAPP-AMIGOS:* - R$ 32,00');
+  });
+
+  test('cupom exclusivo do WhatsApp é recusado no checkout online', async ({ page }) => {
+    await addProductToCart(page, 'crealift-creatina-creapure-300g');
+    await openCart(page);
+    await byTestId(page, 'coupon-input').fill('WHATSAPP-AMIGOS');
+    await byTestId(page, 'coupon-submit').click();
+    await expect(byTestId(page, 'coupon-applied')).toContainText('Desconto de R$ 32,00');
+
+    // The online checkout, still served by its address in Mock Mode, validates for the site.
+    await gotoApp(page, '/checkout');
+    await expect(byTestId(page, 'coupon-error').filter({ visible: true })).toContainText(
       'Este cupom é válido somente para compras pelo WhatsApp.',
     );
   });
