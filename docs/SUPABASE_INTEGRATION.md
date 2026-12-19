@@ -25,6 +25,13 @@ não criou pedidos nem enviou mensagens. O frontend e a publicação automática
 descrito em [PUBLICACAO_PRODUCAO.md](PUBLICACAO_PRODUCAO.md); fazer merge exige acompanhar também
 o job de publicação e a configuração dos secrets do GitHub.
 
+## Dados cadastrados em produção
+
+- 18/12/2026, com autorização explícita: cupom `WHATSAPP-AMIGOS` (10%, canal `whatsapp`, ativo,
+  sem limite de uso nem pedido mínimo), inserido com `supabase db query --remote`. A cotação
+  pública confirmou o desconto (R$ 320,00 → R$ 288,00) sem criar pedidos. Novos cupons ainda são
+  cadastrados por SQL: o painel admin não grava cupons no modo Supabase.
+
 ## Ativação
 
 ```env
