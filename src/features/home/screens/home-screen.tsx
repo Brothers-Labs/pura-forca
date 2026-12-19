@@ -10,7 +10,7 @@ import { Container } from '@/shared/components/container';
 import { brandAssets } from '@/shared/assets/asset-manifest';
 import { AppText } from '@/shared/components/app-text';
 import { JsonLd, Seo } from '@/shared/components/seo';
-import { ErrorState, Skeleton } from '@/shared/components/state-views';
+import { ErrorState, Skeleton, SkeletonGroup } from '@/shared/components/state-views';
 import { spacing } from '@/shared/theme';
 import { buildSiteUrl } from '@/shared/utils/site-url';
 import { buildOrganization, buildWebSite } from '@/shared/utils/structured-data';
@@ -27,14 +27,16 @@ import type { HomeContent } from '../repositories/home.repository';
 function HomeSkeleton() {
   return (
     <Container style={styles.skeleton}>
-      <Skeleton height={280} />
-      <View style={styles.skeletonRow}>
-        {Array.from({ length: 4 }, (_, index) => (
-          <View key={index} style={styles.skeletonCell}>
-            <ProductCardSkeleton />
-          </View>
-        ))}
-      </View>
+      <SkeletonGroup label="Carregando a loja…">
+        <Skeleton height={280} />
+        <View style={styles.skeletonRow}>
+          {Array.from({ length: 4 }, (_, index) => (
+            <View key={index} style={styles.skeletonCell}>
+              <ProductCardSkeleton />
+            </View>
+          ))}
+        </View>
+      </SkeletonGroup>
     </Container>
   );
 }

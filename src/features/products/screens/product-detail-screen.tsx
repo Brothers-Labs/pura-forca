@@ -9,7 +9,13 @@ import { StoreScreen } from '@/features/store/components/store-screen';
 import { useFaq, useStoreSettings } from '@/features/store/hooks/use-store';
 import { Breadcrumb } from '@/shared/components/navigation-elements';
 import { JsonLd, Seo } from '@/shared/components/seo';
-import { EmptyState, ErrorState, Skeleton } from '@/shared/components/state-views';
+import {
+  EmptyState,
+  ErrorState,
+  Skeleton,
+  SkeletonGroup,
+  TextSkeleton,
+} from '@/shared/components/state-views';
 import { Surface } from '@/shared/components/surface';
 import { useBreakpoint } from '@/shared/hooks/use-breakpoint';
 import { spacing } from '@/shared/theme';
@@ -41,10 +47,20 @@ export function ProductDetailScreen() {
   if (productQuery.isPending) {
     return (
       <StoreScreen>
-        <View style={[styles.top, isDesktop && styles.topDesktop]}>
+        <SkeletonGroup
+          label="Carregando produto…"
+          style={[styles.top, isDesktop && styles.topDesktop]}
+        >
           <Skeleton height={420} style={styles.column} />
-          <Skeleton height={420} style={styles.column} />
-        </View>
+          <View style={[styles.column, styles.skeletonPanel]}>
+            <Skeleton height={12} width="30%" />
+            <Skeleton height={28} width="85%" />
+            <Skeleton height={32} width="40%" />
+            <TextSkeleton lines={3} />
+            <Skeleton height={48} />
+            <Skeleton height={48} />
+          </View>
+        </SkeletonGroup>
       </StoreScreen>
     );
   }
@@ -122,5 +138,6 @@ const styles = StyleSheet.create({
   top: { gap: spacing.xl },
   topDesktop: { flexDirection: 'row', alignItems: 'flex-start' },
   column: { flex: 1, minWidth: 0 },
+  skeletonPanel: { gap: spacing.md },
   purchaseColumn: { gap: spacing.lg },
 });

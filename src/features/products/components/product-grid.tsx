@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 
+import { SkeletonGroup } from '@/shared/components/state-views';
 import { spacing } from '@/shared/theme';
 
 import type { Product } from '../models/product.schema';
@@ -29,23 +30,29 @@ export function ProductGrid({
   const columns = resolveColumns(width);
   const cellWidth = width > 0 ? (width - spacing.md * (columns - 1)) / columns : undefined;
 
-  return (
-    <View
-      style={styles.grid}
-      onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
-      role="list"
-    >
-      {isLoading
-        ? Array.from({ length: skeletonCount }, (_, index) => (
+  const handleLayout = (event: LayoutChangeEvent) => setWidth(event.nativeEvent.layout.width);
+
+  if (isLoading) {
+    return (
+      <SkeletonGroup label="Carregando produtos…">
+        <View style={styles.grid} onLayout={handleLayout}>
+          {Array.from({ length: skeletonCount }, (_, index) => (
             <View key={index} style={[styles.cell, { width: cellWidth }]}>
               <ProductCardSkeleton />
             </View>
-          ))
-        : products.map((product) => (
-            <View key={product.id} style={[styles.cell, { width: cellWidth }]} role="listitem">
-              <ProductCard product={product} />
-            </View>
           ))}
+        </View>
+      </SkeletonGroup>
+    );
+  }
+
+  return (
+    <View style={styles.grid} onLayout={handleLayout} role="list">
+      {products.map((product) => (
+        <View key={product.id} style={[styles.cell, { width: cellWidth }]} role="listitem">
+          <ProductCard product={product} />
+        </View>
+      ))}
     </View>
   );
 }

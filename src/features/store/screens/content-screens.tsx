@@ -6,7 +6,12 @@ import { AppText } from '@/shared/components/app-text';
 import { Badge } from '@/shared/components/badge';
 import { Breadcrumb } from '@/shared/components/navigation-elements';
 import { Seo } from '@/shared/components/seo';
-import { EmptyState, ErrorState, LoadingIndicator } from '@/shared/components/state-views';
+import {
+  EmptyState,
+  ErrorState,
+  ListSkeleton,
+  PageSkeleton,
+} from '@/shared/components/state-views';
 import { Surface } from '@/shared/components/surface';
 import { spacing } from '@/shared/theme';
 import { formatDate } from '@/shared/utils/date';
@@ -50,7 +55,7 @@ export function SupportScreen() {
         <AppText variant="heading2" role="heading" aria-level={2}>
           Dúvidas frequentes
         </AppText>
-        {faq.isPending ? <LoadingIndicator /> : null}
+        {faq.isPending ? <ListSkeleton rows={4} /> : null}
         {faq.isError ? <ErrorState error={faq.error} onRetry={() => void faq.refetch()} /> : null}
         {faq.data?.map((item) => (
           <Surface key={item.id}>
@@ -76,7 +81,7 @@ export function InstitutionalScreen() {
           path={`/institucional/${page.data.slug}`}
         />
       ) : null}
-      {page.isPending ? <LoadingIndicator /> : null}
+      {page.isPending ? <PageSkeleton /> : null}
       {page.isError ? (
         isAppErrorWithCode(page.error, 'NOT_FOUND') ? (
           <EmptyState title="Página não encontrada" />

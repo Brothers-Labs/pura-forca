@@ -16,7 +16,7 @@ import { AppText } from '@/shared/components/app-text';
 import { Button } from '@/shared/components/button';
 import { IconButton } from '@/shared/components/icon-button';
 import { Seo } from '@/shared/components/seo';
-import { EmptyState, ErrorState, LoadingIndicator } from '@/shared/components/state-views';
+import { EmptyState, ErrorState, FormSkeleton } from '@/shared/components/state-views';
 import { Surface } from '@/shared/components/surface';
 import { toast } from '@/shared/components/toast';
 import { useBreakpoint } from '@/shared/hooks/use-breakpoint';
@@ -76,7 +76,7 @@ export function WhatsAppCheckoutScreen() {
     return (
       <StoreScreen>
         <WhatsAppCheckoutSeo />
-        <LoadingIndicator />
+        <FormSkeleton label="Preparando seu pedido…" />
       </StoreScreen>
     );
   }
@@ -122,7 +122,7 @@ export function WhatsAppCheckoutScreen() {
     return (
       <StoreScreen>
         <WhatsAppCheckoutSeo />
-        <LoadingIndicator />
+        <FormSkeleton label="Preparando seu pedido…" />
       </StoreScreen>
     );
   }

@@ -4,12 +4,13 @@ import { StyleSheet, View } from 'react-native';
 
 import { Button } from '@/shared/components/button';
 import { ModalDialog } from '@/shared/components/modal-dialog';
-import { EmptyState, ErrorState, LoadingIndicator } from '@/shared/components/state-views';
+import { EmptyState, ErrorState } from '@/shared/components/state-views';
 import { spacing } from '@/shared/theme';
 
-import { useCartSummary } from '../hooks/use-cart';
+import { CART_SALES_CHANNEL, useCartSummary } from '../hooks/use-cart';
 import { useCartStore } from '../store/cart.store';
 import { CartItemRow } from './cart-item-row';
+import { CartItemsSkeleton } from './cart-items-skeleton';
 import { CartSummary } from './cart-summary';
 import { WhatsAppOrderButton } from './whatsapp-order-button';
 
@@ -17,7 +18,9 @@ import { WhatsAppOrderButton } from './whatsapp-order-button';
 export function CartDrawer() {
   const isOpen = useCartStore((state) => state.isDrawerOpen);
   const closeDrawer = useCartStore((state) => state.closeDrawer);
-  const { items, totals, shipping, isLoadingQuote, quoteError, retryQuote } = useCartSummary();
+  const { items, totals, shipping, isLoadingQuote, quoteError, retryQuote } = useCartSummary({
+    channel: CART_SALES_CHANNEL,
+  });
   const clearCart = useCartStore((state) => state.clear);
 
   const navigate = (path: Href) => {
@@ -61,7 +64,7 @@ export function CartDrawer() {
       }
     >
       {isLoadingQuote ? (
-        <LoadingIndicator />
+        <CartItemsSkeleton />
       ) : quoteError ? (
         <View style={styles.footer}>
           <ErrorState error={quoteError} onRetry={retryQuote} />

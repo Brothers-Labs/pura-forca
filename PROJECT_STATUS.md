@@ -129,6 +129,10 @@ migrations `20261126010000`, `20261130000000` e `20261216000000`, os seeds `stor
 
 ## Quality gates da última entrega
 
+`feat/cart-whatsapp-coupon` + `feat/skeleton-loading` (18/12/2026): lint, typecheck, 419 testes
+unitários/integração, build web e SEO (62 URLs) aprovados localmente; skeletons conferidos por
+captura de tela com latência simulada.
+
 `feat/whatsapp-only-sales` (18/12/2026): lint, typecheck, 328 testes unitários/integração,
 build web, geração de SEO e 286 testes E2E (4 viewports, nenhum pulado) aprovados localmente.
 `feat/institutional-pages` (17/12/2026): lint, typecheck, 328 testes unitários/integração,

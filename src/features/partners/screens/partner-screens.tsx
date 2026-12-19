@@ -14,7 +14,13 @@ import { Button } from '@/shared/components/button';
 import { FormTextField } from '@/shared/components/form-text-field';
 import { Chip, RadioOption } from '@/shared/components/selection-controls';
 import { Seo } from '@/shared/components/seo';
-import { EmptyState, ErrorState, LoadingIndicator } from '@/shared/components/state-views';
+import {
+  EmptyState,
+  ErrorState,
+  FormSkeleton,
+  ListSkeleton,
+  MetricsSkeleton,
+} from '@/shared/components/state-views';
 import { Surface, SummaryRow } from '@/shared/components/surface';
 import { TextField } from '@/shared/components/text-field';
 import { toast } from '@/shared/components/toast';
@@ -125,7 +131,7 @@ function PartnerDashboardPage() {
   const { data, isPending, isError, error, refetch } = usePartnerDashboard();
   return (
     <PartnerShell title="Painel" path="/parceiros/painel">
-      {isPending ? <LoadingIndicator /> : null}
+      {isPending ? <MetricsSkeleton /> : null}
       {isError ? <ErrorState error={error} onRetry={() => void refetch()} /> : null}
       {data ? (
         <>
@@ -166,7 +172,7 @@ function PartnerCouponsPage() {
   const { data, isPending, isError, error, refetch } = usePartnerCoupons();
   return (
     <PartnerShell title="Cupons" path="/parceiros/painel/cupons">
-      {isPending ? <LoadingIndicator /> : null}
+      {isPending ? <ListSkeleton /> : null}
       {isError ? <ErrorState error={error} onRetry={() => void refetch()} /> : null}
       {data?.length === 0 ? <EmptyState title="Nenhum cupom vinculado" /> : null}
       {data?.map((coupon) => (
@@ -201,7 +207,7 @@ function PartnerCommissionsPage() {
   const { data, isPending, isError, error, refetch } = usePartnerCommissions();
   return (
     <PartnerShell title="Comissões" path="/parceiros/painel/comissoes">
-      {isPending ? <LoadingIndicator /> : null}
+      {isPending ? <ListSkeleton /> : null}
       {isError ? <ErrorState error={error} onRetry={() => void refetch()} /> : null}
       {data?.length === 0 ? <EmptyState title="Nenhuma comissão registrada" /> : null}
       {data?.map((commission) => (
@@ -264,7 +270,7 @@ function PartnerStatementPage() {
   return (
     <PartnerShell title="Extrato e carteira" path="/parceiros/painel/extrato">
       {dashboard.data ? <WalletActions availableInCents={dashboard.data.wallet.availableInCents} /> : null}
-      {transactions.isPending ? <LoadingIndicator /> : null}
+      {transactions.isPending ? <ListSkeleton rows={4} /> : null}
       {transactions.isError ? <ErrorState error={transactions.error} onRetry={() => void transactions.refetch()} /> : null}
       {transactions.data ? (
         <Surface title="Extrato">
@@ -299,7 +305,7 @@ function PartnerBenefitsPage() {
 
   return (
     <PartnerShell title="Modalidade de benefício" path="/parceiros/painel/beneficios">
-      {profile.isPending ? <LoadingIndicator /> : null}
+      {profile.isPending ? <FormSkeleton fields={2} /> : null}
       {profile.isError ? <ErrorState error={profile.error} onRetry={() => void profile.refetch()} /> : null}
       {partner ? (
         <Surface title={`Modalidade atual: ${benefitModelLabels[partner.benefitModel]}`}>
